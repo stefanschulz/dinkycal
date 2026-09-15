@@ -2,22 +2,16 @@
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\View\Categories\HtmlView;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 
-/** @var \Dinkycal\Component\Dinkycal\Administrator\View\Categories\HtmlView $this */
+/** @var HtmlView $this */
 
-$wa = $this->getDocument()->getWebAssetManager();
-$wa->useScript('table.columns')
-    ->useScript('multiselect');
-
-$user      = $this->getCurrentUser();
-$userId    = $user->id;
-$listOrder = $this->escape($this->state->get('list.ordering'));
-$listDirn  = $this->escape($this->state->get('list.direction'));
+['user' => $user, 'userId' => $userId, 'listOrder' => $listOrder, 'listDirn' => $listDirn] = $this->prepareListDisplayVars();
 $saveOrder = ($listOrder === 'a.ordering' && strtolower($listDirn) === 'asc');
 
 if ($saveOrder && !empty($this->items)) {

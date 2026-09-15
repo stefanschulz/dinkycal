@@ -5,6 +5,7 @@ namespace Dinkycal\Component\Dinkycal\Administrator\View\Events;
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\Model\EventsModel;
+use Dinkycal\Component\Dinkycal\Administrator\View\AdminListViewTrait;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
@@ -17,6 +18,8 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 
 class HtmlView extends BaseHtmlView
 {
+    use AdminListViewTrait;
+
     public ?Form $filterForm = null;
 
     public array $activeFilters = [];

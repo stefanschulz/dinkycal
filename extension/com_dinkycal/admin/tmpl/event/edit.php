@@ -2,12 +2,12 @@
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\HTML\HTMLHelper;
+use Dinkycal\Component\Dinkycal\Administrator\View\Event\HtmlView;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 
-/** @var \Dinkycal\Component\Dinkycal\Administrator\View\Event\HtmlView $this */
+/** @var HtmlView $this */
 
 $wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('keepalive')

@@ -2,21 +2,15 @@
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\View\Events\HtmlView;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 
-/** @var \Dinkycal\Component\Dinkycal\Administrator\View\Events\HtmlView $this */
+/** @var HtmlView $this */
 
-$wa = $this->getDocument()->getWebAssetManager();
-$wa->useScript('table.columns')
-    ->useScript('multiselect');
-
-$user      = $this->getCurrentUser();
-$userId    = $user->id;
-$listOrder = $this->escape($this->state->get('list.ordering'));
-$listDirn  = $this->escape($this->state->get('list.direction'));
+['user' => $user, 'userId' => $userId, 'listOrder' => $listOrder, 'listDirn' => $listDirn] = $this->prepareListDisplayVars();
 ?>
 <form action="<?php echo Route::_('index.php?option=com_dinkycal&view=events'); ?>" method="post" name="adminForm" id="adminForm">
     <div class="row">

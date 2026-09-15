@@ -5,12 +5,11 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Model;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\Model\ListModel;
-use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
 class CategoriesModel extends ListModel
 {
-    use SearchFilterTrait;
+    use ListFilterTrait;
 
     public function __construct($config = [])
     {
@@ -49,16 +48,7 @@ class CategoriesModel extends ListModel
             ->join('LEFT', $db->quoteName('#__users', 'uc'), $db->quoteName('uc.id') . ' = ' . $db->quoteName('a.checked_out'));
 
         $this->applySearchFilter($query, $db, (string) $this->getState('filter.search'));
-
-        $published = (string) $this->getState('filter.published');
-
-        if (is_numeric($published)) {
-            $publishedInt = (int) $published;
-            $query->where($db->quoteName('a.published') . ' = :published')
-                ->bind(':published', $publishedInt, ParameterType::INTEGER);
-        } elseif ($published === '') {
-            $query->where($db->quoteName('a.published') . ' IN (0, 1)');
-        }
+        $this->applyPublishedFilter($query, $db, (string) $this->getState('filter.published'));
 
         $orderCol  = $this->state->get('list.ordering', 'a.ordering');
         $orderDirn = $this->state->get('list.direction', 'ASC');

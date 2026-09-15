@@ -5,85 +5,33 @@ namespace Dinkycal\Component\Dinkycal\Administrator\View\Category;
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\Model\CategoryModel;
-use Joomla\CMS\Factory;
-use Joomla\CMS\Form\Form;
-use Joomla\CMS\Helper\ContentHelper;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\Model\State;
-use Joomla\CMS\MVC\View\GenericDataException;
-use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Toolbar\Toolbar;
-use Joomla\CMS\Toolbar\ToolbarHelper;
+use Dinkycal\Component\Dinkycal\Administrator\View\AbstractItemFormView;
 
-class HtmlView extends BaseHtmlView
+class HtmlView extends AbstractItemFormView
 {
-    protected ?Form $form = null;
-
-    protected ?object $item = null;
-
-    protected ?State $state = null;
-
-    public function display($tpl = null): void
+    /** @return CategoryModel */
+    public function getModel($name = null)
     {
-        /** @var CategoryModel $model */
-        $model = $this->getModel();
-
-        $this->form  = $model->getForm();
-        // getItem() returns false (not null) on failure; normalise so it fits the ?object type.
-        $this->item  = $model->getItem() ?: null;
-        $this->state = $model->getState();
-
-        // getErrors() is deprecated (removed in 7.0, without replacement) but is still how
-        // AdminModel::save()/getItem() themselves report failures in Joomla 6.1 - no alternative exists yet.
-        $errors = $model->getErrors();
-
-        if (\count($errors)) {
-            throw new GenericDataException(implode("\n", $errors), 500);
-        }
-
-        $this->addToolbar();
-
-        $this->form->addControlField('task');
-
-        parent::display($tpl);
+        return parent::getModel($name);
     }
 
-    protected function addToolbar(): void
+    protected function getItemTask(): string
     {
-        Factory::getApplication()->getInput()->set('hidemainmenu', true);
+        return 'category';
+    }
 
-        $user       = $this->getCurrentUser();
-        $isNew      = ((int) $this->item->id === 0);
-        $checkedOut = !(\is_null($this->item->checked_out) || $this->item->checked_out == $user->id);
-        $canDo      = ContentHelper::getActions('com_dinkycal');
-        $toolbar    = $this->getDocument()->getToolbar();
+    protected function getToolbarIcon(): string
+    {
+        return 'folder';
+    }
 
-        ToolbarHelper::title(
-            $isNew ? Text::_('COM_DINKYCAL_MANAGER_CATEGORY_NEW') : Text::_('COM_DINKYCAL_MANAGER_CATEGORY_EDIT'),
-            'folder'
-        );
+    protected function getNewTitleKey(): string
+    {
+        return 'COM_DINKYCAL_MANAGER_CATEGORY_NEW';
+    }
 
-        if (!$checkedOut && ($canDo->get('core.edit') || $canDo->get('core.create'))) {
-            $toolbar->apply('category.apply');
-        }
-
-        $saveGroup = $toolbar->dropdownButton('save-group');
-        $saveGroup->configure(
-            function (Toolbar $childBar) use ($checkedOut, $canDo, $isNew): void {
-                if (!$checkedOut && ($canDo->get('core.edit') || $canDo->get('core.create'))) {
-                    $childBar->save('category.save');
-                }
-
-                if (!$checkedOut && $canDo->get('core.create')) {
-                    $childBar->save2new('category.save2new');
-                }
-            }
-        );
-
-        if (empty($this->item->id)) {
-            $toolbar->cancel('category.cancel', 'JTOOLBAR_CANCEL');
-        } else {
-            $toolbar->cancel('category.cancel');
-        }
+    protected function getEditTitleKey(): string
+    {
+        return 'COM_DINKYCAL_MANAGER_CATEGORY_EDIT';
     }
 }

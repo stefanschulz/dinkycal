@@ -8,7 +8,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
-trait SearchFilterTrait
+trait ListFilterTrait
 {
     protected function applySearchFilter(
         QueryInterface $query,
@@ -32,5 +32,24 @@ trait SearchFilterTrait
         $search = '%' . str_replace(' ', '%', trim($search)) . '%';
         $query->where($db->quoteName($titleColumn) . ' LIKE :search')
             ->bind(':search', $search);
+    }
+
+    protected function applyPublishedFilter(
+        QueryInterface $query,
+        DatabaseInterface $db,
+        string $published,
+        string $column = 'a.published'
+    ): void {
+        if (is_numeric($published)) {
+            $publishedInt = (int) $published;
+            $query->where($db->quoteName($column) . ' = :published')
+                ->bind(':published', $publishedInt, ParameterType::INTEGER);
+
+            return;
+        }
+
+        if ($published === '') {
+            $query->where($db->quoteName($column) . ' IN (0, 1)');
+        }
     }
 }
