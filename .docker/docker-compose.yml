@@ -1,0 +1,76 @@
+name: dinkycal-dev
+
+# Disposable dev / test instance for com_dinkycal.
+# Fresh Joomla (official image) + MariaDB, wired to the shared dev-proxy Traefik.
+#
+#   http://dinkycal.localhost/                front end
+#   http://dinkycal.localhost/administrator/  admin  (credentials in .env)
+#   http://localhost:8091/                    direct fallback (no *.localhost DNS)
+#
+# This instance is meant to be thrown away and recreated:
+#   docker compose --project-directory .docker down -v && docker compose --project-directory .docker up -d
+#
+# See README.md for bring-up and extension install.
+
+services:
+  db:
+    image: mariadb:11.4
+    container_name: dinkycal_dev_db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-joomla}
+      MARIADB_USER: ${DB_USER:-joomla}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-joomla}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "${DB_PORT:-3311}:3306"          # fallback for CLI tools
+    networks:
+      - default
+
+  joomla:
+    image: joomla:${JOOMLA_TAG:-6.1-php8.4-apache}
+    container_name: dinkycal_dev_web
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      JOOMLA_DB_HOST: db
+      JOOMLA_DB_USER: ${DB_USER:-joomla}
+      JOOMLA_DB_PASSWORD: ${DB_PASSWORD:-joomla}
+      JOOMLA_DB_NAME: ${DB_NAME:-joomla}
+      JOOMLA_SITE_NAME: "DinkyCal Dev"
+      JOOMLA_ADMIN_USER: "Dev Admin"
+      JOOMLA_ADMIN_USERNAME: ${JOOMLA_ADMIN_USERNAME:-admin}
+      JOOMLA_ADMIN_PASSWORD: ${JOOMLA_ADMIN_PASSWORD:-admin12345678}
+      JOOMLA_ADMIN_EMAIL: ${JOOMLA_ADMIN_EMAIL:-dev@dinkycal.localhost}
+    volumes:
+      - joomla-data:/var/www/html
+      # --- extension source, live-mounted over the installed component ----------
+      # Enable these AFTER the first boot installed Joomla AND the dinkycal
+      # package was installed once (README > "First install"). Then edits under
+      # ../extension take effect immediately, no rebuild/reinstall needed for
+      # PHP/template changes (manifest & sql changes still need a reinstall).
+      # - ../extension/com_dinkycal/admin:/var/www/html/administrator/components/com_dinkycal
+      # - ../extension/com_dinkycal/site:/var/www/html/components/com_dinkycal
+    ports:
+      - "${HTTP_PORT:-8091}:80"          # fallback; primary access is via Traefik
+    networks:
+      - default
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dev-proxy"
+      - "traefik.http.routers.dinkycal-dev.rule=Host(`dinkycal.localhost`)"
+      - "traefik.http.routers.dinkycal-dev.entrypoints=web"
+      - "traefik.http.services.dinkycal-dev.loadbalancer.server.port=80"
+
+volumes:
+  db-data:
+  joomla-data:
+
+networks:
+  proxy:
+    name: dev-proxy
+    external: true

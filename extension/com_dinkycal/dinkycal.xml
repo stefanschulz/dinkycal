@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+    <name>com_dinkycal</name>
+    <author>Stefan Schulz</author>
+    <creationDate>2026-09</creationDate>
+    <copyright>(C) 2026 Stefan Schulz</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>0.1.0</version>
+    <description>COM_DINKYCAL_XML_DESCRIPTION</description>
+    <namespace path="src">Dinkycal\Component\Dinkycal</namespace>
+
+    <administration>
+        <menu img="class:dinkycal">COM_DINKYCAL</menu>
+
+        <files folder="admin">
+            <folder>services</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+            <folder>sql</folder>
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
+        </files>
+
+        <languages folder="admin/language">
+            <language tag="en-GB">en-GB/en-GB.com_dinkycal.ini</language>
+            <language tag="en-GB">en-GB/en-GB.com_dinkycal.sys.ini</language>
+            <language tag="de-DE">de-DE/de-DE.com_dinkycal.ini</language>
+            <language tag="de-DE">de-DE/de-DE.com_dinkycal.sys.ini</language>
+        </languages>
+    </administration>
+
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.sql</file>
+        </sql>
+    </install>
+
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.sql</file>
+        </sql>
+    </uninstall>
+
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+        </schemas>
+    </update>
+</extension>

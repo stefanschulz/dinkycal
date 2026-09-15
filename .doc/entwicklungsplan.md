@@ -1,0 +1,116 @@
+# DinkyCal – Entwicklungsplan
+
+Stand: 2026-09-15
+Status: Planung, Entwicklung noch nicht begonnen
+
+## Ausgangslage
+
+DinkyCal ist eine neue Joomla-Komponente zur Verwaltung und Anzeige von Terminen/Events,
+als schlanker Ersatz für iCagenda. Im Gegensatz zu iCagenda: **keine Buchungsfunktion**,
+**keine Frontend-Zugriffsrechte** (Frontend ist rein lesend, Backend nutzt normale
+Joomla-ACL für Erstellen/Bearbeiten/Veröffentlichen/Löschen).
+
+## Getroffene Grundsatzentscheidungen
+
+| Thema | Entscheidung |
+|---|---|
+| Ziel-Joomla-Version | Nur Joomla 6.x |
+| Kategorien | Eigene, einfache Kategorietabelle (keine Wiederverwendung von `#__categories`) |
+| Karten-/Standortanzeige | OpenStreetMap / Leaflet (kein API-Key nötig) |
+| Wiederkehrende Termine | Vorerst **nicht** im Funktionsumfang (mögliche spätere Erweiterung) |
+| Frontend-Buchungen/Rechte | Explizit **nicht** vorgesehen – Frontend ist reine Anzeige |
+| Veranstaltungsorte (Venues) | Erst im Ausbau (siehe M9), nicht in der ersten Version |
+
+## Architektur-Grundsatz
+
+- `com_dinkycal` – Komponente: Backend-Verwaltung + Frontend-Anzeige
+- `mod_dinkycal` – Modul für Terminlisten in Modulpositionen (ähnlich Custom Weblinks)
+- `plg_content_dinkycal` – Content-Plugin, parst `{dinkycal ...}`-Tags in Artikeln/Beiträgen
+- Joomla 6 MVC mit Namespaces, Service Provider, Bootstrap-5-Admin-UI
+- Datenbankschema über Joomla-Install-/Update-SQL-Skripte versioniert
+- Dieses Repository ist eine vollständige Joomla-Installation; über `.gitignore` sind
+  nur die DinkyCal-eigenen Erweiterungsverzeichnisse versioniert (Joomla-Core ist
+  ausgeschlossen)
+
+## Meilensteine
+
+Jeder Meilenstein ist einzeln installier- und testbar und baut auf dem vorherigen auf.
+
+### M0 – Grundgerüst der Komponente
+**Umfang:** Manifest (`dinkycal.xml`), Verzeichnisstruktur, Service Provider, leere
+Admin-Liste ("Termine"), Installation/Deinstallation, Sprachdateien-Grundgerüst
+(de-DE, en-GB).
+**Abnahme:** Komponente lässt sich als ZIP installieren, erscheint im Backend-Menü,
+zeigt eine leere Terminliste ohne Fehler.
+
+### M1 – Kategorien-Verwaltung (Backend)
+**Umfang:** Eigene Tabelle `#__dinkycal_categories` (Titel, Alias, Beschreibung, Status,
+Reihenfolge). Backend-Liste + Formular (Anlegen/Bearbeiten/Löschen/Papierkorb,
+Batch-Status).
+**Abnahme:** Kategorien lassen sich im Backend vollständig verwalten.
+
+### M2 – Termine: Datenmodell + Backend-CRUD
+**Umfang:** Tabelle `#__dinkycal_events` mit: Titel, Alias, Kategorie (FK), Datum
+von/bis, Uhrzeit von/bis (optional), Beschreibung (Editor), Beitragsbild
+(Joomla Media Field), Ort (Textfeld), Adresse/Koordinaten für Karte, Status
+(veröffentlicht/unveröffentlicht/Papierkorb), Erstellungs-/Änderungsdaten.
+Backend-Formular inkl. Validierung (Enddatum ≥ Startdatum etc.).
+**Abnahme:** Termin mit allen Feldern anlegen, bearbeiten, Bild zuweisen,
+veröffentlichen, löschen – alles fehlerfrei im Backend.
+
+### M3 – Backend-Liste: Filter, Sortierung, Batch
+**Umfang:** Terminliste mit Filter nach Kategorie/Status/Zeitraum, Sortierung nach
+Datum/Titel, Batch-Verarbeitung (Kategorie ändern, in Papierkorb verschieben).
+**Abnahme:** Alle Filter- und Sortieroptionen funktionieren korrekt gegen Testdaten.
+
+### M4 – Frontend: Terminliste
+**Umfang:** `view=events` – chronologische Liste kommender (optional auch
+vergangener) Termine, Filter nach Kategorie über URL/Menüpunkt-Parameter,
+Pagination, Menüpunkt-Typen ("Terminliste", "Terminliste nach Kategorie").
+**Abnahme:** Menüpunkt anlegen → Frontend zeigt korrekt sortierte, gefilterte Liste.
+
+### M5 – Frontend: Detailansicht + Karte
+**Umfang:** `view=event` – Einzelansicht mit Bild, Beschreibung, Datum/Zeit, Ort,
+eingebetteter Leaflet/OSM-Karte (nur wenn Adresse/Koordinaten gepflegt sind),
+Fallback ohne Karte.
+**Abnahme:** Klick auf Termin aus der Liste → Detailseite lädt korrekt inkl. Karte;
+Termin ohne Adresse zeigt Seite ohne Kartenfehler.
+
+### M6 – Modul `mod_dinkycal`
+**Umfang:** Konfigurierbares Modul (Anzahl Termine, Kategorie-Filter, Zeitraum,
+Layout-Optionen ähnlich Custom Weblinks), Verlinkung zur Detailseite.
+**Abnahme:** Modul in beliebiger Position aktivierbar, zeigt korrekt
+gefilterte/konfigurierte Terminliste.
+
+### M7 – Content-Plugin / Shortcode
+**Umfang:** `plg_content_dinkycal` parst Tags wie `{dinkycal id=12}` (einzelner
+Termin) und `{dinkycal category=5 limit=3}` (Mini-Liste) in Artikeltexten/Custom
+Fields.
+**Abnahme:** Tag in einem Testartikel wird beim Aufruf durch die entsprechende
+Termin-Ausgabe ersetzt.
+
+### M8 – Feinschliff & Release-Reife
+**Umfang:** Vollständige Sprachdateien, responsives Styling, DSGVO-Hinweis zu
+OSM-Tile-Einbindung (externe Requests), Datumsformat-/Zeitzonen-Einstellungen,
+Update-Server-Stub für spätere Versionen, Installations-Doku.
+**Abnahme:** Frisch installierte Komponente funktioniert vollständig auf
+Test-Joomla-6-Instanz, keine Konsolen-/PHP-Fehler.
+
+### M9 – Ausbau: Veranstaltungsorte (später)
+**Umfang:** Eigene Entity "Venues" (Name, Adresse, Karte, Beschreibung), Termine
+können optional einen Venue statt Freitext-Ort wählen; wiederverwendbar über
+mehrere Termine.
+**Abnahme:** Venue anlegen, einem Termin zuweisen, Detailseite/Modul zeigen
+Venue-Daten korrekt an.
+
+## Empfehlung zur Reihenfolge
+
+Nach M2 (Backend-CRUD) einen ersten stabilen Zwischenstand committen, damit die
+Datenbasis für Frontend/Modul/Plugin feststeht, bevor mehrere Ausgabewege
+gleichzeitig entwickelt werden.
+
+## Offene Punkte für spätere Entscheidung
+
+- Genaues Tag-/Parameter-Format für den Shortcode (M7)
+- Umfang der Frontend-Liste: nur zukünftige Termine oder auch vergangene anzeigbar
+- Ob Smart-Search-/Tags-Integration gewünscht ist
