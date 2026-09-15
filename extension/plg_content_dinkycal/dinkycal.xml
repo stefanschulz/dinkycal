@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+    This file is named "dinkycal.xml" (the plugin element, not "plg_content_dinkycal.xml")
+    on purpose - Joomla's PSR-4 namespace-map generator (libraries/namespacemap.php) looks
+    for "<element>.xml" inside a plugin's own folder, exactly like core's own
+    plugins/content/loadmodule/loadmodule.xml. Renaming this back to the full technical
+    name silently breaks the plugin's class autoloading (found the hard way in M7).
+-->
 <extension type="plugin" group="content" method="upgrade">
     <name>plg_content_dinkycal</name>
     <author>Stefan Schulz</author>
