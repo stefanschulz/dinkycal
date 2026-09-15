@@ -111,6 +111,12 @@ gleichzeitig entwickelt werden.
 
 ## Offene Punkte für spätere Entscheidung
 
-- Genaues Tag-/Parameter-Format für den Shortcode (M7)
-- Umfang der Frontend-Liste: nur zukünftige Termine oder auch vergangene anzeigbar
-- Ob Smart-Search-/Tags-Integration gewünscht ist
+- ~~Genaues Tag-/Parameter-Format für den Shortcode (M7)~~ – entschieden in M7:
+  `{dinkycal id=..}` / `{dinkycal category=.. limit=.. scope=..}`.
+- ~~Umfang der Frontend-Liste: nur zukünftige Termine oder auch vergangene
+  anzeigbar~~ – entschieden: konfigurierbares Termin-Archiv (Menüpunkt/Modul/
+  Shortcode/globale Option), siehe `.doc/installation.md`.
+- ~~Ob Smart-Search-Integration gewünscht ist~~ – entschieden: `plg_finder_dinkycal`
+  indexiert Termine (Typ "DinkyCal Event", Kategorie als Facette), siehe
+  `.doc/installation.md`. Tags-Integration (com_tags) weiterhin nicht umgesetzt,
+  da bisher nicht angefragt.

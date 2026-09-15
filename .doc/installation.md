@@ -22,6 +22,8 @@ dafür siehe [../.docker/README.md](../.docker/README.md)).
    Modulpositionen angezeigt werden sollen.
 3. **`plg_content_dinkycal.zip`** (optional) – nur nötig, wenn
    `{dinkycal ...}`-Tags in Artikeln/Custom Fields verwendet werden sollen.
+4. **`plg_finder_dinkycal.zip`** (optional) – nur nötig, wenn Termine über
+   Joomlas Smart Search (com_finder) durchsuchbar sein sollen.
 
 ## Nach der Installation
 
@@ -29,6 +31,10 @@ dafür siehe [../.docker/README.md](../.docker/README.md)).
   Installation standardmäßig **deaktiviert** angelegt. Unter
   System → Plugins → "Content - DinkyCal" suchen und veröffentlichen –
   ohne das bleiben `{dinkycal ...}`-Tags im Artikeltext unverändert stehen.
+- **Smart-Search-Plugin aktivieren** (falls installiert): ebenso unter
+  System → Plugins → "Smart Search - DinkyCal" veröffentlichen. Setzt
+  voraus, dass Smart Search (com_finder) selbst installiert/aktiv ist –
+  bei einer Standard-Joomla-Installation der Fall.
 - **Kategorien anlegen**: Unter Komponenten → DinkyCal → Kategorien
   mindestens eine Kategorie anlegen, bevor Termine erfasst werden (ein
   Termin kann auch ohne Kategorie angelegt werden).
@@ -75,6 +81,31 @@ Bleibt eine dieser drei Stellen auf "Globalen Standard verwenden" (bzw. das
 Shortcode-Attribut wird weggelassen), greift die globale Option
 Komponenten → DinkyCal → Optionen → "Standard-Zeitraum" (Standard:
 anstehend).
+
+## Smart Search (Termine durchsuchbar machen)
+
+`plg_finder_dinkycal` macht veröffentlichte Termine über Joomlas Smart
+Search (com_finder) durchsuchbar (Titel, Beschreibung, Ort/Venue, Typ
+"DinkyCal Event", Kategorie als Filter-Facette). Nach der Aktivierung:
+
+1. Smart Search → Content & Index → Maintenance → **Optimise**, oder direkt
+   ein vollständiger Rebuild über die Kommandozeile:
+   `php cli/joomla.php finder:index`.
+2. Neu angelegte, bearbeitete oder gelöschte Termine werden danach
+   automatisch live nachgeführt (Speichern eines Termins reindexiert ihn
+   sofort, Löschen entfernt ihn sofort aus dem Index).
+
+**Bekannte Einschränkung**: Publizieren/Depublizieren/Papierkorb über die
+**Listenansicht** (Mehrfachauswahl + Sammelaktion) aktualisiert den
+Suchindex in der Praxis nicht sofort – das betrifft nachweislich auch
+Joomlas eigene Core-Inhaltstypen (z. B. Artikel) gleichermaßen und ist
+keine DinkyCal-Eigenheit. Nach einer solchen Sammelaktion entweder den
+Termin einmal öffnen und speichern, oder regelmäßig neu indexieren (z. B.
+über einen Cronjob mit obigem CLI-Befehl).
+
+Ein vergangener Termin bleibt weiterhin durchsuchbar (Sichtbarkeit im
+Suchindex folgt dem Veröffentlicht-Status des Termins, nicht dem
+Anstehend/Vergangen-Zeitraum aus dem Archiv-Abschnitt oben).
 
 ## Datumsformat
 

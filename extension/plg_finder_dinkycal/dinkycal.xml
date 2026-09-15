@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Named "dinkycal.xml" (the plugin element), not "plg_finder_dinkycal.xml" - see
+    plg_content_dinkycal's own dinkycal.xml for why (Joomla's PSR-4 namespace-map
+    generator looks for "<element>.xml" inside a plugin's own folder).
+-->
+<extension type="plugin" group="finder" method="upgrade">
+    <name>plg_finder_dinkycal</name>
+    <author>Stefan Schulz</author>
+    <creationDate>2026-09</creationDate>
+    <copyright>(C) 2026 Stefan Schulz</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>1.0.0</version>
+    <description>PLG_FINDER_DINKYCAL_XML_DESCRIPTION</description>
+    <namespace path="src">Dinkycal\Plugin\Finder\Dinkycal</namespace>
+
+    <files>
+        <folder plugin="dinkycal">services</folder>
+        <folder>src</folder>
+    </files>
+
+    <languages>
+        <language tag="en-GB">language/en-GB/en-GB.plg_finder_dinkycal.sys.ini</language>
+        <language tag="de-DE">language/de-DE/de-DE.plg_finder_dinkycal.sys.ini</language>
+    </languages>
+
+    <!--
+        Stub for later: not hosted anywhere yet, so "Check for updates" in the Extension
+        Manager will just report a fetch failure, not break the install. See
+        .doc/update-feed-template.xml for the feed format.
+    -->
+    <updateservers>
+        <server type="extension" priority="1" name="DinkyCal Update Site">https://TODO-not-yet-hosted.example/dinkycal/updates.xml</server>
+    </updateservers>
+</extension>
