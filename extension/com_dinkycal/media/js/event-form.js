@@ -1,7 +1,7 @@
 /**
- * Two independent conveniences for the event edit form's date/time fields, both mirroring
- * validation EventTable::check() already enforces server-side on save - this only surfaces it
- * earlier, it does not replace that check:
+ * Three independent conveniences for the event edit form's date/time fields, two of them
+ * mirroring validation EventTable::check() already enforces server-side on save - this only
+ * surfaces it earlier, it does not replace that check:
  *
  * 1. Most events are single-day, so takes over the start date into the end date field the
  *    first time a start date is picked, instead of forcing the admin to enter the same date
@@ -9,6 +9,9 @@
  *    ever fills an empty field.
  * 2. Flags an end date before the start date, or (same-day only) an end time before the start
  *    time, inline as the admin edits - instead of only finding out after clicking Save.
+ * 3. Adds a visible "Clear" button next to each time field - a native <input type="time">'s
+ *    own clear control is a tiny hit target easy to miss, especially in a dark theme, and the
+ *    only other way to empty it is selecting the hour/minute segment and pressing Delete.
  */
 (function () {
     'use strict';
@@ -26,13 +29,13 @@
         function setInvalid(field, message) {
             field.classList.toggle('is-invalid', Boolean(message));
 
-            // The calendar fields wrap their <input> and the "open calendar" button together
-            // in a flex .input-group (see media/system/js/fields/calendar.js output) - inserting
-            // the feedback right after the bare input would land it inside that flex row,
-            // between the input and the button, pushing the button onto its own line. Anchor
-            // on the whole .field-calendar wrapper instead when there is one; a plain input
-            // (e.g. the time fields) has no such wrapper, so falls back to the field itself.
-            const anchor = field.closest('.field-calendar') || field;
+            // The calendar fields wrap their <input> and the "open calendar" button together in
+            // a flex .input-group (see media/system/js/fields/calendar.js output), and
+            // addClearButton() above wraps the time fields the same way - inserting the
+            // feedback right after the bare input would land it inside that flex row, between
+            // the input and the button, pushing the button onto its own line. Anchor on the
+            // whole wrapper instead whenever there is one.
+            const anchor = field.closest('.field-calendar') || field.closest('.input-group') || field;
             let feedback = anchor.nextElementSibling;
 
             if (!feedback || !feedback.classList.contains('dinkycal-inline-feedback')) {
@@ -47,6 +50,35 @@
             // fields, it is no longer a sibling of the element actually carrying .is-invalid,
             // so that selector would never match.
             feedback.style.display = message ? 'block' : 'none';
+        }
+
+        function addClearButton(field) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'input-group';
+            field.parentNode.insertBefore(wrapper, field);
+            wrapper.appendChild(field);
+
+            const label = Joomla.Text._('JCLEAR', 'Clear');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-secondary';
+            button.title = label;
+            button.innerHTML = '<span class="icon-cancel-circle" aria-hidden="true"></span>'
+                + '<span class="visually-hidden">' + label + '</span>';
+            button.addEventListener('click', function () {
+                field.value = '';
+                field.dispatchEvent(new Event('change', {bubbles: true}));
+                field.focus();
+            });
+            wrapper.appendChild(button);
+        }
+
+        if (timeFrom) {
+            addClearButton(timeFrom);
+        }
+
+        if (timeTo) {
+            addClearButton(timeTo);
         }
 
         function validate() {
