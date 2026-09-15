@@ -6,6 +6,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Finder as FinderEvent;
+use Joomla\CMS\Log\Log;
 use Joomla\Component\Finder\Administrator\Indexer\Adapter;
 use Joomla\Component\Finder\Administrator\Indexer\Indexer;
 use Joomla\Component\Finder\Administrator\Indexer\Result;
@@ -25,18 +26,30 @@ final class Dinkycal extends Adapter implements SubscriberInterface
 {
     use DatabaseAwareTrait;
 
+    // Left untyped like the parent Adapter's own declarations (@var string docblocks
+    // there, not real type hints) - PHP forbids a child class adding a type to a property
+    // the parent declared without one, so `protected string $context = ...` here would be
+    // a fatal "must not be defined" compile error, not just a style nicety.
+
+    /** @var string */
     protected $context = 'Events';
 
+    /** @var string */
     protected $extension = 'com_dinkycal';
 
+    /** @var string */
     protected $layout = 'event';
 
+    /** @var string */
     protected $type_title = 'DinkyCal Event';
 
+    /** @var string */
     protected $table = '#__dinkycal_events';
 
+    /** @var string */
     protected $state_field = 'published';
 
+    /** @var bool */
     protected $autoloadLanguage = true;
 
     public static function getSubscribedEvents(): array
@@ -61,13 +74,30 @@ final class Dinkycal extends Adapter implements SubscriberInterface
             return;
         }
 
-        $this->remove($id);
+        // remove() is documented as "@throws \Exception on database error" - a search-index
+        // hiccup must never turn into a fatal error on top of an already-successful delete.
+        try {
+            $this->remove($id);
+        } catch (\Exception $e) {
+            $this->logIndexFailure('remove event #' . (int) $id, $e);
+        }
     }
 
     public function onFinderAfterSave(FinderEvent\AfterSaveEvent $event): void
     {
-        if ($event->getContext() === 'com_dinkycal.event') {
-            $this->reindex($event->getItem()->id);
+        if ($event->getContext() !== 'com_dinkycal.event') {
+            return;
+        }
+
+        $id = $event->getItem()->id;
+
+        // reindex() (and the index() it calls) can throw on a database error - same
+        // reasoning as onFinderAfterDelete() above: this must not turn the user's actual
+        // "save the event" action into a fatal error.
+        try {
+            $this->reindex($id);
+        } catch (\Exception $e) {
+            $this->logIndexFailure('reindex event #' . (int) $id, $e);
         }
     }
 
@@ -82,14 +112,29 @@ final class Dinkycal extends Adapter implements SubscriberInterface
     {
         $context = $event->getContext();
 
-        if ($context === 'com_dinkycal.event') {
-            $this->itemStateChange($event->getPks(), $event->getValue());
-        }
+        // itemStateChange()/pluginDisable() both touch the database per pk and are
+        // documented as throwing on error - same reasoning as the two handlers above.
+        try {
+            if ($context === 'com_dinkycal.event') {
+                $this->itemStateChange($event->getPks(), $event->getValue());
+            }
 
-        // Remove everything this plugin indexed if it gets disabled itself.
-        if ($context === 'com_plugins.plugin' && $event->getValue() === 0) {
-            $this->pluginDisable($event->getPks());
+            // Remove everything this plugin indexed if it gets disabled itself.
+            if ($context === 'com_plugins.plugin' && $event->getValue() === 0) {
+                $this->pluginDisable($event->getPks());
+            }
+        } catch (\Exception $e) {
+            $this->logIndexFailure('change state for context ' . $context, $e);
         }
+    }
+
+    private function logIndexFailure(string $action, \Exception $e): void
+    {
+        Log::add(
+            \sprintf('DinkyCal Finder: failed to %s: %s', $action, $e->getMessage()),
+            Log::WARNING,
+            'com_dinkycal'
+        );
     }
 
     protected function index(Result $item)
@@ -98,51 +143,60 @@ final class Dinkycal extends Adapter implements SubscriberInterface
             return;
         }
 
-        $item->setLanguage();
+        // Several of the calls below (getItemMenuTitle(), $this->indexer->index()) are
+        // documented as throwing \Exception on a database error. index() also runs inside
+        // onBuildIndex()'s batch loop (core Adapter code, not ours) with no try/catch there
+        // either, so one bad event would otherwise abort indexing of every event after it in
+        // the same batch - catch here so a single failure only skips that one event.
+        try {
+            $item->setLanguage();
 
-        // Create a URL as identifier to recognise items again. "route" is a raw component
-        // query string, not a resolved SEF path - the search results template itself calls
-        // Route::_() on it at display time (see com_finder's default_result.php), and doing
-        // that here instead breaks index rebuilds run from the CLI (no active site router to
-        // resolve against, so Route::_() throws and the column is left out of the INSERT).
-        $item->url   = $this->getUrl($item->id, $this->extension, $this->layout);
-        $item->route = 'index.php?option=com_dinkycal&view=event&id=' . (int) $item->id;
+            // Create a URL as identifier to recognise items again. "route" is a raw component
+            // query string, not a resolved SEF path - the search results template itself calls
+            // Route::_() on it at display time (see com_finder's default_result.php), and doing
+            // that here instead breaks index rebuilds run from the CLI (no active site router
+            // to resolve against, so Route::_() throws and the column is left out of the INSERT).
+            $item->url   = $this->getUrl($item->id, $this->extension, $this->layout);
+            $item->route = 'index.php?option=com_dinkycal&view=event&id=' . (int) $item->id;
 
-        // A venue's own name supersedes the event's free-text location - the same rule
-        // applied everywhere else this component renders location data.
-        if (!empty($item->venue_title)) {
-            $item->location = $item->venue_title;
+            // A venue's own name supersedes the event's free-text location - the same rule
+            // applied everywhere else this component renders location data.
+            if (!empty($item->venue_title)) {
+                $item->location = $item->venue_title;
+            }
+
+            // Get the menu title if some menu item happens to link directly at this event.
+            $title = $this->getItemMenuTitle($item->url);
+
+            if (!empty($title)) {
+                $item->title = $title;
+            }
+
+            if ($item->image) {
+                $item->imageUrl = $item->image;
+                $item->imageAlt = $item->title;
+            }
+
+            if (!empty($item->location)) {
+                $item->addInstruction(Indexer::META_CONTEXT, 'location');
+            }
+
+            // No category-level publish gating in this component (a category is just a label
+            // here, not a visibility gate - see EventsModel::getListQuery()), so translate the
+            // event's own state without a category factor.
+            $item->state  = $this->translateState($item->state);
+            $item->access = 1;
+
+            $item->addTaxonomy('Type', $this->type_title);
+
+            if (!empty($item->category)) {
+                $item->addTaxonomy('Category', $item->category, $item->state);
+            }
+
+            $this->indexer->index($item);
+        } catch (\Exception $e) {
+            $this->logIndexFailure('index event #' . (int) $item->id, $e);
         }
-
-        // Get the menu title if some menu item happens to link directly at this event.
-        $title = $this->getItemMenuTitle($item->url);
-
-        if (!empty($title)) {
-            $item->title = $title;
-        }
-
-        if ($item->image) {
-            $item->imageUrl = $item->image;
-            $item->imageAlt = $item->title;
-        }
-
-        if (!empty($item->location)) {
-            $item->addInstruction(Indexer::META_CONTEXT, 'location');
-        }
-
-        // No category-level publish gating in this component (a category is just a label
-        // here, not a visibility gate - see EventsModel::getListQuery()), so translate the
-        // event's own state without a category factor.
-        $item->state  = $this->translateState($item->state);
-        $item->access = 1;
-
-        $item->addTaxonomy('Type', $this->type_title);
-
-        if (!empty($item->category)) {
-            $item->addTaxonomy('Category', $item->category, $item->state);
-        }
-
-        $this->indexer->index($item);
     }
 
     protected function setup()
