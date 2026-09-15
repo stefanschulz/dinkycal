@@ -58,7 +58,9 @@ class EventModel extends AdminModel
     /**
      * Mirrors AdminModel::batchAccess()/batchLanguage() exactly, including their use of the
      * deprecated setError()/getError(): FormController::batch() (unmodified core code) reads
-     * $model->getError() to report a failure - there's no other hook into that in Joomla 6.1.
+     * $model->getError() after a false return to report the failure to the user - there's no
+     * other hook into that reporting path in Joomla 6.1, so the three calls below are
+     * intentional, not an oversight.
      */
     protected function batchCategory($value, $pks, $contexts): bool
     {
@@ -66,6 +68,7 @@ class EventModel extends AdminModel
 
         foreach ($pks as $pk) {
             if (!$this->user->authorise('core.edit', 'com_dinkycal')) {
+                // setError() is deprecated (removed in 7.0, without replacement) - see docblock above.
                 $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
 
                 return false;
@@ -78,12 +81,14 @@ class EventModel extends AdminModel
             try {
                 $this->table->check();
             } catch (\Exception $e) {
+                // setError() is deprecated (removed in 7.0, without replacement) - see docblock above.
                 $this->setError($e->getMessage());
 
                 return false;
             }
 
             if (!$this->table->store()) {
+                // setError()/getError() are deprecated (removed in 7.0, without replacement) - see docblock above.
                 $this->setError($this->table->getError());
 
                 return false;
