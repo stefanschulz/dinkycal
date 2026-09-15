@@ -707,3 +707,4 @@
 # DinkyCal project-specific
 /dist/
 /.docker/.env
+/.idea/
