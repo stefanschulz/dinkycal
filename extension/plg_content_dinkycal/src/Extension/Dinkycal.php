@@ -1,0 +1,184 @@
+<?php
+
+namespace Dinkycal\Plugin\Content\Dinkycal\Extension;
+
+defined('_JEXEC') or die;
+
+use Dinkycal\Component\Dinkycal\Site\Model\EventModel;
+use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
+use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
+use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Router\Route;
+use Joomla\Event\SubscriberInterface;
+
+/**
+ * Parses {dinkycal id=..} (single event) and {dinkycal category=.. limit=..} (mini list)
+ * tags in article text, similar in spirit to core's {loadmodule ..} plugin.
+ */
+final class Dinkycal extends CMSPlugin implements SubscriberInterface
+{
+    private const TAG_REGEX = '/{dinkycal\s+([^}]*)}/i';
+
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onContentPrepare' => 'onContentPrepare',
+        ];
+    }
+
+    public function onContentPrepare(ContentPrepareEvent $event): void
+    {
+        $item = $event->getItem();
+
+        if (!\is_object($item) || !property_exists($item, 'text') || $item->text === null) {
+            return;
+        }
+
+        if (!str_contains($item->text, '{dinkycal')) {
+            return;
+        }
+
+        // Don't bake today's dynamic event list/snippet permanently into the search index -
+        // same reasoning as core's {loadmodule} plugin, which strips its own tags here too.
+        if ($event->getContext() === 'com_finder.indexer') {
+            $item->text = preg_replace(self::TAG_REGEX, '', $item->text);
+
+            return;
+        }
+
+        $item->text = preg_replace_callback(
+            self::TAG_REGEX,
+            fn (array $match): string => $this->renderTag($this->parseAttributes($match[1])),
+            $item->text
+        );
+    }
+
+    private function parseAttributes(string $attributeString): array
+    {
+        $attributes = [];
+
+        if (preg_match_all('/(\w+)\s*=\s*"?([^"\s]+)"?/', $attributeString, $matches, PREG_SET_ORDER)) {
+            foreach ($matches as $match) {
+                $attributes[strtolower($match[1])] = $match[2];
+            }
+        }
+
+        return $attributes;
+    }
+
+    private function renderTag(array $attributes): string
+    {
+        $app = $this->getApplication();
+
+        if ($app === null) {
+            return '';
+        }
+
+        $component = $app->bootComponent('com_dinkycal');
+
+        if (!$component instanceof MVCFactoryServiceInterface) {
+            return '';
+        }
+
+        try {
+            $factory = $component->getMVCFactory();
+        } catch (\UnexpectedValueException) {
+            return '';
+        }
+
+        if (isset($attributes['id'])) {
+            return $this->renderSingle($factory, (int) $attributes['id']);
+        }
+
+        $categoryId = isset($attributes['category']) ? (int) $attributes['category'] : 0;
+        $limit      = isset($attributes['limit']) ? max(1, (int) $attributes['limit']) : 5;
+
+        return $this->renderList($factory, $categoryId, $limit);
+    }
+
+    private function renderSingle(MVCFactoryInterface $factory, int $id): string
+    {
+        if ($id <= 0) {
+            return '';
+        }
+
+        /** @var EventModel $model */
+        $model = $factory->createModel('Event', 'Site', ['ignore_request' => true]);
+
+        try {
+            $item = $model->getItem($id);
+        } catch (\Exception) {
+            // Not found / unpublished - silently drop the tag, same as {loadmodule} does
+            // for a module that doesn't exist.
+            return '';
+        }
+
+        return '<div class="dinkycal-content dinkycal-content-single">' . $this->renderEvent($item) . '</div>';
+    }
+
+    private function renderList(MVCFactoryInterface $factory, int $categoryId, int $limit): string
+    {
+        /** @var EventsModel $model */
+        $model = $factory->createModel('Events', 'Site', ['ignore_request' => true]);
+
+        $model->setState('list.start', 0);
+        $model->setState('list.limit', $limit);
+        $model->setState('filter.category_id', $categoryId);
+
+        $items = $model->getItems();
+
+        if (!$items) {
+            return '';
+        }
+
+        $html = '<ul class="dinkycal-content dinkycal-content-list">';
+
+        foreach ($items as $item) {
+            $html .= '<li>' . $this->renderEvent($item) . '</li>';
+        }
+
+        $html .= '</ul>';
+
+        return $html;
+    }
+
+    private function renderEvent(object $item): string
+    {
+        $link = Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $item->id);
+
+        $html = '<div class="dinkycal-event">';
+
+        $html .= '<div class="dinkycal-event-date">';
+        // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants.
+        $html .= HTMLHelper::_('date', $item->date_from, Text::_('DATE_FORMAT_LC3'), false);
+
+        if ($item->date_to && $item->date_to !== $item->date_from) {
+            $html .= ' &ndash; ' . HTMLHelper::_('date', $item->date_to, Text::_('DATE_FORMAT_LC3'), false);
+        }
+
+        $html .= '</div>';
+
+        // Route::_() already returns HTML-escaped output (same as everywhere else this
+        // component builds a link), so $link itself must not be escaped again here.
+        $html .= '<div class="dinkycal-event-title">'
+            . '<a href="' . $link . '">'
+            . htmlspecialchars($item->title, ENT_QUOTES, 'UTF-8')
+            . '</a></div>';
+
+        if (!empty($item->category_title)) {
+            $html .= '<div class="dinkycal-event-category">' . htmlspecialchars($item->category_title, ENT_QUOTES, 'UTF-8') . '</div>';
+        }
+
+        if (!empty($item->location)) {
+            $html .= '<div class="dinkycal-event-location">' . htmlspecialchars($item->location, ENT_QUOTES, 'UTF-8') . '</div>';
+        }
+
+        $html .= '</div>';
+
+        return $html;
+    }
+}

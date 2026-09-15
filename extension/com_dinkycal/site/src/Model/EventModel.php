@@ -13,19 +13,24 @@ class EventModel extends BaseDatabaseModel
 {
     protected ?object $item = null;
 
-    public function getItem(): object
+    public function getItem(?int $id = null): object
     {
         if ($this->item !== null) {
             return $this->item;
         }
 
-        try {
-            $app = Factory::getApplication();
-        } catch (\Exception) {
-            $app = null;
-        }
+        // A caller outside the normal request flow (e.g. the {dinkycal id=..} content
+        // plugin, rendering an event unrelated to the current page's own "id") passes its
+        // own id explicitly; the detail view itself keeps relying on the request input.
+        if ($id === null) {
+            try {
+                $app = Factory::getApplication();
+            } catch (\Exception) {
+                $app = null;
+            }
 
-        $id = $app?->getInput()->getInt('id', 0) ?? 0;
+            $id = $app?->getInput()->getInt('id', 0) ?? 0;
+        }
 
         $db    = $this->getDatabase();
         $query = $db->createQuery()
