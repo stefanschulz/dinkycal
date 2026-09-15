@@ -1,0 +1,43 @@
+<?php
+
+defined('_JEXEC') or die;
+
+use Dinkycal\Component\Dinkycal\Site\View\Events\HtmlView;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+
+/** @var HtmlView $this */
+?>
+<div class="dinkycal-events">
+    <h1><?php echo $this->escape($this->pageHeading); ?></h1>
+
+    <?php if (empty($this->items)) : ?>
+        <p><?php echo Text::_('COM_DINKYCAL_NO_EVENTS_FOUND'); ?></p>
+    <?php else : ?>
+        <ul class="dinkycal-event-list">
+            <?php foreach ($this->items as $item) : ?>
+                <li class="dinkycal-event">
+                    <div class="dinkycal-event-date">
+                        <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
+                        <?php echo HTMLHelper::_('date', $item->date_from, Text::_('DATE_FORMAT_LC3'), false); ?>
+                        <?php if ($item->date_to && $item->date_to !== $item->date_from) : ?>
+                            &ndash; <?php echo HTMLHelper::_('date', $item->date_to, Text::_('DATE_FORMAT_LC3'), false); ?>
+                        <?php endif; ?>
+                        <?php if ($item->time_from) : ?>
+                            , <?php echo substr($item->time_from, 0, 5); ?><?php echo $item->time_to ? '-' . substr($item->time_to, 0, 5) : ''; ?>
+                        <?php endif; ?>
+                    </div>
+                    <div class="dinkycal-event-title"><?php echo $this->escape($item->title); ?></div>
+                    <?php if ($item->category_title) : ?>
+                        <div class="dinkycal-event-category"><?php echo $this->escape($item->category_title); ?></div>
+                    <?php endif; ?>
+                    <?php if ($item->location) : ?>
+                        <div class="dinkycal-event-location"><?php echo $this->escape($item->location); ?></div>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+
+        <?php echo $this->pagination->getListFooter(); ?>
+    <?php endif; ?>
+</div>

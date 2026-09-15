@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+    <layout title="COM_DINKYCAL_VIEW_EVENTS_CATEGORY_TITLE" option="COM_DINKYCAL_VIEW_EVENTS_CATEGORY_OPTION">
+        <message>
+            <![CDATA[COM_DINKYCAL_VIEW_EVENTS_CATEGORY_DESC]]>
+        </message>
+    </layout>
+
+    <fields name="request">
+        <fieldset name="request">
+            <field
+                name="category_id"
+                type="sql"
+                label="COM_DINKYCAL_FIELD_CATEGORY_LABEL"
+                required="true"
+                sql_select="id AS value, title AS category_id"
+                sql_from="#__dinkycal_categories"
+                sql_where="published = 1"
+                sql_order="title ASC"
+            />
+        </fieldset>
+    </fields>
+</metadata>

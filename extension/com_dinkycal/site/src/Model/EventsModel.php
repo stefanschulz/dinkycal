@@ -1,0 +1,91 @@
+<?php
+
+namespace Dinkycal\Component\Dinkycal\Site\Model;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\MVC\Model\ListModel;
+use Joomla\Database\ParameterType;
+use Joomla\Database\QueryInterface;
+
+class EventsModel extends ListModel
+{
+    public function __construct($config = [])
+    {
+        if (empty($config['filter_fields'])) {
+            $config['filter_fields'] = [
+                'id', 'a.id',
+                'title', 'a.title',
+                'category_id', 'a.category_id',
+                'date_from', 'a.date_from',
+            ];
+        }
+
+        parent::__construct($config);
+    }
+
+    protected function populateState($ordering = 'a.date_from', $direction = 'asc'): void
+    {
+        $app = Factory::getApplication();
+
+        $this->setState('filter.category_id', $app->getInput()->getInt('category_id', 0));
+        $this->setState('list.limit', $app->getInput()->getInt('limit', $app->get('list_limit', 20)));
+        $this->setState('list.start', $app->getInput()->getInt('limitstart', 0));
+
+        parent::populateState($ordering, $direction);
+    }
+
+    protected function getStoreId($id = ''): string
+    {
+        $id .= ':' . $this->getState('filter.category_id');
+
+        return parent::getStoreId($id);
+    }
+
+    protected function getListQuery(): QueryInterface
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($this->getState('list.select', 'a.*'))
+            ->select($db->quoteName('c.title', 'category_title'))
+            ->from($db->quoteName('#__dinkycal_events', 'a'))
+            ->join('LEFT', $db->quoteName('#__dinkycal_categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.category_id'))
+            ->where($db->quoteName('a.published') . ' = 1')
+            ->where($db->quoteName('a.date_to') . ' >= CURRENT_DATE()');
+
+        $categoryId = (int) $this->getState('filter.category_id');
+
+        if ($categoryId > 0) {
+            $query->where($db->quoteName('a.category_id') . ' = :categoryId')
+                ->bind(':categoryId', $categoryId, ParameterType::INTEGER);
+        }
+
+        $query->order($db->quoteName('a.date_from') . ' ASC, ' . $db->quoteName('a.time_from') . ' ASC');
+
+        return $query;
+    }
+
+    /**
+     * The category being filtered on, for the page heading - null when showing all events.
+     */
+    public function getCategory(): ?object
+    {
+        $categoryId = (int) $this->getState('filter.category_id');
+
+        if ($categoryId <= 0) {
+            return null;
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select(['id', 'title'])
+            ->from($db->quoteName('#__dinkycal_categories'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->where($db->quoteName('published') . ' = 1')
+            ->bind(':id', $categoryId, ParameterType::INTEGER);
+        $db->setQuery($query);
+
+        return $db->loadObject() ?: null;
+    }
+}
