@@ -26,15 +26,27 @@
         function setInvalid(field, message) {
             field.classList.toggle('is-invalid', Boolean(message));
 
-            let feedback = field.nextElementSibling;
+            // The calendar fields wrap their <input> and the "open calendar" button together
+            // in a flex .input-group (see media/system/js/fields/calendar.js output) - inserting
+            // the feedback right after the bare input would land it inside that flex row,
+            // between the input and the button, pushing the button onto its own line. Anchor
+            // on the whole .field-calendar wrapper instead when there is one; a plain input
+            // (e.g. the time fields) has no such wrapper, so falls back to the field itself.
+            const anchor = field.closest('.field-calendar') || field;
+            let feedback = anchor.nextElementSibling;
 
             if (!feedback || !feedback.classList.contains('dinkycal-inline-feedback')) {
                 feedback = document.createElement('div');
                 feedback.className = 'invalid-feedback dinkycal-inline-feedback';
-                field.insertAdjacentElement('afterend', feedback);
+                anchor.insertAdjacentElement('afterend', feedback);
             }
 
             feedback.textContent = message || '';
+            // Not relying on Bootstrap's ".is-invalid ~ .invalid-feedback" CSS here: since the
+            // feedback anchors on .field-calendar rather than the <input> itself for calendar
+            // fields, it is no longer a sibling of the element actually carrying .is-invalid,
+            // so that selector would never match.
+            feedback.style.display = message ? 'block' : 'none';
         }
 
         function validate() {
