@@ -21,6 +21,12 @@ use Joomla\Event\SubscriberInterface;
  * access-change tracking, no category-state relay - just reindex on save, remove on
  * delete, and update the index when the admin list's publish/unpublish/trash actions
  * fire onFinderChangeState (see that handler's own docblock for a caveat there).
+ *
+ * @noinspection PhpUnused Every public/protected method here is invoked by Joomla itself
+ *     (event dispatcher via the string names in getSubscribedEvents(), or the Adapter/
+ *     Indexer machinery calling its own override points like index()/setup()/
+ *     getListQuery()/getStateQuery()), never directly from this codebase - IDE inspection
+ *     can't see those call sites and flags the whole class as unused without this.
  */
 final class Dinkycal extends Adapter implements SubscriberInterface
 {
