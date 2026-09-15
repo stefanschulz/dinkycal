@@ -6,6 +6,7 @@ defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\Model\EventModel;
 use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
+use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -77,6 +78,12 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
 
         if ($app === null) {
             return '';
+        }
+
+        // getDocument() is only on the narrower CMSWebApplicationInterface, not the broad
+        // CMSApplicationInterface getApplication() itself returns - guard rather than assume.
+        if ($app instanceof CMSWebApplicationInterface) {
+            $app->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.style', 'com_dinkycal/style.css');
         }
 
         $component = $app->bootComponent('com_dinkycal');

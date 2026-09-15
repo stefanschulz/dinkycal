@@ -23,7 +23,6 @@ $wa->registerAndUseScript(
 <div
     id="<?php echo $this->escape($mapId); ?>"
     class="dinkycal-event-map"
-    style="height: 300px;"
     data-address="<?php echo $this->escape($this->item->address); ?>"
     data-not-found-message="<?php echo $this->escape(Text::_('COM_DINKYCAL_MAP_ADDRESS_NOT_FOUND')); ?>"
     data-load-error-message="<?php echo $this->escape(Text::_('COM_DINKYCAL_MAP_LOAD_ERROR')); ?>"

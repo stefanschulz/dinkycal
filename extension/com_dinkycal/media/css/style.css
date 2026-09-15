@@ -1,0 +1,113 @@
+/*
+ * Shared styling for every DinkyCal frontend rendering surface: the component's own
+ * event list/detail views, mod_dinkycal, and plg_content_dinkycal - they all render the
+ * same dinkycal-* class names, so one stylesheet covers all of them (see the templates
+ * for the exact markup: site/tmpl/events, site/tmpl/event, mod_dinkycal/tmpl,
+ * plg_content_dinkycal's Extension::renderEvent()).
+ *
+ * Namespaced custom properties so this never collides with a site's own template theme.
+ */
+:root {
+    --dinkycal-gap: 1rem;
+    --dinkycal-radius: 0.375rem;
+    --dinkycal-border-color: rgba(0, 0, 0, 0.15);
+    --dinkycal-muted-color: rgba(0, 0, 0, 0.6);
+    --dinkycal-category-bg: rgba(0, 0, 0, 0.06);
+}
+
+.dinkycal-events,
+.dinkycal-content {
+    margin-block: var(--dinkycal-gap);
+}
+
+/* The list wrapper (<ul>) shared by the frontend list, the module, and the plugin's
+   mini-list - a single column on narrow screens, an auto-fitting card grid once there is
+   room for more than one column. */
+.dinkycal-event-list,
+.dinkycal-module,
+.dinkycal-content-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--dinkycal-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 40rem) {
+    .dinkycal-event-list,
+    .dinkycal-module,
+    .dinkycal-content-list {
+        grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    }
+}
+
+/* One event: a list item in a list/module/mini-list, or the whole content block on the
+   detail page - both read naturally as "a card", so the same rule covers both. */
+.dinkycal-event {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: var(--dinkycal-gap);
+    border: 1px solid var(--dinkycal-border-color);
+    border-radius: var(--dinkycal-radius);
+}
+
+.dinkycal-event-title {
+    font-weight: bold;
+    margin-block: 0.25rem;
+}
+
+.dinkycal-event-title a {
+    text-decoration: none;
+}
+
+.dinkycal-event-title a:hover,
+.dinkycal-event-title a:focus {
+    text-decoration: underline;
+}
+
+.dinkycal-event-date {
+    color: var(--dinkycal-muted-color);
+    font-size: 0.9em;
+}
+
+.dinkycal-event-category {
+    display: inline-block;
+    margin-block-start: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 1rem;
+    background: var(--dinkycal-category-bg);
+    font-size: 0.8em;
+}
+
+.dinkycal-event-location {
+    margin-block-start: 0.25rem;
+    color: var(--dinkycal-muted-color);
+    font-size: 0.9em;
+}
+
+.dinkycal-event-image img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--dinkycal-radius);
+    margin-block-end: var(--dinkycal-gap);
+}
+
+.dinkycal-event-description {
+    margin-block-start: var(--dinkycal-gap);
+}
+
+.dinkycal-event-map {
+    box-sizing: border-box;
+    max-width: 100%;
+    height: 300px;
+    margin-block-start: var(--dinkycal-gap);
+    border-radius: var(--dinkycal-radius);
+}
+
+.dinkycal-map-privacy-notice {
+    margin-block-start: 0.5rem;
+    color: var(--dinkycal-muted-color);
+    font-size: 0.8em;
+}

@@ -2,15 +2,17 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
 
 /**
- * @var \stdClass $module
- * @var Registry  $params
- * @var array     $items
+ * @var \stdClass                       $module
+ * @var Registry                        $params
+ * @var array                           $items
+ * @var \Joomla\CMS\Application\CMSApplicationInterface $app
  */
 
 if (!$items) {
@@ -22,6 +24,13 @@ $showDate       = (bool) $params->get('show_date', 1);
 $showCategory   = (bool) $params->get('show_category', 1);
 $showLocation   = (bool) $params->get('show_location', 1);
 $dateFormat     = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
+
+// getDocument() is only on the narrower CMSWebApplicationInterface, not the broad
+// CMSApplicationInterface $app is typed as - guard rather than assume, same discipline as
+// elsewhere in this codebase (see feedback_factory_getapplication_pattern memory).
+if ($app instanceof CMSWebApplicationInterface) {
+    $app->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.style', 'com_dinkycal/style.css');
+}
 ?>
 <ul class="dinkycal-module<?php echo $moduleClassSfx; ?>">
     <?php foreach ($items as $item) : ?>

@@ -11,6 +11,8 @@ use Joomla\CMS\Router\Route;
 /** @var HtmlView $this */
 
 $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
+
+$this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.style', 'com_dinkycal/style.css');
 ?>
 <div class="dinkycal-events">
     <h1><?php echo $this->escape($this->pageHeading); ?></h1>
