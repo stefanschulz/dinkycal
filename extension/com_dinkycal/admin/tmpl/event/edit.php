@@ -13,6 +13,7 @@ use Joomla\CMS\Router\Route;
 $wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('keepalive')
     ->useScript('form.validate');
+$wa->registerAndUseScript('com_dinkycal.event-form', 'com_dinkycal/event-form.js', [], ['defer' => true]);
 ?>
 
 <form
