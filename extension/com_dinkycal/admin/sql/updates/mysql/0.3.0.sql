@@ -1,0 +1,15 @@
+ALTER TABLE `#__dinkycal_events`
+    ADD COLUMN `category_id` INT UNSIGNED NULL AFTER `alias`,
+    ADD COLUMN `date_from` DATE NOT NULL DEFAULT '1000-01-01' AFTER `category_id`,
+    ADD COLUMN `date_to` DATE NOT NULL DEFAULT '1000-01-01' AFTER `date_from`,
+    ADD COLUMN `time_from` TIME NULL AFTER `date_to`,
+    ADD COLUMN `time_to` TIME NULL AFTER `time_from`,
+    ADD COLUMN `description` MEDIUMTEXT NOT NULL AFTER `time_to`,
+    ADD COLUMN `image` VARCHAR(255) NOT NULL DEFAULT '' AFTER `description`,
+    ADD COLUMN `location` VARCHAR(255) NOT NULL DEFAULT '' AFTER `image`,
+    ADD COLUMN `address` VARCHAR(255) NOT NULL DEFAULT '' AFTER `location`,
+    ADD COLUMN `checked_out` INT UNSIGNED NULL AFTER `address`,
+    ADD COLUMN `checked_out_time` DATETIME NULL AFTER `checked_out`,
+    ADD KEY `idx_category` (`category_id`),
+    ADD KEY `idx_date_from` (`date_from`),
+    ADD KEY `idx_checked_out` (`checked_out`);

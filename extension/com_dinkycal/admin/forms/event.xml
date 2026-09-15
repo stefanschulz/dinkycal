@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fieldset name="details">
+        <field
+            name="id"
+            type="number"
+            label="JGLOBAL_FIELD_ID_LABEL"
+            default="0"
+            readonly="true"
+            class="readonly"
+        />
+
+        <field
+            name="title"
+            type="text"
+            label="JGLOBAL_TITLE"
+            required="true"
+        />
+
+        <field
+            name="alias"
+            type="text"
+            label="JFIELD_ALIAS_LABEL"
+            hint="JFIELD_ALIAS_PLACEHOLDER"
+        />
+
+        <field
+            name="category_id"
+            type="sql"
+            label="COM_DINKYCAL_FIELD_CATEGORY_LABEL"
+            sql_select="id AS value, title AS category_id"
+            sql_from="#__dinkycal_categories"
+            sql_where="published = 1"
+            sql_order="title ASC"
+        >
+            <option value="">COM_DINKYCAL_FIELD_CATEGORY_NONE</option>
+        </field>
+
+        <field
+            name="date_from"
+            type="calendar"
+            label="COM_DINKYCAL_FIELD_DATE_FROM_LABEL"
+            format="%Y-%m-%d"
+            required="true"
+        />
+
+        <field
+            name="date_to"
+            type="calendar"
+            label="COM_DINKYCAL_FIELD_DATE_TO_LABEL"
+            format="%Y-%m-%d"
+            required="true"
+        />
+
+        <field
+            name="time_from"
+            type="time"
+            label="COM_DINKYCAL_FIELD_TIME_FROM_LABEL"
+            format="H:i"
+        />
+
+        <field
+            name="time_to"
+            type="time"
+            label="COM_DINKYCAL_FIELD_TIME_TO_LABEL"
+            format="H:i"
+        />
+
+        <field
+            name="location"
+            type="text"
+            label="COM_DINKYCAL_FIELD_LOCATION_LABEL"
+        />
+
+        <field
+            name="address"
+            type="text"
+            label="COM_DINKYCAL_FIELD_ADDRESS_LABEL"
+            description="COM_DINKYCAL_FIELD_ADDRESS_DESC"
+        />
+
+        <field
+            name="image"
+            type="media"
+            label="COM_DINKYCAL_FIELD_IMAGE_LABEL"
+            directory="dinkycal"
+        />
+
+        <field
+            name="description"
+            type="editor"
+            label="COM_DINKYCAL_FIELD_DESCRIPTION_LABEL"
+            filter="\Joomla\CMS\Component\ComponentHelper::filterText"
+            buttons="true"
+        />
+
+        <field
+            name="published"
+            type="list"
+            label="JSTATUS"
+            class="form-select-color-state"
+            default="1"
+            validate="options"
+        >
+            <option value="1">JPUBLISHED</option>
+            <option value="0">JUNPUBLISHED</option>
+            <option value="-2">JTRASHED</option>
+        </field>
+    </fieldset>
+</form>

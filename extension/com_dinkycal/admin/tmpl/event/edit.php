@@ -1,0 +1,60 @@
+<?php
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
+use Joomla\CMS\Router\Route;
+
+/** @var \Dinkycal\Component\Dinkycal\Administrator\View\Event\HtmlView $this */
+
+$wa = $this->getDocument()->getWebAssetManager();
+$wa->useScript('keepalive')
+    ->useScript('form.validate');
+?>
+
+<form
+    action="<?php echo Route::_('index.php?option=com_dinkycal&layout=edit&id=' . (int) $this->item->id); ?>"
+    method="post"
+    name="adminForm"
+    id="event-form"
+    aria-label="<?php echo Text::_('COM_DINKYCAL_EVENT_' . ((int) $this->item->id === 0 ? 'NEW' : 'EDIT'), true); ?>"
+    class="form-validate"
+>
+    <?php echo LayoutHelper::render('joomla.edit.title_alias', $this); ?>
+
+    <div class="main-card">
+        <div class="row">
+            <div class="col-lg-9">
+                <div class="row">
+                    <div class="col-md-6">
+                        <?php echo $this->form->renderField('date_from'); ?>
+                    </div>
+                    <div class="col-md-6">
+                        <?php echo $this->form->renderField('date_to'); ?>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <?php echo $this->form->renderField('time_from'); ?>
+                    </div>
+                    <div class="col-md-6">
+                        <?php echo $this->form->renderField('time_to'); ?>
+                    </div>
+                </div>
+                <?php echo $this->form->renderField('location'); ?>
+                <?php echo $this->form->renderField('address'); ?>
+                <?php echo $this->form->renderField('image'); ?>
+                <?php echo $this->form->renderField('description'); ?>
+            </div>
+            <div class="col-lg-3">
+                <?php echo $this->form->renderField('category_id'); ?>
+                <?php echo $this->form->renderField('published'); ?>
+                <?php echo $this->form->renderField('id'); ?>
+            </div>
+        </div>
+    </div>
+
+    <?php echo $this->form->renderControlFields(); ?>
+</form>

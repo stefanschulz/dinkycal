@@ -18,6 +18,8 @@ class EventsModel extends ListModel
             $config['filter_fields'] = [
                 'id', 'a.id',
                 'title', 'a.title',
+                'category_id', 'a.category_id',
+                'date_from', 'a.date_from',
                 'published', 'a.published',
             ];
         }
@@ -25,7 +27,7 @@ class EventsModel extends ListModel
         parent::__construct($config);
     }
 
-    protected function populateState($ordering = 'a.title', $direction = 'asc'): void
+    protected function populateState($ordering = 'a.date_from', $direction = 'asc'): void
     {
         parent::populateState($ordering, $direction);
     }
@@ -34,6 +36,7 @@ class EventsModel extends ListModel
     {
         $id .= ':' . $this->getState('filter.search');
         $id .= ':' . $this->getState('filter.published');
+        $id .= ':' . $this->getState('filter.category_id');
 
         return parent::getStoreId($id);
     }
@@ -43,7 +46,11 @@ class EventsModel extends ListModel
         $db    = $this->getDatabase();
         $query = $db->createQuery()
             ->select($this->getState('list.select', 'a.*'))
-            ->from($db->quoteName('#__dinkycal_events', 'a'));
+            ->select($db->quoteName('c.title', 'category_title'))
+            ->select($db->quoteName('uc.name', 'editor'))
+            ->from($db->quoteName('#__dinkycal_events', 'a'))
+            ->join('LEFT', $db->quoteName('#__dinkycal_categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.category_id'))
+            ->join('LEFT', $db->quoteName('#__users', 'uc'), $db->quoteName('uc.id') . ' = ' . $db->quoteName('a.checked_out'));
 
         $this->applySearchFilter($query, $db, (string) $this->getState('filter.search'));
 
@@ -53,9 +60,19 @@ class EventsModel extends ListModel
             $publishedInt = (int) $published;
             $query->where($db->quoteName('a.published') . ' = :published')
                 ->bind(':published', $publishedInt, ParameterType::INTEGER);
+        } elseif ($published === '') {
+            $query->where($db->quoteName('a.published') . ' IN (0, 1)');
         }
 
-        $orderCol  = $this->state->get('list.ordering', 'a.title');
+        $categoryId = (string) $this->getState('filter.category_id');
+
+        if ($categoryId !== '') {
+            $categoryIdInt = (int) $categoryId;
+            $query->where($db->quoteName('a.category_id') . ' = :categoryId')
+                ->bind(':categoryId', $categoryIdInt, ParameterType::INTEGER);
+        }
+
+        $orderCol  = $this->state->get('list.ordering', 'a.date_from');
         $orderDirn = $this->state->get('list.direction', 'ASC');
 
         if ($orderCol) {
