@@ -5,6 +5,7 @@ namespace Dinkycal\Component\Dinkycal\Site\View\Events;
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
+use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\State;
@@ -54,7 +55,15 @@ class HtmlView extends BaseHtmlView
      */
     protected function preparePageHeading(): void
     {
-        $menu = Factory::getApplication()->getMenu()->getActive();
+        try {
+            $app = Factory::getApplication();
+        } catch (\Exception) {
+            $app = null;
+        }
+
+        // getMenu() is only part of CMSWebApplicationInterface, not the broader
+        // CMSApplicationInterface that getApplication() itself is typed to return.
+        $menu = $app instanceof CMSWebApplicationInterface ? $app->getMenu()->getActive() : null;
 
         if ($menu) {
             $this->pageHeading = $menu->title;

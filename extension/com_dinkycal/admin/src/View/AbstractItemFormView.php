@@ -60,7 +60,12 @@ abstract class AbstractItemFormView extends BaseHtmlView
 
     protected function addToolbar(): void
     {
-        Factory::getApplication()->getInput()->set('hidemainmenu', true);
+        try {
+            Factory::getApplication()->getInput()->set('hidemainmenu', true);
+        } catch (\Exception) {
+            // No application booted (shouldn't happen for a web request rendering a view) -
+            // hiding the main menu is a non-essential cosmetic tweak, safe to skip.
+        }
 
         $task       = $this->getItemTask();
         $user       = $this->getCurrentUser();

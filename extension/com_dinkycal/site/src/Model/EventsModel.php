@@ -27,11 +27,19 @@ class EventsModel extends ListModel
 
     protected function populateState($ordering = 'a.date_from', $direction = 'asc'): void
     {
-        $app = Factory::getApplication();
+        try {
+            $app = Factory::getApplication();
+        } catch (\Exception) {
+            $app = null;
+        }
 
-        $this->setState('filter.category_id', $app->getInput()->getInt('category_id', 0));
-        $this->setState('list.limit', $app->getInput()->getInt('limit', $app->get('list_limit', 20)));
-        $this->setState('list.start', $app->getInput()->getInt('limitstart', 0));
+        $categoryId = $app?->getInput()->getInt('category_id', 0) ?? 0;
+        $limit      = $app?->getInput()->getInt('limit', $app->get('list_limit', 20)) ?? 20;
+        $limitstart = $app?->getInput()->getInt('limitstart', 0) ?? 0;
+
+        $this->setState('filter.category_id', $categoryId);
+        $this->setState('list.limit', $limit);
+        $this->setState('list.start', $limitstart);
 
         parent::populateState($ordering, $direction);
     }
