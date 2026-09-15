@@ -36,24 +36,29 @@ On Windows run the `docker exec`/`docker cp` commands from **Git Bash with
 `MSYS_NO_PATHCONV=1`** (otherwise `/var/www/html` and `/tmp/...` get mangled
 into Windows paths).
 
-1. Build the package from the repo root:
+1. Build the packages from the repo root:
 
    ```bash
    php build/package.php
    ```
 
-   → `dist/com_dinkycal.zip`
+   → one zip per extension, e.g. `dist/com_dinkycal.zip`, `dist/mod_dinkycal.zip`
 
-2. Install it into the running instance:
+2. Install each into the running instance (`com_dinkycal` first - `mod_dinkycal`
+   depends on it):
 
    ```bash
    docker cp dist/com_dinkycal.zip dinkycal_dev_web:/tmp/pkg.zip
    MSYS_NO_PATHCONV=1 docker exec -w /var/www/html dinkycal_dev_web \
      php cli/joomla.php extension:install --path=/tmp/pkg.zip
+
+   docker cp dist/mod_dinkycal.zip dinkycal_dev_web:/tmp/pkg.zip
+   MSYS_NO_PATHCONV=1 docker exec -w /var/www/html dinkycal_dev_web \
+     php cli/joomla.php extension:install --path=/tmp/pkg.zip
    ```
 
-   Re-run the same two commands after every manifest/schema change to upgrade
-   in place (the installer runs in `upgrade` mode).
+   Re-run the relevant pair of commands after every manifest/schema change to
+   upgrade in place (the installer runs in `upgrade` mode).
 
 ## Iterating on the code
 

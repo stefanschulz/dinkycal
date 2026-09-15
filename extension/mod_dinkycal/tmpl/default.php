@@ -1,0 +1,50 @@
+<?php
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\Registry\Registry;
+
+/**
+ * @var \stdClass $module
+ * @var Registry  $params
+ * @var array     $items
+ */
+
+if (!$items) {
+    return;
+}
+
+$moduleClassSfx = htmlspecialchars($params->get('moduleclass_sfx', ''), ENT_QUOTES, 'UTF-8');
+$showDate       = (bool) $params->get('show_date', 1);
+$showCategory   = (bool) $params->get('show_category', 1);
+$showLocation   = (bool) $params->get('show_location', 1);
+?>
+<ul class="dinkycal-module<?php echo $moduleClassSfx; ?>">
+    <?php foreach ($items as $item) : ?>
+        <li class="dinkycal-event">
+            <?php if ($showDate) : ?>
+                <div class="dinkycal-event-date">
+                    <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
+                    <?php echo HTMLHelper::_('date', $item->date_from, Text::_('DATE_FORMAT_LC3'), false); ?>
+                    <?php if ($item->date_to && $item->date_to !== $item->date_from) : ?>
+                        &ndash; <?php echo HTMLHelper::_('date', $item->date_to, Text::_('DATE_FORMAT_LC3'), false); ?>
+                    <?php endif; ?>
+                    <?php if ($item->time_from) : ?>
+                        , <?php echo substr($item->time_from, 0, 5); ?><?php echo $item->time_to ? '-' . substr($item->time_to, 0, 5) : ''; ?>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+            <div class="dinkycal-event-title">
+                <a href="<?php echo $item->link; ?>"><?php echo htmlspecialchars($item->title, ENT_QUOTES, 'UTF-8'); ?></a>
+            </div>
+            <?php if ($showCategory && $item->category_title) : ?>
+                <div class="dinkycal-event-category"><?php echo htmlspecialchars($item->category_title, ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php endif; ?>
+            <?php if ($showLocation && $item->location) : ?>
+                <div class="dinkycal-event-location"><?php echo htmlspecialchars($item->location, ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php endif; ?>
+        </li>
+    <?php endforeach; ?>
+</ul>

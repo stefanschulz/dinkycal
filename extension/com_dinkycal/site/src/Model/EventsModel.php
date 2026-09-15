@@ -47,6 +47,7 @@ class EventsModel extends ListModel
     protected function getStoreId($id = ''): string
     {
         $id .= ':' . $this->getState('filter.category_id');
+        $id .= ':' . $this->getState('filter.days_ahead');
 
         return parent::getStoreId($id);
     }
@@ -67,6 +68,18 @@ class EventsModel extends ListModel
         if ($categoryId > 0) {
             $query->where($db->quoteName('a.category_id') . ' = :categoryId')
                 ->bind(':categoryId', $categoryId, ParameterType::INTEGER);
+        }
+
+        // Restricts to events starting within the next N days - used by mod_dinkycal's
+        // "Zeitraum" option. 0 (the default) means "no limit", so this does not affect
+        // the plain frontend event list, which never sets this state.
+        $daysAhead = (int) $this->getState('filter.days_ahead');
+
+        if ($daysAhead > 0) {
+            $maxDateFrom = (new \DateTimeImmutable('+' . $daysAhead . ' days'))->format('Y-m-d');
+
+            $query->where($db->quoteName('a.date_from') . ' <= :maxDateFrom')
+                ->bind(':maxDateFrom', $maxDateFrom, ParameterType::STRING);
         }
 
         $query->order($db->quoteName('a.date_from') . ' ASC, ' . $db->quoteName('a.time_from') . ' ASC');

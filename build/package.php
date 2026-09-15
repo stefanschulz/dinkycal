@@ -1,18 +1,17 @@
 <?php
 
 /**
- * Zips extension/com_dinkycal into dist/com_dinkycal.zip, ready for
+ * Zips each extension/<name> directory into dist/<name>.zip, ready for
  * `php cli/joomla.php extension:install --path=...` or upload via the
  * Joomla Extension Manager.
  */
 
-$root    = dirname(__DIR__);
-$source  = $root . '/extension/com_dinkycal';
-$distDir = $root . '/dist';
-$zipPath = $distDir . '/com_dinkycal.zip';
+$root       = dirname(__DIR__);
+$extRoot    = $root . '/extension';
+$distDir    = $root . '/dist';
 
-if (!is_dir($source)) {
-    fwrite(STDERR, "Source directory not found: {$source}\n");
+if (!is_dir($extRoot)) {
+    fwrite(STDERR, "Extension source directory not found: {$extRoot}\n");
     exit(1);
 }
 
@@ -21,37 +20,49 @@ if (!is_dir($distDir) && !mkdir($distDir, 0777, true) && !is_dir($distDir)) {
     exit(1);
 }
 
-if (file_exists($zipPath)) {
-    unlink($zipPath);
-}
+$extensions = array_filter(glob($extRoot . '/*'), 'is_dir');
 
-$zip = new ZipArchive();
-
-if ($zip->open($zipPath, ZipArchive::CREATE) !== true) {
-    fwrite(STDERR, "Could not create zip: {$zipPath}\n");
+if (!$extensions) {
+    fwrite(STDERR, "No extension directories found under: {$extRoot}\n");
     exit(1);
 }
 
-$iterator = new RecursiveIteratorIterator(
-    new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
-    RecursiveIteratorIterator::SELF_FIRST
-);
+foreach ($extensions as $source) {
+    $name    = basename($source);
+    $zipPath = $distDir . '/' . $name . '.zip';
 
-$fileCount = 0;
-
-foreach ($iterator as $item) {
-    $localPath = substr($item->getPathname(), strlen($source) + 1);
-    $localPath = str_replace('\\', '/', $localPath);
-
-    if ($item->isDir()) {
-        $zip->addEmptyDir($localPath);
-        continue;
+    if (file_exists($zipPath)) {
+        unlink($zipPath);
     }
 
-    $zip->addFile($item->getPathname(), $localPath);
-    $fileCount++;
+    $zip = new ZipArchive();
+
+    if ($zip->open($zipPath, ZipArchive::CREATE) !== true) {
+        fwrite(STDERR, "Could not create zip: {$zipPath}\n");
+        exit(1);
+    }
+
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST
+    );
+
+    $fileCount = 0;
+
+    foreach ($iterator as $item) {
+        $localPath = substr($item->getPathname(), strlen($source) + 1);
+        $localPath = str_replace('\\', '/', $localPath);
+
+        if ($item->isDir()) {
+            $zip->addEmptyDir($localPath);
+            continue;
+        }
+
+        $zip->addFile($item->getPathname(), $localPath);
+        $fileCount++;
+    }
+
+    $zip->close();
+
+    echo "Packaged {$fileCount} files into {$zipPath}\n";
 }
-
-$zip->close();
-
-echo "Packaged {$fileCount} files into {$zipPath}\n";

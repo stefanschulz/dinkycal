@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="module" client="site" method="upgrade">
+    <name>mod_dinkycal</name>
+    <author>Stefan Schulz</author>
+    <creationDate>2026-09</creationDate>
+    <copyright>(C) 2026 Stefan Schulz</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>1.0.0</version>
+    <description>MOD_DINKYCAL_XML_DESCRIPTION</description>
+    <namespace path="src">Dinkycal\Module\Dinkycal</namespace>
+
+    <files>
+        <folder module="mod_dinkycal">services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+    </files>
+
+    <languages>
+        <language tag="en-GB">language/en-GB/en-GB.mod_dinkycal.ini</language>
+        <language tag="en-GB">language/en-GB/en-GB.mod_dinkycal.sys.ini</language>
+        <language tag="de-DE">language/de-DE/de-DE.mod_dinkycal.ini</language>
+        <language tag="de-DE">language/de-DE/de-DE.mod_dinkycal.sys.ini</language>
+    </languages>
+
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field
+                    name="catid"
+                    type="sql"
+                    label="MOD_DINKYCAL_FIELD_CATID_LABEL"
+                    default="0"
+                    sql_select="id AS value, title AS catid"
+                    sql_from="#__dinkycal_categories"
+                    sql_where="published = 1"
+                    sql_order="title ASC"
+                >
+                    <option value="0">MOD_DINKYCAL_FIELD_CATID_ALL</option>
+                </field>
+
+                <field
+                    name="count"
+                    type="number"
+                    label="MOD_DINKYCAL_FIELD_COUNT_LABEL"
+                    default="5"
+                    filter="integer"
+                    min="1"
+                    validate="number"
+                />
+
+                <field
+                    name="days_ahead"
+                    type="number"
+                    label="MOD_DINKYCAL_FIELD_DAYS_AHEAD_LABEL"
+                    description="MOD_DINKYCAL_FIELD_DAYS_AHEAD_DESC"
+                    default="0"
+                    filter="integer"
+                    min="0"
+                />
+
+                <field
+                    name="show_date"
+                    type="radio"
+                    label="MOD_DINKYCAL_FIELD_SHOW_DATE_LABEL"
+                    default="1"
+                    filter="integer"
+                    layout="joomla.form.field.radio.switcher"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="show_category"
+                    type="radio"
+                    label="MOD_DINKYCAL_FIELD_SHOW_CATEGORY_LABEL"
+                    default="1"
+                    filter="integer"
+                    layout="joomla.form.field.radio.switcher"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="show_location"
+                    type="radio"
+                    label="MOD_DINKYCAL_FIELD_SHOW_LOCATION_LABEL"
+                    default="1"
+                    filter="integer"
+                    layout="joomla.form.field.radio.switcher"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+            </fieldset>
+
+            <fieldset name="advanced">
+                <field
+                    name="layout"
+                    type="modulelayout"
+                    label="JFIELD_ALT_LAYOUT_LABEL"
+                    class="form-select"
+                    validate="moduleLayout"
+                />
+
+                <field
+                    name="moduleclass_sfx"
+                    type="textarea"
+                    label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL"
+                    rows="3"
+                    validate="CssIdentifier"
+                />
+
+                <field
+                    name="cache"
+                    type="list"
+                    label="COM_MODULES_FIELD_CACHING_LABEL"
+                    default="1"
+                    filter="integer"
+                    validate="options"
+                >
+                    <option value="1">JGLOBAL_USE_GLOBAL</option>
+                    <option value="0">COM_MODULES_FIELD_VALUE_NOCACHING</option>
+                </field>
+
+                <field
+                    name="cache_time"
+                    type="number"
+                    label="COM_MODULES_FIELD_CACHE_TIME_LABEL"
+                    default="900"
+                    filter="integer"
+                />
+
+                <field
+                    name="cachemode"
+                    type="hidden"
+                    default="static"
+                >
+                    <option value="static"></option>
+                </field>
+            </fieldset>
+        </fields>
+    </config>
+</extension>
