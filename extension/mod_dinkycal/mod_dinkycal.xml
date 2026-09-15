@@ -70,7 +70,7 @@
                     default="0"
                     filter="integer"
                     min="0"
-                    showon="time_scope!=past"
+                    showon="time_scope!:past"
                 />
 
                 <field
