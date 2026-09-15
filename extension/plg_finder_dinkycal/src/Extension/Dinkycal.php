@@ -21,12 +21,6 @@ use Joomla\Event\SubscriberInterface;
  * access-change tracking, no category-state relay - just reindex on save, remove on
  * delete, and update the index when the admin list's publish/unpublish/trash actions
  * fire onFinderChangeState (see that handler's own docblock for a caveat there).
- *
- * @noinspection PhpUnused Every public/protected method here is invoked by Joomla itself
- *     (event dispatcher via the string names in getSubscribedEvents(), or the Adapter/
- *     Indexer machinery calling its own override points like index()/setup()/
- *     getListQuery()/getStateQuery()), never directly from this codebase - IDE inspection
- *     can't see those call sites and flags the whole class as unused without this.
  */
 final class Dinkycal extends Adapter implements SubscriberInterface
 {
@@ -58,6 +52,10 @@ final class Dinkycal extends Adapter implements SubscriberInterface
     /** @var bool */
     protected $autoloadLanguage = true;
 
+    /**
+     * @noinspection PhpUnused Called by Joomla's event dispatcher via SubscriberInterface,
+     *     never directly from this codebase.
+     */
     public static function getSubscribedEvents(): array
     {
         return array_merge(parent::getSubscribedEvents(), [
@@ -67,6 +65,10 @@ final class Dinkycal extends Adapter implements SubscriberInterface
         ]);
     }
 
+    /**
+     * @noinspection PhpUnused Invoked by Joomla's event dispatcher via the string name in
+     *     getSubscribedEvents(), never directly from this codebase.
+     */
     public function onFinderAfterDelete(FinderEvent\AfterDeleteEvent $event): void
     {
         $context = $event->getContext();
@@ -89,6 +91,10 @@ final class Dinkycal extends Adapter implements SubscriberInterface
         }
     }
 
+    /**
+     * @noinspection PhpUnused Invoked by Joomla's event dispatcher via the string name in
+     *     getSubscribedEvents(), never directly from this codebase.
+     */
     public function onFinderAfterSave(FinderEvent\AfterSaveEvent $event): void
     {
         if ($event->getContext() !== 'com_dinkycal.event') {
@@ -113,6 +119,9 @@ final class Dinkycal extends Adapter implements SubscriberInterface
      * environment, not to reach this handler live even for core Articles - only a full
      * edit+save (-> onFinderAfterSave) or a "finder:index" rebuild picks up a state change
      * reliably. Not something to work around here since it isn't specific to this adapter.
+     *
+     * @noinspection PhpUnused Invoked by Joomla's event dispatcher via the string name in
+     *     getSubscribedEvents(), never directly from this codebase.
      */
     public function onFinderChangeState(FinderEvent\AfterChangeStateEvent $event): void
     {
@@ -143,6 +152,10 @@ final class Dinkycal extends Adapter implements SubscriberInterface
         );
     }
 
+    /**
+     * @noinspection PhpUnused Overrides Adapter's abstract method, called internally by
+     *     the Adapter/Indexer machinery (e.g. reindex()), never directly from this codebase.
+     */
     protected function index(Result $item)
     {
         if (ComponentHelper::isEnabled($this->extension) === false) {
@@ -205,11 +218,19 @@ final class Dinkycal extends Adapter implements SubscriberInterface
         }
     }
 
+    /**
+     * @noinspection PhpUnused Overrides Adapter's abstract method, called internally by
+     *     the Adapter/Indexer machinery, never directly from this codebase.
+     */
     protected function setup()
     {
         return true;
     }
 
+    /**
+     * @noinspection PhpUnused Overrides Adapter's own getListQuery(), called internally by
+     *     it (e.g. getContentCount(), getItems()), never directly from this codebase.
+     */
     protected function getListQuery($query = null)
     {
         $db = $this->getDatabase();
@@ -236,6 +257,9 @@ final class Dinkycal extends Adapter implements SubscriberInterface
      * The base implementation joins #__categories on a.catid - neither of which exist in
      * this component's own schema (categories are #__dinkycal_categories, the FK column is
      * category_id), so itemStateChange()/pluginDisable() need this override to work at all.
+     *
+     * @noinspection PhpUnused Overrides Adapter's own getStateQuery(), called internally by
+     *     itemStateChange()/pluginDisable(), never directly from this codebase.
      */
     protected function getStateQuery()
     {
