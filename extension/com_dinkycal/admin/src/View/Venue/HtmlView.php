@@ -12,7 +12,11 @@ class HtmlView extends AbstractItemFormView
     /** @return VenueModel */
     public function getModel($name = null)
     {
-        return parent::getModel($name);
+        $model = parent::getModel($name);
+
+        assert($model instanceof VenueModel);
+
+        return $model;
     }
 
     protected function getItemTask(): string

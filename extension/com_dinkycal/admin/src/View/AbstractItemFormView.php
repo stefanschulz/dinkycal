@@ -16,7 +16,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 
 /**
  * Shared single-item edit view for a simple (title/alias/published, no versioning or
- * associations) admin form - used by both Category\HtmlView and Event\HtmlView.
+ * associations) admin form - used by Category\HtmlView, Event\HtmlView and Venue\HtmlView.
  */
 abstract class AbstractItemFormView extends BaseHtmlView
 {
