@@ -4,6 +4,7 @@ namespace Dinkycal\Component\Dinkycal\Administrator\View\Events;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\Model\EventsModel;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\GenericDataException;
@@ -18,13 +19,16 @@ class HtmlView extends BaseHtmlView
 
     protected $state;
 
-    public function display($tpl = null)
+    public function display($tpl = null): void
     {
-        $this->items      = $this->get('Items');
-        $this->pagination = $this->get('Pagination');
-        $this->state      = $this->get('State');
+        /** @var EventsModel $model */
+        $model = $this->getModel();
 
-        $errors = $this->get('Errors');
+        $this->items      = $model->getItems();
+        $this->pagination = $model->getPagination();
+        $this->state      = $model->getState();
+
+        $errors = $model->getErrors();
 
         if (\count($errors)) {
             throw new GenericDataException(implode("\n", $errors), 500);
@@ -32,10 +36,10 @@ class HtmlView extends BaseHtmlView
 
         $this->addToolbar();
 
-        return parent::display($tpl);
+        parent::display($tpl);
     }
 
-    protected function addToolbar()
+    protected function addToolbar(): void
     {
         $canDo = ContentHelper::getActions('com_dinkycal');
 
