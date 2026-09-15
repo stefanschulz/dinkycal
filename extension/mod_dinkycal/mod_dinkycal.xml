@@ -29,6 +29,7 @@
                     name="catid"
                     type="sql"
                     label="MOD_DINKYCAL_FIELD_CATID_LABEL"
+                    description="MOD_DINKYCAL_FIELD_CATID_DESC"
                     default="0"
                     sql_select="id AS value, title AS catid"
                     sql_from="#__dinkycal_categories"

@@ -28,6 +28,7 @@
             name="description"
             type="textarea"
             label="JGLOBAL_DESCRIPTION"
+            description="COM_DINKYCAL_FIELD_CATEGORY_DESCRIPTION_DESC"
             rows="8"
             cols="30"
         />
@@ -36,6 +37,7 @@
             name="published"
             type="list"
             label="JSTATUS"
+            description="COM_DINKYCAL_FIELD_CATEGORY_PUBLISHED_DESC"
             class="form-select-color-state"
             default="1"
             validate="options"

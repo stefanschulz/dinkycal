@@ -35,6 +35,7 @@
             name="description"
             type="editor"
             label="COM_DINKYCAL_FIELD_DESCRIPTION_LABEL"
+            description="COM_DINKYCAL_FIELD_VENUE_DESCRIPTION_DESC"
             filter="\Joomla\CMS\Component\ComponentHelper::filterText"
             buttons="true"
         />
@@ -43,6 +44,7 @@
             name="published"
             type="list"
             label="JSTATUS"
+            description="COM_DINKYCAL_FIELD_VENUE_PUBLISHED_DESC"
             class="form-select-color-state"
             default="1"
             validate="options"

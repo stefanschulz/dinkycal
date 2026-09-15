@@ -28,6 +28,7 @@
             name="category_id"
             type="sql"
             label="COM_DINKYCAL_FIELD_CATEGORY_LABEL"
+            description="COM_DINKYCAL_FIELD_CATEGORY_DESC"
             sql_select="id AS value, title AS category_id"
             sql_from="#__dinkycal_categories"
             sql_where="published = 1"
@@ -48,6 +49,7 @@
             name="date_to"
             type="calendar"
             label="COM_DINKYCAL_FIELD_DATE_TO_LABEL"
+            description="COM_DINKYCAL_FIELD_DATE_TO_DESC"
             format="%Y-%m-%d"
             required="true"
         />
@@ -56,6 +58,7 @@
             name="time_from"
             type="time"
             label="COM_DINKYCAL_FIELD_TIME_FROM_LABEL"
+            description="COM_DINKYCAL_FIELD_TIME_FROM_DESC"
             format="H:i"
         />
 
@@ -63,6 +66,7 @@
             name="time_to"
             type="time"
             label="COM_DINKYCAL_FIELD_TIME_TO_LABEL"
+            description="COM_DINKYCAL_FIELD_TIME_TO_DESC"
             format="H:i"
         />
 
@@ -99,6 +103,7 @@
             name="image"
             type="media"
             label="COM_DINKYCAL_FIELD_IMAGE_LABEL"
+            description="COM_DINKYCAL_FIELD_IMAGE_DESC"
             directory="dinkycal"
         />
 
@@ -114,6 +119,7 @@
             name="published"
             type="list"
             label="JSTATUS"
+            description="COM_DINKYCAL_FIELD_EVENT_PUBLISHED_DESC"
             class="form-select-color-state"
             default="1"
             validate="options"
