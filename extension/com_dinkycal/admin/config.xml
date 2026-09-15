@@ -13,6 +13,18 @@
             <option value="DATE_FORMAT_LC3">COM_DINKYCAL_CONFIG_DATE_FORMAT_LC3</option>
             <option value="DATE_FORMAT_LC4">COM_DINKYCAL_CONFIG_DATE_FORMAT_LC4</option>
         </field>
+
+        <field
+            name="default_time_scope"
+            type="list"
+            label="COM_DINKYCAL_CONFIG_TIME_SCOPE_LABEL"
+            description="COM_DINKYCAL_CONFIG_TIME_SCOPE_DESC"
+            default="upcoming"
+            validate="options"
+        >
+            <option value="upcoming">COM_DINKYCAL_FIELD_TIME_SCOPE_UPCOMING</option>
+            <option value="past">COM_DINKYCAL_FIELD_TIME_SCOPE_PAST</option>
+        </field>
     </fieldset>
 
     <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">

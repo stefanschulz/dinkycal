@@ -39,6 +39,19 @@
                 </field>
 
                 <field
+                    name="time_scope"
+                    type="list"
+                    label="MOD_DINKYCAL_FIELD_TIME_SCOPE_LABEL"
+                    description="MOD_DINKYCAL_FIELD_TIME_SCOPE_DESC"
+                    default=""
+                    validate="options"
+                >
+                    <option value="">MOD_DINKYCAL_FIELD_TIME_SCOPE_DEFAULT</option>
+                    <option value="upcoming">MOD_DINKYCAL_FIELD_TIME_SCOPE_UPCOMING</option>
+                    <option value="past">MOD_DINKYCAL_FIELD_TIME_SCOPE_PAST</option>
+                </field>
+
+                <field
                     name="count"
                     type="number"
                     label="MOD_DINKYCAL_FIELD_COUNT_LABEL"
@@ -56,6 +69,7 @@
                     default="0"
                     filter="integer"
                     min="0"
+                    showon="time_scope!=past"
                 />
 
                 <field

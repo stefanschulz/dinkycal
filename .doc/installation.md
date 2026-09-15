@@ -39,9 +39,10 @@ dafür siehe [../.docker/README.md](../.docker/README.md)).
 ## Modul `mod_dinkycal` einrichten
 
 Module → Neu → "DinkyCal Events" (bzw. "DinkyCal Termine" auf Deutsch).
-Relevante Parameter: Kategorie-Filter, Anzahl Termine, Zeitraum in Tagen
-(0 = kein Limit, zeigt alle anstehenden Termine), sowie Sichtbarkeit von
-Datum/Kategorie/Ort.
+Relevante Parameter: Kategorie-Filter, "Anzeigen" (anstehend/vergangen/
+globaler Standard, siehe Archiv-Abschnitt unten), Anzahl Termine, Zeitraum
+in Tagen (0 = kein Limit, nur bei "anstehend" wirksam), sowie Sichtbarkeit
+von Datum/Kategorie/Ort.
 
 ## Content-Plugin-Tags
 
@@ -50,9 +51,30 @@ In einem Artikeltext oder einem Textarea-Custom-Field:
 - `{dinkycal id=12}` – zeigt Termin mit ID 12 als kompakte Karte.
 - `{dinkycal category=5 limit=3}` – zeigt bis zu 3 anstehende Termine der
   Kategorie mit ID 5 (Kategorie weglassen = alle Kategorien).
+- `{dinkycal category=5 limit=3 scope=past}` – dieselbe Mini-Liste, aber aus
+  dem Termin-Archiv (`scope=upcoming` explizit für anstehend, weglassen =
+  globaler Standard, siehe unten).
 
 Eine nicht gefundene oder unveröffentlichte ID sowie eine Kategorie ohne
 Termine lassen den Tag stillschweigend verschwinden (kein Fehler).
+
+## Termin-Archiv (vergangene Termine)
+
+Standardmäßig zeigen Terminliste, Modul und Shortcode nur *anstehende*
+Termine (`Enddatum >= heute`). Für ein Archiv vergangener Termine (absteigend
+sortiert, neuester zuerst) gibt es an drei Stellen eine "Anstehend"/
+"Vergangen"-Einstellung, die jeweils den globalen Standard überschreiben
+kann:
+
+- **Menüpunkt**: Menüpunkttyp "Terminliste"/"Terminliste nach Kategorie" →
+  Feld "Anzeigen".
+- **Modul**: Parameter "Anzeigen".
+- **Shortcode**: Attribut `scope=upcoming` bzw. `scope=past`.
+
+Bleibt eine dieser drei Stellen auf "Globalen Standard verwenden" (bzw. das
+Shortcode-Attribut wird weggelassen), greift die globale Option
+Komponenten → DinkyCal → Optionen → "Standard-Zeitraum" (Standard:
+anstehend).
 
 ## Datumsformat
 

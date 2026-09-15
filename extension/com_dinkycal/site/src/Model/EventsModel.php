@@ -4,6 +4,7 @@ namespace Dinkycal\Component\Dinkycal\Site\Model;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
@@ -25,6 +26,23 @@ class EventsModel extends ListModel
         parent::__construct($config);
     }
 
+    /**
+     * Resolves the "upcoming" vs "past" (archive) list mode: an explicit 'upcoming'/'past'
+     * wins, anything else (empty, from a menu item/module/shortcode left on "use default")
+     * falls back to the component's own global "Default time scope" option - the one place
+     * shared by the frontend view, mod_dinkycal and the {dinkycal ..} content plugin.
+     */
+    public static function resolveTimeScope(string $requested): string
+    {
+        if ($requested === 'upcoming' || $requested === 'past') {
+            return $requested;
+        }
+
+        $default = ComponentHelper::getParams('com_dinkycal')->get('default_time_scope', 'upcoming');
+
+        return $default === 'past' ? 'past' : 'upcoming';
+    }
+
     protected function populateState($ordering = 'a.date_from', $direction = 'asc'): void
     {
         try {
@@ -34,10 +52,12 @@ class EventsModel extends ListModel
         }
 
         $categoryId = $app?->getInput()->getInt('category_id', 0) ?? 0;
+        $timeScope  = self::resolveTimeScope((string) ($app?->getInput()->getCmd('time_scope', '') ?? ''));
         $limit      = $app?->getInput()->getInt('limit', $app->get('list_limit', 20)) ?? 20;
         $limitstart = $app?->getInput()->getInt('limitstart', 0) ?? 0;
 
         $this->setState('filter.category_id', $categoryId);
+        $this->setState('filter.time_scope', $timeScope);
         $this->setState('list.limit', $limit);
         $this->setState('list.start', $limitstart);
 
@@ -47,6 +67,7 @@ class EventsModel extends ListModel
     protected function getStoreId($id = ''): string
     {
         $id .= ':' . $this->getState('filter.category_id');
+        $id .= ':' . $this->getState('filter.time_scope');
         $id .= ':' . $this->getState('filter.days_ahead');
 
         return parent::getStoreId($id);
@@ -63,8 +84,15 @@ class EventsModel extends ListModel
             ->from($db->quoteName('#__dinkycal_events', 'a'))
             ->join('LEFT', $db->quoteName('#__dinkycal_categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.category_id'))
             ->join('LEFT', $db->quoteName('#__dinkycal_venues', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id'))
-            ->where($db->quoteName('a.published') . ' = 1')
-            ->where($db->quoteName('a.date_to') . ' >= CURRENT_DATE()');
+            ->where($db->quoteName('a.published') . ' = 1');
+
+        $isPast = self::resolveTimeScope((string) $this->getState('filter.time_scope')) === 'past';
+
+        if ($isPast) {
+            $query->where($db->quoteName('a.date_to') . ' < CURRENT_DATE()');
+        } else {
+            $query->where($db->quoteName('a.date_to') . ' >= CURRENT_DATE()');
+        }
 
         $categoryId = (int) $this->getState('filter.category_id');
 
@@ -74,18 +102,20 @@ class EventsModel extends ListModel
         }
 
         // Restricts to events starting within the next N days - used by mod_dinkycal's
-        // "Zeitraum" option. 0 (the default) means "no limit", so this does not affect
-        // the plain frontend event list, which never sets this state.
+        // "Zeitraum" option. 0 (the default) means "no limit". Only meaningful for the
+        // upcoming list - a past archive is already bounded by "before today".
         $daysAhead = (int) $this->getState('filter.days_ahead');
 
-        if ($daysAhead > 0) {
+        if ($daysAhead > 0 && !$isPast) {
             $maxDateFrom = (new \DateTimeImmutable('+' . $daysAhead . ' days'))->format('Y-m-d');
 
             $query->where($db->quoteName('a.date_from') . ' <= :maxDateFrom')
                 ->bind(':maxDateFrom', $maxDateFrom, ParameterType::STRING);
         }
 
-        $query->order($db->quoteName('a.date_from') . ' ASC, ' . $db->quoteName('a.time_from') . ' ASC');
+        // The archive reads naturally most-recent-first; the upcoming list stays
+        // soonest-first.
+        $query->order($db->quoteName('a.date_from') . ($isPast ? ' DESC, ' : ' ASC, ') . $db->quoteName('a.time_from') . ($isPast ? ' DESC' : ' ASC'));
 
         return $query;
     }

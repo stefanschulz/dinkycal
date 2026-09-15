@@ -5,4 +5,21 @@
             <![CDATA[COM_DINKYCAL_VIEW_EVENTS_DEFAULT_DESC]]>
         </message>
     </layout>
+
+    <fields name="request">
+        <fieldset name="request">
+            <field
+                name="time_scope"
+                type="list"
+                label="COM_DINKYCAL_FIELD_TIME_SCOPE_LABEL"
+                description="COM_DINKYCAL_FIELD_TIME_SCOPE_DESC"
+                default=""
+                validate="options"
+            >
+                <option value="">COM_DINKYCAL_FIELD_TIME_SCOPE_DEFAULT</option>
+                <option value="upcoming">COM_DINKYCAL_FIELD_TIME_SCOPE_UPCOMING</option>
+                <option value="past">COM_DINKYCAL_FIELD_TIME_SCOPE_PAST</option>
+            </field>
+        </fieldset>
+    </fields>
 </metadata>

@@ -2,6 +2,7 @@
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
 use Dinkycal\Component\Dinkycal\Site\View\Events\HtmlView;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -11,6 +12,7 @@ use Joomla\CMS\Router\Route;
 /** @var HtmlView $this */
 
 $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
+$isPast     = EventsModel::resolveTimeScope((string) $this->state->get('filter.time_scope')) === 'past';
 
 $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.style', 'com_dinkycal/style.css');
 ?>
@@ -18,7 +20,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
     <h1><?php echo $this->escape($this->pageHeading); ?></h1>
 
     <?php if (empty($this->items)) : ?>
-        <p><?php echo Text::_('COM_DINKYCAL_NO_EVENTS_FOUND'); ?></p>
+        <p><?php echo Text::_($isPast ? 'COM_DINKYCAL_NO_PAST_EVENTS_FOUND' : 'COM_DINKYCAL_NO_EVENTS_FOUND'); ?></p>
     <?php else : ?>
         <ul class="dinkycal-event-list">
             <?php foreach ($this->items as $item) : ?>

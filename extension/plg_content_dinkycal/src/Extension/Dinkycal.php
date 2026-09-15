@@ -18,8 +18,10 @@ use Joomla\CMS\Router\Route;
 use Joomla\Event\SubscriberInterface;
 
 /**
- * Parses {dinkycal id=..} (single event) and {dinkycal category=.. limit=..} (mini list)
- * tags in article text, similar in spirit to core's {loadmodule ..} plugin.
+ * Parses {dinkycal id=..} (single event) and {dinkycal category=.. limit=.. scope=..}
+ * (mini list) tags in article text, similar in spirit to core's {loadmodule ..} plugin.
+ * scope is 'upcoming' or 'past' (an archive); omitted/anything else falls back to the
+ * component's own global "Default time scope" option.
  */
 final class Dinkycal extends CMSPlugin implements SubscriberInterface
 {
@@ -104,8 +106,9 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
 
         $categoryId = isset($attributes['category']) ? (int) $attributes['category'] : 0;
         $limit      = isset($attributes['limit']) ? max(1, (int) $attributes['limit']) : 5;
+        $timeScope  = EventsModel::resolveTimeScope((string) ($attributes['scope'] ?? ''));
 
-        return $this->renderList($factory, $categoryId, $limit);
+        return $this->renderList($factory, $categoryId, $limit, $timeScope);
     }
 
     private function renderSingle(MVCFactoryInterface $factory, int $id): string
@@ -128,7 +131,7 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
         return '<div class="dinkycal-content dinkycal-content-single">' . $this->renderEvent($item) . '</div>';
     }
 
-    private function renderList(MVCFactoryInterface $factory, int $categoryId, int $limit): string
+    private function renderList(MVCFactoryInterface $factory, int $categoryId, int $limit, string $timeScope): string
     {
         /** @var EventsModel $model */
         $model = $factory->createModel('Events', 'Site', ['ignore_request' => true]);
@@ -136,6 +139,7 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
         $model->setState('list.start', 0);
         $model->setState('list.limit', $limit);
         $model->setState('filter.category_id', $categoryId);
+        $model->setState('filter.time_scope', $timeScope);
 
         $items = $model->getItems();
 
