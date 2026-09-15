@@ -29,6 +29,22 @@
         >
             <option value="">COM_DINKYCAL_FIELD_CATEGORY_ALL</option>
         </field>
+
+        <field
+            name="datefrom"
+            type="calendar"
+            label="COM_DINKYCAL_EVENTS_FILTER_DATE_FROM_LABEL"
+            format="%Y-%m-%d"
+            class="js-select-submit-on-change"
+        />
+
+        <field
+            name="dateto"
+            type="calendar"
+            label="COM_DINKYCAL_EVENTS_FILTER_DATE_TO_LABEL"
+            format="%Y-%m-%d"
+            class="js-select-submit-on-change"
+        />
     </fields>
 
     <fields name="list">

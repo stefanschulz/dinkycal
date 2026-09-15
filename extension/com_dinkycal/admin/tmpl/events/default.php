@@ -96,6 +96,10 @@ use Joomla\CMS\Router\Route;
                     </table>
 
                     <?php echo $this->pagination->getListFooter(); ?>
+
+                    <?php if ($user->authorise('core.edit', 'com_dinkycal')) : ?>
+                        <template id="joomla-dialog-batch"><?php echo $this->loadTemplate('batch_body'); ?></template>
+                    <?php endif; ?>
                 <?php endif; ?>
 
                 <?php echo $this->filterForm->renderControlFields(); ?>

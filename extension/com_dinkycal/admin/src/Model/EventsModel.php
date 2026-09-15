@@ -37,6 +37,8 @@ class EventsModel extends ListModel
         $id .= ':' . $this->getState('filter.search');
         $id .= ':' . $this->getState('filter.published');
         $id .= ':' . $this->getState('filter.category_id');
+        $id .= ':' . $this->getState('filter.datefrom');
+        $id .= ':' . $this->getState('filter.dateto');
 
         return parent::getStoreId($id);
     }
@@ -63,6 +65,20 @@ class EventsModel extends ListModel
                 ->bind(':categoryId', $categoryIdInt, ParameterType::INTEGER);
         }
 
+        $dateFrom = (string) $this->getState('filter.datefrom');
+
+        if ($dateFrom !== '') {
+            $query->where($db->quoteName('a.date_from') . ' >= :dateFrom')
+                ->bind(':dateFrom', $dateFrom);
+        }
+
+        $dateTo = (string) $this->getState('filter.dateto');
+
+        if ($dateTo !== '') {
+            $query->where($db->quoteName('a.date_from') . ' <= :dateTo')
+                ->bind(':dateTo', $dateTo);
+        }
+
         $orderCol  = $this->state->get('list.ordering', 'a.date_from');
         $orderDirn = $this->state->get('list.direction', 'ASC');
 
@@ -71,5 +87,22 @@ class EventsModel extends ListModel
         }
 
         return $query;
+    }
+
+    /**
+     * @return array<int, string> Published category titles keyed by id, for the batch "set category" dropdown.
+     */
+    public function getCategoryOptions(): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select([$db->quoteName('id'), $db->quoteName('title')])
+            ->from($db->quoteName('#__dinkycal_categories'))
+            ->where($db->quoteName('published') . ' = 1')
+            ->order($db->quoteName('title') . ' ASC');
+
+        $db->setQuery($query);
+
+        return $db->loadAssocList('id', 'title');
     }
 }

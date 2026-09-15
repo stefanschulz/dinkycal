@@ -24,6 +24,9 @@ class HtmlView extends BaseHtmlView
 
     public array $activeFilters = [];
 
+    /** Published categories keyed by id, for the batch "set category" dropdown. */
+    public array $categories = [];
+
     protected array $items = [];
 
     protected ?Pagination $pagination = null;
@@ -40,6 +43,7 @@ class HtmlView extends BaseHtmlView
         $this->state          = $model->getState();
         $this->filterForm     = $model->getFilterForm();
         $this->activeFilters  = $model->getActiveFilters();
+        $this->categories     = $model->getCategoryOptions();
 
         // getErrors() is deprecated (removed in 7.0, without replacement) but is still how
         // ListModel::getItems() itself reports a failed query in Joomla 6.1 - no alternative exists yet.
@@ -87,6 +91,16 @@ class HtmlView extends BaseHtmlView
 
                     if ((int) $this->state->get('filter.published') !== -2) {
                         $childBar->trash('events.trash')->listCheck(true);
+                    }
+
+                    if ($canDo->get('core.edit')) {
+                        $childBar->popupButton('batch', 'JTOOLBAR_BATCH')
+                            ->popupType('inline')
+                            ->textHeader(Text::_('COM_DINKYCAL_EVENTS_BATCH_OPTIONS'))
+                            ->url('#joomla-dialog-batch')
+                            ->modalWidth('600px')
+                            ->modalHeight('fit-content')
+                            ->listCheck(true);
                     }
                 }
             );
