@@ -6,8 +6,10 @@ defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\Model\CategoryModel;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Model\State;
 use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
@@ -15,11 +17,11 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 
 class HtmlView extends BaseHtmlView
 {
-    protected $form;
+    protected ?Form $form = null;
 
-    protected $item;
+    protected ?object $item = null;
 
-    protected $state;
+    protected ?State $state = null;
 
     public function display($tpl = null): void
     {

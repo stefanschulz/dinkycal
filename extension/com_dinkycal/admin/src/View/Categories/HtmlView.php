@@ -5,24 +5,27 @@ namespace Dinkycal\Component\Dinkycal\Administrator\View\Categories;
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\Model\CategoriesModel;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Model\State;
 use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 
 class HtmlView extends BaseHtmlView
 {
-    public $filterForm;
+    public ?Form $filterForm = null;
 
-    public $activeFilters = [];
+    public array $activeFilters = [];
 
-    protected $items = [];
+    protected array $items = [];
 
-    protected $pagination;
+    protected ?Pagination $pagination = null;
 
-    protected $state;
+    protected ?State $state = null;
 
     public function display($tpl = null): void
     {

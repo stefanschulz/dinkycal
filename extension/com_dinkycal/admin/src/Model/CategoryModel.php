@@ -4,6 +4,7 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Model;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\MVC\Model\AdminModel;
@@ -27,7 +28,15 @@ class CategoryModel extends AdminModel
 
     protected function loadFormData()
     {
-        $data = Factory::getApplication()->getUserState('com_dinkycal.edit.category.data', []);
+        try {
+            $app = Factory::getApplication();
+        } catch (\Exception) {
+            $app = null;
+        }
+
+        $data = $app instanceof CMSWebApplicationInterface
+            ? $app->getUserState('com_dinkycal.edit.category.data', [])
+            : [];
 
         if (empty($data)) {
             $data = $this->getItem();

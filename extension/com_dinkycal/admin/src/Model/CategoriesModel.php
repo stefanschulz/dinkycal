@@ -10,6 +10,8 @@ use Joomla\Database\QueryInterface;
 
 class CategoriesModel extends ListModel
 {
+    use SearchFilterTrait;
+
     public function __construct($config = [])
     {
         if (empty($config['filter_fields'])) {
@@ -46,19 +48,7 @@ class CategoriesModel extends ListModel
             ->select($db->quoteName('uc.name', 'editor'))
             ->join('LEFT', $db->quoteName('#__users', 'uc'), $db->quoteName('uc.id') . ' = ' . $db->quoteName('a.checked_out'));
 
-        $search = (string) $this->getState('filter.search');
-
-        if ($search !== '') {
-            if (stripos($search, 'id:') === 0) {
-                $searchId = (int) substr($search, 3);
-                $query->where($db->quoteName('a.id') . ' = :search')
-                    ->bind(':search', $searchId, ParameterType::INTEGER);
-            } else {
-                $search = '%' . str_replace(' ', '%', trim($search)) . '%';
-                $query->where($db->quoteName('a.title') . ' LIKE :search')
-                    ->bind(':search', $search);
-            }
-        }
+        $this->applySearchFilter($query, $db, (string) $this->getState('filter.search'));
 
         $published = (string) $this->getState('filter.published');
 

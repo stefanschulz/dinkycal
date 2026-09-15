@@ -10,6 +10,8 @@ use Joomla\Database\QueryInterface;
 
 class EventsModel extends ListModel
 {
+    use SearchFilterTrait;
+
     public function __construct($config = [])
     {
         if (empty($config['filter_fields'])) {
@@ -43,21 +45,9 @@ class EventsModel extends ListModel
             ->select($this->getState('list.select', 'a.*'))
             ->from($db->quoteName('#__dinkycal_events', 'a'));
 
-        $search = (string) $this->getState('filter.search');
+        $this->applySearchFilter($query, $db, (string) $this->getState('filter.search'));
 
-        if ($search !== '') {
-            if (stripos($search, 'id:') === 0) {
-                $searchId = (int) substr($search, 3);
-                $query->where($db->quoteName('a.id') . ' = :search')
-                    ->bind(':search', $searchId, ParameterType::INTEGER);
-            } else {
-                $search = '%' . str_replace(' ', '%', trim($search)) . '%';
-                $query->where($db->quoteName('a.title') . ' LIKE :search')
-                    ->bind(':search', $search);
-            }
-        }
-
-        $published = $this->getState('filter.published');
+        $published = (string) $this->getState('filter.published');
 
         if (is_numeric($published)) {
             $publishedInt = (int) $published;
