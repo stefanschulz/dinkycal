@@ -14,6 +14,10 @@
         <folder>tmpl</folder>
     </files>
 
+    <media destination="com_dinkycal" folder="media">
+        <folder>js</folder>
+    </media>
+
     <languages folder="site/language">
         <language tag="en-GB">en-GB/en-GB.com_dinkycal.ini</language>
         <language tag="de-DE">de-DE/de-DE.com_dinkycal.ini</language>
