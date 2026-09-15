@@ -6,6 +6,7 @@ defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
 use Joomla\CMS\Application\SiteApplication;
+use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\Router\Route;
 use Joomla\Registry\Registry;
 
@@ -13,9 +14,17 @@ class DinkycalHelper
 {
     public function getEvents(Registry $params, SiteApplication $app): array
     {
+        // bootComponent() only guarantees ComponentInterface (getDispatcher() only) -
+        // getMVCFactory() is a narrower interface a component's provider may or may not
+        // register. com_dinkycal's own provider always does, but check rather than assume.
+        $component = $app->bootComponent('com_dinkycal');
+
+        if (!$component instanceof MVCFactoryServiceInterface) {
+            return [];
+        }
+
         /** @var EventsModel $model */
-        $model = $app->bootComponent('com_dinkycal')
-            ->getMVCFactory()
+        $model = $component->getMVCFactory()
             ->createModel('Events', 'Site', ['ignore_request' => true]);
 
         $model->setState('list.start', 0);

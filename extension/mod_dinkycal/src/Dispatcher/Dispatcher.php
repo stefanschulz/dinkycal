@@ -12,9 +12,16 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
 {
     use HelperFactoryAwareTrait;
 
-    protected function getLayoutData(): array
+    protected function getLayoutData(): array|false
     {
+        // AbstractModuleDispatcher::getLayoutData() is documented as `array|false` - false
+        // tells dispatch() to skip rendering entirely. The base implementation always
+        // returns an array, but we still honour the contract instead of assuming that.
         $data = parent::getLayoutData();
+
+        if ($data === false) {
+            return false;
+        }
 
         $data['items'] = $this->getHelperFactory()
             ->getHelper('DinkycalHelper')
