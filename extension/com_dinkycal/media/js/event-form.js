@@ -1,7 +1,7 @@
 /**
- * Three independent conveniences for the event edit form's date/time fields, two of them
- * mirroring validation EventTable::check() already enforces server-side on save - this only
- * surfaces it earlier, it does not replace that check:
+ * Four independent conveniences for the event edit form, two of them mirroring validation
+ * EventTable::check() already enforces server-side on save - this only surfaces it earlier, it
+ * does not replace that check:
  *
  * 1. Most events are single-day, so takes over the start date into the end date field the
  *    first time a start date is picked, instead of forcing the admin to enter the same date
@@ -12,6 +12,9 @@
  * 3. Adds a visible "Clear" button next to each time field - a native <input type="time">'s
  *    own clear control is a tiny hit target easy to miss, especially in a dark theme, and the
  *    only other way to empty it is selecting the hour/minute segment and pressing Delete.
+ * 4. A "Save as venue" button turns the free-text location/address into a reusable venue via
+ *    VenueController::quickCreate(), without leaving the event form or losing other unsaved
+ *    edits on it.
  */
 (function () {
     'use strict';
@@ -127,6 +130,90 @@
 
         if (timeTo) {
             timeTo.addEventListener('change', validate);
+        }
+
+        const venueId = document.getElementById('jform_venue_id');
+        const location = document.getElementById('jform_location');
+        const address = document.getElementById('jform_address');
+
+        // Anchor on address's own control-group (falling back to location's) rather than
+        // appending after the bare field: both carry showon="venue_id:" (see event.xml), so a
+        // button living inside that same group automatically hides/reappears in step with
+        // location/address via Joomla's own showon.js - no extra wiring needed here for that,
+        // and once a venue exists the button is no longer relevant anyway.
+        const venueGroup = address ? address.closest('.control-group') : null;
+        const anchor = venueGroup || (location ? location.closest('.control-group') : null);
+
+        if (venueId && location && anchor) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-secondary mt-2';
+            button.textContent = Joomla.Text._('COM_DINKYCAL_EVENT_SAVE_AS_VENUE', 'Save as venue');
+            anchor.appendChild(button);
+
+            button.addEventListener('click', function () {
+                const title = location.value.trim();
+
+                if (!title) {
+                    location.focus();
+                    return;
+                }
+
+                const form = document.getElementById('event-form');
+                // Joomla's admin forms carry their CSRF token as a hidden input NAMED with the
+                // token value itself (see renderControlFields()/HTMLHelper::_('form.token')) -
+                // find it by elimination rather than assuming a specific name.
+                const tokenInput = [...form.querySelectorAll('input[type="hidden"]')].find(function (input) {
+                    return input.name !== 'task';
+                });
+
+                const body = new URLSearchParams();
+                body.set('title', title);
+                body.set('address', address ? address.value.trim() : '');
+
+                if (tokenInput) {
+                    body.set(tokenInput.name, tokenInput.value);
+                }
+
+                button.disabled = true;
+
+                fetch('index.php?option=com_dinkycal&task=venue.quickCreate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: body.toString()
+                })
+                    .then(function (response) {
+                        return response.json();
+                    })
+                    .then(function (result) {
+                        if (!result.success) {
+                            Joomla.renderMessages({danger: [result.message || Joomla.Text._('JERROR_AN_ERROR_HAS_OCCURRED', 'An error has occurred.')]});
+                            return;
+                        }
+
+                        const option = document.createElement('option');
+                        option.value = String(result.id);
+                        option.textContent = result.title;
+                        venueId.appendChild(option);
+                        venueId.value = String(result.id);
+                        // Also drives showon.js, hiding location/address/this button - the
+                        // venue dropdown now shows what was just typed in free text.
+                        venueId.dispatchEvent(new Event('change', {bubbles: true}));
+
+                        Joomla.renderMessages(
+                            {success: [Joomla.Text._('COM_DINKYCAL_EVENT_SAVE_AS_VENUE_SUCCESS', 'Venue created and selected.')]},
+                            undefined,
+                            true,
+                            5000
+                        );
+                    })
+                    .catch(function () {
+                        Joomla.renderMessages({danger: [Joomla.Text._('JERROR_AN_ERROR_HAS_OCCURRED', 'An error has occurred.')]});
+                    })
+                    .finally(function () {
+                        button.disabled = false;
+                    });
+            });
         }
     });
 })();

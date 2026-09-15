@@ -16,6 +16,9 @@ $wa->useScript('keepalive')
 $wa->registerAndUseScript('com_dinkycal.event-form', 'com_dinkycal/event-form.js', [], ['defer' => true]);
 Text::script('COM_DINKYCAL_WARNING_END_DATE_BEFORE_START_DATE');
 Text::script('COM_DINKYCAL_WARNING_END_TIME_BEFORE_START_TIME');
+Text::script('COM_DINKYCAL_EVENT_SAVE_AS_VENUE');
+Text::script('COM_DINKYCAL_EVENT_SAVE_AS_VENUE_SUCCESS');
+Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
 ?>
 
 <form
