@@ -5,18 +5,23 @@
     <creationDate>2026-09</creationDate>
     <copyright>(C) 2026 Stefan Schulz</copyright>
     <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <description>COM_DINKYCAL_XML_DESCRIPTION</description>
     <namespace path="src">Dinkycal\Component\Dinkycal</namespace>
 
     <administration>
         <menu img="class:dinkycal">COM_DINKYCAL</menu>
+        <submenu>
+            <menu link="index.php?option=com_dinkycal&amp;view=events" view="events">COM_DINKYCAL_MENU_EVENTS</menu>
+            <menu link="index.php?option=com_dinkycal&amp;view=categories" view="categories">COM_DINKYCAL_MENU_CATEGORIES</menu>
+        </submenu>
 
         <files folder="admin">
             <folder>services</folder>
             <folder>src</folder>
             <folder>tmpl</folder>
             <folder>sql</folder>
+            <folder>forms</folder>
             <filename>access.xml</filename>
             <filename>config.xml</filename>
         </files>
