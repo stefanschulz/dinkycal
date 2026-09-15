@@ -12,8 +12,8 @@
     <administration>
         <menu img="class:dinkycal">COM_DINKYCAL</menu>
         <submenu>
-            <menu link="index.php?option=com_dinkycal&amp;view=events" view="events">COM_DINKYCAL_MENU_EVENTS</menu>
-            <menu link="index.php?option=com_dinkycal&amp;view=categories" view="categories">COM_DINKYCAL_MENU_CATEGORIES</menu>
+            <menu link="option=com_dinkycal&amp;view=events" view="events">COM_DINKYCAL_MENU_EVENTS</menu>
+            <menu link="option=com_dinkycal&amp;view=categories" view="categories">COM_DINKYCAL_MENU_CATEGORIES</menu>
         </submenu>
 
         <files folder="admin">
