@@ -5,6 +5,7 @@ defined('_JEXEC') or die;
 use Dinkycal\Component\Dinkycal\Site\View\Events\HtmlView;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 
 /** @var HtmlView $this */
 ?>
@@ -27,7 +28,11 @@ use Joomla\CMS\Language\Text;
                             , <?php echo substr($item->time_from, 0, 5); ?><?php echo $item->time_to ? '-' . substr($item->time_to, 0, 5) : ''; ?>
                         <?php endif; ?>
                     </div>
-                    <div class="dinkycal-event-title"><?php echo $this->escape($item->title); ?></div>
+                    <div class="dinkycal-event-title">
+                        <a href="<?php echo Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $item->id); ?>">
+                            <?php echo $this->escape($item->title); ?>
+                        </a>
+                    </div>
                     <?php if ($item->category_title) : ?>
                         <div class="dinkycal-event-category"><?php echo $this->escape($item->category_title); ?></div>
                     <?php endif; ?>
