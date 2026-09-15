@@ -24,18 +24,10 @@ class CategoryTable extends Table implements CurrentUserInterface
 
     public function check(): bool
     {
-        try {
-            parent::check();
-        } catch (\Exception $e) {
-            $this->setError($e->getMessage());
-
-            return false;
-        }
+        parent::check();
 
         if (trim($this->title) === '') {
-            $this->setError(Text::_('COM_DINKYCAL_WARNING_PROVIDE_VALID_TITLE'));
-
-            return false;
+            throw new \UnexpectedValueException(Text::_('COM_DINKYCAL_WARNING_PROVIDE_VALID_TITLE'));
         }
 
         $this->generateAlias();

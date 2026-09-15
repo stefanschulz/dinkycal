@@ -26,10 +26,12 @@ class HtmlView extends BaseHtmlView
         /** @var EventsModel $model */
         $model = $this->getModel();
 
-        $this->items      = $model->getItems();
+        $this->items      = (array) $model->getItems();
         $this->pagination = $model->getPagination();
         $this->state      = $model->getState();
 
+        // getErrors() is deprecated (removed in 7.0, without replacement) but is still how
+        // ListModel::getItems() itself reports a failed query in Joomla 6.1 - no alternative exists yet.
         $errors = $model->getErrors();
 
         if (\count($errors)) {

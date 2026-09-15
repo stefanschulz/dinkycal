@@ -29,9 +29,12 @@ class HtmlView extends BaseHtmlView
         $model = $this->getModel();
 
         $this->form  = $model->getForm();
-        $this->item  = $model->getItem();
+        // getItem() returns false (not null) on failure; normalise so it fits the ?object type.
+        $this->item  = $model->getItem() ?: null;
         $this->state = $model->getState();
 
+        // getErrors() is deprecated (removed in 7.0, without replacement) but is still how
+        // AdminModel::save()/getItem() themselves report failures in Joomla 6.1 - no alternative exists yet.
         $errors = $model->getErrors();
 
         if (\count($errors)) {
