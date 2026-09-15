@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <config>
+    <fieldset name="display" label="COM_DINKYCAL_CONFIG_DISPLAY_LABEL">
+        <field
+            name="date_format"
+            type="list"
+            label="COM_DINKYCAL_CONFIG_DATE_FORMAT_LABEL"
+            description="COM_DINKYCAL_CONFIG_DATE_FORMAT_DESC"
+            default="DATE_FORMAT_LC3"
+            validate="options"
+        >
+            <option value="DATE_FORMAT_LC1">COM_DINKYCAL_CONFIG_DATE_FORMAT_LC1</option>
+            <option value="DATE_FORMAT_LC3">COM_DINKYCAL_CONFIG_DATE_FORMAT_LC3</option>
+            <option value="DATE_FORMAT_LC4">COM_DINKYCAL_CONFIG_DATE_FORMAT_LC4</option>
+        </field>
+    </fieldset>
+
     <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
         <field
             name="rules"

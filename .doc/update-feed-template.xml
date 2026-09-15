@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Template for the update feed each extension's <updateservers> block points to
+    (see dinkycal.xml / mod_dinkycal.xml / plg_content_dinkycal.xml).
+
+    Not used anywhere yet - this is a starting point for whoever eventually hosts
+    DinkyCal for real:
+
+    1. Host this file (with the placeholders below filled in and the <downloadurl>
+       pointing at an actually-published zip) at a real URL.
+    2. Replace every "https://TODO-not-yet-hosted.example/dinkycal/updates.xml" in the
+       three manifests with that URL.
+    3. Bump <version> here (and in the matching dinkycal.xml/mod_dinkycal.xml/
+       plg_content_dinkycal.xml) on every release so the Extension Manager's
+       "Check for updates" can detect new versions.
+
+    One <update> block per independently-installable extension.
+-->
+<updates>
+    <update>
+        <name>DinkyCal</name>
+        <description>COM_DINKYCAL_XML_DESCRIPTION</description>
+        <element>com_dinkycal</element>
+        <type>component</type>
+        <version>0.5.0</version>
+        <infourl title="DinkyCal">https://TODO-not-yet-hosted.example/dinkycal/</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://TODO-not-yet-hosted.example/dinkycal/com_dinkycal-0.5.0.zip</downloadurl>
+        </downloads>
+        <maintainer>Stefan Schulz</maintainer>
+        <maintainerurl>https://TODO-not-yet-hosted.example/dinkycal/</maintainerurl>
+        <targetplatform name="joomla" version="6\.\d+" />
+    </update>
+
+    <update>
+        <name>DinkyCal Events (module)</name>
+        <description>MOD_DINKYCAL_XML_DESCRIPTION</description>
+        <element>mod_dinkycal</element>
+        <type>module</type>
+        <client>site</client>
+        <version>1.0.0</version>
+        <infourl title="DinkyCal">https://TODO-not-yet-hosted.example/dinkycal/</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://TODO-not-yet-hosted.example/dinkycal/mod_dinkycal-1.0.0.zip</downloadurl>
+        </downloads>
+        <maintainer>Stefan Schulz</maintainer>
+        <maintainerurl>https://TODO-not-yet-hosted.example/dinkycal/</maintainerurl>
+        <targetplatform name="joomla" version="6\.\d+" />
+    </update>
+
+    <update>
+        <name>Content - DinkyCal (plugin)</name>
+        <description>PLG_CONTENT_DINKYCAL_XML_DESCRIPTION</description>
+        <element>dinkycal</element>
+        <type>plugin</type>
+        <folder>content</folder>
+        <version>1.0.0</version>
+        <infourl title="DinkyCal">https://TODO-not-yet-hosted.example/dinkycal/</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://TODO-not-yet-hosted.example/dinkycal/plg_content_dinkycal-1.0.0.zip</downloadurl>
+        </downloads>
+        <maintainer>Stefan Schulz</maintainer>
+        <maintainerurl>https://TODO-not-yet-hosted.example/dinkycal/</maintainerurl>
+        <targetplatform name="joomla" version="6\.\d+" />
+    </update>
+</updates>

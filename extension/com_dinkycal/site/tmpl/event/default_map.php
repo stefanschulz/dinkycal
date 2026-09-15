@@ -28,3 +28,6 @@ $wa->registerAndUseScript(
     data-not-found-message="<?php echo $this->escape(Text::_('COM_DINKYCAL_MAP_ADDRESS_NOT_FOUND')); ?>"
     data-load-error-message="<?php echo $this->escape(Text::_('COM_DINKYCAL_MAP_LOAD_ERROR')); ?>"
 ></div>
+<p class="dinkycal-map-privacy-notice small">
+    <?php echo Text::_('COM_DINKYCAL_MAP_PRIVACY_NOTICE'); ?>
+</p>

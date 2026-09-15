@@ -3,6 +3,7 @@
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\View\Events\HtmlView;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -11,6 +12,8 @@ use Joomla\CMS\Router\Route;
 /** @var HtmlView $this */
 
 ['user' => $user, 'userId' => $userId, 'listOrder' => $listOrder, 'listDirn' => $listDirn] = $this->prepareListDisplayVars();
+
+$dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
 ?>
 <form action="<?php echo Route::_('index.php?option=com_dinkycal&view=events'); ?>" method="post" name="adminForm" id="adminForm">
     <div class="row">
@@ -82,9 +85,9 @@ use Joomla\CMS\Router\Route;
                                     </td>
                                     <td class="small d-none d-md-table-cell">
                                         <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
-                                        <?php echo HTMLHelper::_('date', $item->date_from, Text::_('DATE_FORMAT_LC3'), false); ?>
+                                        <?php echo HTMLHelper::_('date', $item->date_from, $dateFormat, false); ?>
                                         <?php if ($item->date_to && $item->date_to !== $item->date_from) : ?>
-                                            &ndash; <?php echo HTMLHelper::_('date', $item->date_to, Text::_('DATE_FORMAT_LC3'), false); ?>
+                                            &ndash; <?php echo HTMLHelper::_('date', $item->date_to, $dateFormat, false); ?>
                                         <?php endif; ?>
                                     </td>
                                     <td class="d-none d-md-table-cell">

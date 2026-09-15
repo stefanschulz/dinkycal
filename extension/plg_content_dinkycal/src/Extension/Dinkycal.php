@@ -6,6 +6,7 @@ defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\Model\EventModel;
 use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -152,12 +153,14 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
 
         $html = '<div class="dinkycal-event">';
 
+        $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
+
         $html .= '<div class="dinkycal-event-date">';
         // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants.
-        $html .= HTMLHelper::_('date', $item->date_from, Text::_('DATE_FORMAT_LC3'), false);
+        $html .= HTMLHelper::_('date', $item->date_from, $dateFormat, false);
 
         if ($item->date_to && $item->date_to !== $item->date_from) {
-            $html .= ' &ndash; ' . HTMLHelper::_('date', $item->date_to, Text::_('DATE_FORMAT_LC3'), false);
+            $html .= ' &ndash; ' . HTMLHelper::_('date', $item->date_to, $dateFormat, false);
         }
 
         $html .= '</div>';

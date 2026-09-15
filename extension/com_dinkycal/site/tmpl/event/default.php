@@ -3,13 +3,15 @@
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\View\Event\HtmlView;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 
 /** @var HtmlView $this */
 
-$item = $this->item;
+$item       = $this->item;
+$dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
 ?>
 <div class="dinkycal-event">
     <h1><?php echo $this->escape($item->title); ?></h1>
@@ -22,9 +24,9 @@ $item = $this->item;
 
     <div class="dinkycal-event-date">
         <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
-        <?php echo HTMLHelper::_('date', $item->date_from, Text::_('DATE_FORMAT_LC3'), false); ?>
+        <?php echo HTMLHelper::_('date', $item->date_from, $dateFormat, false); ?>
         <?php if ($item->date_to && $item->date_to !== $item->date_from) : ?>
-            &ndash; <?php echo HTMLHelper::_('date', $item->date_to, Text::_('DATE_FORMAT_LC3'), false); ?>
+            &ndash; <?php echo HTMLHelper::_('date', $item->date_to, $dateFormat, false); ?>
         <?php endif; ?>
         <?php if ($item->time_from) : ?>
             , <?php echo substr($item->time_from, 0, 5); ?><?php echo $item->time_to ? '-' . substr($item->time_to, 0, 5) : ''; ?>

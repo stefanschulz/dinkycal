@@ -65,4 +65,14 @@
             <schemapath type="mysql">sql/updates/mysql</schemapath>
         </schemas>
     </update>
+
+    <!--
+        Stub for later: not hosted anywhere yet, so "Check for updates" in the Extension
+        Manager will just report a fetch failure, not break the install. Replace the URL
+        once an update feed is actually published - see .doc/update-feed-template.xml for
+        the feed format this points to.
+    -->
+    <updateservers>
+        <server type="extension" priority="1" name="DinkyCal Update Site">https://TODO-not-yet-hosted.example/dinkycal/updates.xml</server>
+    </updateservers>
 </extension>
