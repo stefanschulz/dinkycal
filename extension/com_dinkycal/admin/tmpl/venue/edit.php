@@ -3,6 +3,7 @@
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\View\Venue\HtmlView;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
@@ -25,6 +26,8 @@ $wa->useScript('keepalive')
     <?php echo LayoutHelper::render('joomla.edit.title_alias', $this); ?>
 
     <div class="main-card">
+        <?php echo HTMLHelper::_('uitab.startTabSet', 'myTab', ['active' => 'details', 'recall' => true, 'breakpoint' => 768]); ?>
+        <?php echo HTMLHelper::_('uitab.addTab', 'myTab', 'details', Text::_('JDETAILS')); ?>
         <div class="row">
             <div class="col-lg-9">
                 <?php echo $this->form->renderField('address'); ?>
@@ -35,6 +38,8 @@ $wa->useScript('keepalive')
                 <?php echo $this->form->renderField('id'); ?>
             </div>
         </div>
+        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+        <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
     </div>
 
     <?php echo $this->form->renderControlFields(); ?>
