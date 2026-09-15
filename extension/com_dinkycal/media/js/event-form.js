@@ -1,8 +1,14 @@
 /**
- * Most events are single-day, so takes over the start date into the end date field the first
- * time a start date is picked, instead of forcing the admin to enter the same date twice.
- * Never overwrites an end date the admin already set (typed or picked) - this only ever fills
- * an empty field.
+ * Two independent conveniences for the event edit form's date/time fields, both mirroring
+ * validation EventTable::check() already enforces server-side on save - this only surfaces it
+ * earlier, it does not replace that check:
+ *
+ * 1. Most events are single-day, so takes over the start date into the end date field the
+ *    first time a start date is picked, instead of forcing the admin to enter the same date
+ *    twice. Never overwrites an end date the admin already set (typed or picked) - this only
+ *    ever fills an empty field.
+ * 2. Flags an end date before the start date, or (same-day only) an end time before the start
+ *    time, inline as the admin edits - instead of only finding out after clicking Save.
  */
 (function () {
     'use strict';
@@ -10,27 +16,73 @@
     document.addEventListener('DOMContentLoaded', function () {
         const dateFrom = document.getElementById('jform_date_from');
         const dateTo = document.getElementById('jform_date_to');
+        const timeFrom = document.getElementById('jform_time_from');
+        const timeTo = document.getElementById('jform_time_to');
 
         if (!dateFrom || !dateTo) {
             return;
         }
 
-        dateFrom.addEventListener('change', function () {
-            if (dateTo.value) {
+        function setInvalid(field, message) {
+            field.classList.toggle('is-invalid', Boolean(message));
+
+            let feedback = field.nextElementSibling;
+
+            if (!feedback || !feedback.classList.contains('dinkycal-inline-feedback')) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback dinkycal-inline-feedback';
+                field.insertAdjacentElement('afterend', feedback);
+            }
+
+            feedback.textContent = message || '';
+        }
+
+        function validate() {
+            const dateInvalid = dateFrom.value && dateTo.value && dateTo.value < dateFrom.value;
+            setInvalid(dateTo, dateInvalid ? Joomla.Text._(
+                'COM_DINKYCAL_WARNING_END_DATE_BEFORE_START_DATE',
+                'The end date must not be before the start date.'
+            ) : '');
+
+            if (!timeFrom || !timeTo) {
                 return;
             }
 
-            // Joomla's calendar field (media/system/js/fields/calendar.js) tracks the actual
-            // submitted date separately from the visible value, in a "data-alt-value"
-            // attribute - JoomlaCalendar.onSubmit() overwrites .value from it right before
-            // the form posts, so copying .value alone would silently revert to empty on save.
-            dateTo.value = dateFrom.value;
+            const sameDay = dateFrom.value && dateTo.value && dateFrom.value === dateTo.value;
+            const timeInvalid = sameDay && timeFrom.value && timeTo.value && timeTo.value < timeFrom.value;
+            setInvalid(timeTo, timeInvalid ? Joomla.Text._(
+                'COM_DINKYCAL_WARNING_END_TIME_BEFORE_START_TIME',
+                'The end time must not be before the start time.'
+            ) : '');
+        }
 
-            const altValue = dateFrom.getAttribute('data-alt-value');
+        dateFrom.addEventListener('change', function () {
+            if (!dateTo.value) {
+                // Joomla's calendar field (media/system/js/fields/calendar.js) tracks the
+                // actual submitted date separately from the visible value, in a
+                // "data-alt-value" attribute - JoomlaCalendar.onSubmit() overwrites .value
+                // from it right before the form posts, so copying .value alone would
+                // silently revert to empty on save.
+                dateTo.value = dateFrom.value;
 
-            if (altValue) {
-                dateTo.setAttribute('data-alt-value', altValue);
+                const altValue = dateFrom.getAttribute('data-alt-value');
+
+                if (altValue) {
+                    dateTo.setAttribute('data-alt-value', altValue);
+                }
             }
+
+            validate();
         });
+
+        dateTo.addEventListener('change', validate);
+
+        if (timeFrom) {
+            timeFrom.addEventListener('change', validate);
+        }
+
+        if (timeTo) {
+            timeTo.addEventListener('change', validate);
+        }
     });
 })();

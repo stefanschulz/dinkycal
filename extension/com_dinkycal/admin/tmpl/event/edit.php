@@ -14,6 +14,8 @@ $wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('keepalive')
     ->useScript('form.validate');
 $wa->registerAndUseScript('com_dinkycal.event-form', 'com_dinkycal/event-form.js', [], ['defer' => true]);
+Text::script('COM_DINKYCAL_WARNING_END_DATE_BEFORE_START_DATE');
+Text::script('COM_DINKYCAL_WARNING_END_TIME_BEFORE_START_TIME');
 ?>
 
 <form
