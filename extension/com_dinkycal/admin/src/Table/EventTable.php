@@ -44,6 +44,7 @@ class EventTable extends Table implements CurrentUserInterface
         }
 
         $this->category_id = $this->category_id ?: null;
+        $this->venue_id    = $this->venue_id ?: null;
         $this->time_from   = $this->time_from !== '' ? $this->time_from : null;
         $this->time_to     = $this->time_to !== '' ? $this->time_to : null;
 

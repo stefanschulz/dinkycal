@@ -67,16 +67,32 @@
         />
 
         <field
+            name="venue_id"
+            type="sql"
+            label="COM_DINKYCAL_FIELD_VENUE_LABEL"
+            description="COM_DINKYCAL_FIELD_VENUE_DESC"
+            sql_select="id AS value, title AS venue_id"
+            sql_from="#__dinkycal_venues"
+            sql_where="published = 1"
+            sql_order="title ASC"
+        >
+            <option value="">COM_DINKYCAL_FIELD_VENUE_NONE</option>
+        </field>
+
+        <field
             name="location"
             type="text"
             label="COM_DINKYCAL_FIELD_LOCATION_LABEL"
+            description="COM_DINKYCAL_FIELD_LOCATION_DESC"
+            showon="venue_id:"
         />
 
         <field
             name="address"
             type="text"
             label="COM_DINKYCAL_FIELD_ADDRESS_LABEL"
-            description="COM_DINKYCAL_FIELD_ADDRESS_DESC"
+            description="COM_DINKYCAL_FIELD_EVENT_ADDRESS_DESC"
+            showon="venue_id:"
         />
 
         <field

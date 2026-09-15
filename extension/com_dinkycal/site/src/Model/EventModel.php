@@ -36,8 +36,11 @@ class EventModel extends BaseDatabaseModel
         $query = $db->createQuery()
             ->select('a.*')
             ->select($db->quoteName('c.title', 'category_title'))
+            ->select($db->quoteName('v.title', 'venue_title'))
+            ->select($db->quoteName('v.address', 'venue_address'))
             ->from($db->quoteName('#__dinkycal_events', 'a'))
             ->join('LEFT', $db->quoteName('#__dinkycal_categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.category_id'))
+            ->join('LEFT', $db->quoteName('#__dinkycal_venues', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id'))
             ->where($db->quoteName('a.id') . ' = :id')
             ->where($db->quoteName('a.published') . ' = 1')
             ->bind(':id', $id, ParameterType::INTEGER);
@@ -49,6 +52,18 @@ class EventModel extends BaseDatabaseModel
             // Caught by Joomla's default exception handler and rendered as a proper 404 page,
             // same pattern as com_contact's ContactModel::getItem().
             throw new \Exception(Text::_('COM_DINKYCAL_ERROR_EVENT_NOT_FOUND'), 404);
+        }
+
+        // A venue's own name/address supersede the event's free-text location/address - this
+        // is the ONLY place that decision is made, so every consumer (this detail view, the
+        // frontend list, mod_dinkycal, the content plugin - all built on these two site models)
+        // gets venue-aware output for free without duplicating the fallback logic themselves.
+        if (!empty($item->venue_title)) {
+            $item->location = $item->venue_title;
+        }
+
+        if (!empty($item->venue_address)) {
+            $item->address = $item->venue_address;
         }
 
         $this->item = $item;

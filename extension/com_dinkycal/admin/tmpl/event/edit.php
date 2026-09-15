@@ -43,6 +43,7 @@ $wa->useScript('keepalive')
                         <?php echo $this->form->renderField('time_to'); ?>
                     </div>
                 </div>
+                <?php echo $this->form->renderField('venue_id'); ?>
                 <?php echo $this->form->renderField('location'); ?>
                 <?php echo $this->form->renderField('address'); ?>
                 <?php echo $this->form->renderField('image'); ?>

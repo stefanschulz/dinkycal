@@ -58,8 +58,11 @@ class EventsModel extends ListModel
         $query = $db->createQuery()
             ->select($this->getState('list.select', 'a.*'))
             ->select($db->quoteName('c.title', 'category_title'))
+            ->select($db->quoteName('v.title', 'venue_title'))
+            ->select($db->quoteName('v.address', 'venue_address'))
             ->from($db->quoteName('#__dinkycal_events', 'a'))
             ->join('LEFT', $db->quoteName('#__dinkycal_categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.category_id'))
+            ->join('LEFT', $db->quoteName('#__dinkycal_venues', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id'))
             ->where($db->quoteName('a.published') . ' = 1')
             ->where($db->quoteName('a.date_to') . ' >= CURRENT_DATE()');
 
@@ -85,6 +88,28 @@ class EventsModel extends ListModel
         $query->order($db->quoteName('a.date_from') . ' ASC, ' . $db->quoteName('a.time_from') . ' ASC');
 
         return $query;
+    }
+
+    /**
+     * @return object[]
+     */
+    public function getItems(): array
+    {
+        $items = parent::getItems() ?: [];
+
+        // See EventModel::getItem() for why this fallback lives here rather than in every
+        // consumer of these items (frontend list, mod_dinkycal, the content plugin).
+        foreach ($items as $item) {
+            if (!empty($item->venue_title)) {
+                $item->location = $item->venue_title;
+            }
+
+            if (!empty($item->venue_address)) {
+                $item->address = $item->venue_address;
+            }
+        }
+
+        return $items;
     }
 
     /**

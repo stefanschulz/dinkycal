@@ -5,7 +5,7 @@
     <creationDate>2026-09</creationDate>
     <copyright>(C) 2026 Stefan Schulz</copyright>
     <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-    <version>0.5.0</version>
+    <version>0.6.0</version>
     <description>COM_DINKYCAL_XML_DESCRIPTION</description>
     <namespace path="src">Dinkycal\Component\Dinkycal</namespace>
 
@@ -28,6 +28,7 @@
         <submenu>
             <menu link="option=com_dinkycal&amp;view=events" view="events">COM_DINKYCAL_MENU_EVENTS</menu>
             <menu link="option=com_dinkycal&amp;view=categories" view="categories">COM_DINKYCAL_MENU_CATEGORIES</menu>
+            <menu link="option=com_dinkycal&amp;view=venues" view="venues">COM_DINKYCAL_MENU_VENUES</menu>
         </submenu>
 
         <files folder="admin">
