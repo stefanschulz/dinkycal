@@ -1,17 +1,18 @@
 /**
  * Live OpenStreetMap/Leaflet preview and Nominatim address-suggestion flyout for the event
- * edit form's "Venue" tab - reacts to the free-text address field instead of a fixed address
- * resolved once at page load, but otherwise uses the exact same public, key-free Nominatim
- * geocoding endpoint as the frontend detail view (see site/tmpl/event/default_map.php and
- * media/js/event-map.js). A geocoding failure degrades to "no preview" rather than blocking
- * the admin from typing or saving - same reasoning as the frontend script.
+ * edit form's "Venue" tab, using the exact same public, key-free Nominatim geocoding endpoint
+ * as the frontend detail view (see site/tmpl/event/default_map.php and media/js/event-map.js).
+ * A geocoding failure degrades to "no preview" rather than blocking the admin from typing or
+ * saving - same reasoning as the frontend script.
  *
- * Both the suggestions flyout and the map are appended into the address field's own .controls
- * (the same element event-form.js appends its "Save as venue" button into), not as separate
- * static markup - that .controls sits inside a .control-group carrying
- * showon="venue_id:" (see event.xml), so everything here automatically hides/reappears
- * together with the free-text address field via Joomla's own showon.js, with no extra
- * visibility wiring needed here for that.
+ * The map always reflects whatever is currently the event's location: the selected venue's own
+ * address (looked up from window.dinkycalVenueAddresses, embedded by event/edit.php - the venue
+ * dropdown's own <option>s carry no address data) when one is picked, or the free-text address
+ * field while it isn't. It therefore lives as static markup of its own (#dinkycal-admin-venue-
+ * map) rather than inside the address field's .controls, which showon="venue_id:" (event.xml)
+ * hides once a venue is selected - the map must not hide along with it. The suggestions flyout
+ * is a different matter: it is only ever relevant to the free-text field itself, so it still
+ * gets appended into that .controls and hides/reappears with it via Joomla's own showon.js.
  */
 (function () {
     'use strict';
@@ -21,11 +22,18 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         const address = document.getElementById('jform_address');
+        const venueId = document.getElementById('jform_venue_id');
+        const mapEl = document.getElementById('dinkycal-admin-venue-map');
         const controls = address ? address.closest('.controls') : null;
 
-        if (!address || !controls) {
+        if (!address || !venueId || !mapEl || !controls) {
             return;
         }
+
+        const venueAddresses = window.dinkycalVenueAddresses || {};
+        const noAddressText = Joomla.Text._('COM_DINKYCAL_EVENT_MAP_NO_ADDRESS', 'Enter an address to see a map preview.');
+        const notFoundText = Joomla.Text._('COM_DINKYCAL_EVENT_MAP_ADDRESS_NOT_FOUND', 'The address could not be located on the map.');
+        const loadErrorText = Joomla.Text._('COM_DINKYCAL_EVENT_MAP_LOAD_ERROR', 'The map could not be loaded.');
 
         controls.style.position = 'relative';
 
@@ -49,20 +57,22 @@
         suggestions.hidden = true;
         address.insertAdjacentElement('afterend', suggestions);
 
-        const mapEl = document.createElement('div');
-        mapEl.className = 'dinkycal-event-map mt-2';
-        mapEl.style.height = '300px';
-        mapEl.textContent = Joomla.Text._('COM_DINKYCAL_EVENT_MAP_NO_ADDRESS', 'Enter an address to see a map preview.');
-        controls.appendChild(mapEl);
-
         let map = null;
         let marker = null;
         let debounceTimer = null;
-        let lastQuery = '';
+        let lastTypedQuery = '';
 
         function hideSuggestions() {
             suggestions.hidden = true;
             suggestions.innerHTML = '';
+        }
+
+        function destroyMap() {
+            if (map) {
+                map.remove();
+                map = null;
+                marker = null;
+            }
         }
 
         function showOnMap(lat, lon, label) {
@@ -74,6 +84,16 @@
                     maxZoom: 19
                 }).addTo(map);
                 marker = L.marker([lat, lon]).addTo(map);
+                // The "Venue" tab may not be the active one yet when this runs (an existing
+                // event's saved venue/address is previewed immediately on load, before the
+                // admin has clicked into the tab at all) - a Leaflet map created inside a
+                // display:none container computes the wrong size and only ever renders a
+                // corner of itself. The joomla.tab.shown listener below re-measures it once the
+                // tab (and so the container) actually becomes visible, but also cover the case
+                // where it already was visible right now.
+                window.requestAnimationFrame(function () {
+                    map.invalidateSize();
+                });
             } else {
                 map.setView([lat, lon], 15);
                 marker.setLatLng([lat, lon]);
@@ -84,16 +104,21 @@
             }
         }
 
-        function showMessage(message) {
-            if (map) {
-                // Leave the last successfully shown position in place rather than replacing a
-                // working map with a text message - a transient lookup failure (or a query
-                // that still matches the same place under a slightly different string) is less
-                // jarring this way than the preview disappearing on every keystroke.
-                return;
-            }
-
+        // Used when there is definitively no address to show (field cleared, venue without an
+        // address) - replaces whatever the map was showing, since leaving a previous venue's
+        // position on screen would misrepresent the current one.
+        function showPlaceholder(message) {
+            destroyMap();
             mapEl.textContent = message;
+        }
+
+        // Used for a transient lookup failure while typing - keeps the last successfully shown
+        // position in place rather than replacing a working map with a text message, since the
+        // next keystroke may well resolve to the same place the admin is already looking at.
+        function showTransientMessage(message) {
+            if (!map) {
+                mapEl.textContent = message;
+            }
         }
 
         function search(query) {
@@ -132,23 +157,53 @@
             suggestions.hidden = false;
         }
 
-        function runSearch(query) {
-            lastQuery = query;
-
+        function previewAddress(query, withSuggestions) {
             search(query)
                 .then(function (results) {
-                    renderSuggestions(results);
+                    if (withSuggestions) {
+                        renderSuggestions(results);
+                    }
 
                     if (results.length) {
                         showOnMap(parseFloat(results[0].lat), parseFloat(results[0].lon), results[0].display_name);
                     } else {
-                        showMessage(Joomla.Text._('COM_DINKYCAL_EVENT_MAP_ADDRESS_NOT_FOUND', 'The address could not be located on the map.'));
+                        showTransientMessage(notFoundText);
                     }
                 })
                 .catch(function () {
-                    hideSuggestions();
-                    showMessage(Joomla.Text._('COM_DINKYCAL_EVENT_MAP_LOAD_ERROR', 'The map could not be loaded.'));
+                    if (withSuggestions) {
+                        hideSuggestions();
+                    }
+
+                    showTransientMessage(loadErrorText);
                 });
+        }
+
+        // Reflects whatever currently determines the event's location: the selected venue's own
+        // address if one is picked, otherwise the free-text field - same precedence the rest of
+        // the component already applies (see EventModel::getItem()). Drives the map on load and
+        // whenever the venue dropdown changes; the free-text field's own live-typing preview is
+        // handled separately below, since only that path also needs the suggestions flyout.
+        function updateForCurrentSelection() {
+            if (venueId.value) {
+                const venueAddress = venueAddresses[venueId.value];
+
+                if (venueAddress) {
+                    previewAddress(venueAddress, false);
+                } else {
+                    showPlaceholder(noAddressText);
+                }
+
+                return;
+            }
+
+            const query = address.value.trim();
+
+            if (query.length >= MIN_QUERY_LENGTH) {
+                previewAddress(query, false);
+            } else {
+                showPlaceholder(noAddressText);
+            }
         }
 
         address.addEventListener('input', function () {
@@ -162,8 +217,9 @@
             }
 
             debounceTimer = window.setTimeout(function () {
-                if (query !== lastQuery) {
-                    runSearch(query);
+                if (query !== lastTypedQuery) {
+                    lastTypedQuery = query;
+                    previewAddress(query, true);
                 }
             }, DEBOUNCE_MS);
         });
@@ -179,13 +235,16 @@
             }
         });
 
-        // An existing event already has an address on load - preview it immediately rather
-        // than waiting for the admin to touch the field, matching the frontend detail view's
-        // own always-on behaviour for a saved address.
-        const initialQuery = address.value.trim();
+        venueId.addEventListener('change', updateForCurrentSelection);
 
-        if (initialQuery.length >= MIN_QUERY_LENGTH) {
-            runSearch(initialQuery);
-        }
+        // Re-measure the map whenever this tab (or any tab, harmless either way - there is only
+        // one tab set on this page) becomes the active one - see the comment in showOnMap().
+        document.addEventListener('joomla.tab.shown', function () {
+            if (map) {
+                map.invalidateSize();
+            }
+        });
+
+        updateForCurrentSelection();
     });
 })();

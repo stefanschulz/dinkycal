@@ -81,8 +81,19 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
                 <?php echo $this->form->renderField('venue_id'); ?>
                 <?php echo $this->form->renderField('location'); ?>
                 <?php echo $this->form->renderField('address'); ?>
+                <div
+                    id="dinkycal-admin-venue-map"
+                    class="dinkycal-event-map mt-2"
+                    style="height: 300px;"
+                ><?php echo Text::_('COM_DINKYCAL_EVENT_MAP_NO_ADDRESS'); ?></div>
             </div>
         </div>
+        <script>
+            window.dinkycalVenueAddresses = <?php echo json_encode(
+                $this->getVenueAddresses(),
+                \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT
+            ); ?>;
+        </script>
         <?php echo HTMLHelper::_('uitab.endTab'); ?>
         <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
     </div>
