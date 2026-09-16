@@ -120,3 +120,13 @@ gleichzeitig entwickelt werden.
   indexiert Termine (Typ "DinkyCal Event", Kategorie als Facette), siehe
   `.doc/installation.md`. Tags-Integration (com_tags) weiterhin nicht umgesetzt,
   da bisher nicht angefragt.
+- ~~Wie sich eine "Tour" (derselbe Termin an mehreren, nicht wiederkehrenden
+  Terminen) abbilden lässt~~ – bewusst kein neues Datenmodell (eigene
+  Datums-Tabelle je Termin): hätte Anstehend/Vergangen-Filterung,
+  Finder-Indexierung, Modul und Shortcode grundlegend verändert, im selben
+  Widerspruch zum bereits getroffenen Verzicht auf wiederkehrende Termine.
+  Stattdessen "Als Kopie speichern" (Joomlas Standard-`save2copy`-Task) im
+  Termin-/Kategorie-/Venue-Formular ergänzt – jeder Termin bleibt ein
+  eigenständiger Datensatz. Eine leichtgewichtige Tour-Gruppierung (Cross-Link
+  zwischen den Terminen im Frontend) bleibt eine mögliche spätere Ergänzung,
+  bisher nicht angefragt.
