@@ -152,6 +152,10 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'btn btn-sm btn-outline-secondary mt-2';
+            // btn-sm (Atum's template.css) shrinks --btn-font-size to .8rem along with the
+            // padding - keep the compact padding but put the text back at the same size as
+            // every other button in the form, rather than looking like a smaller control.
+            button.style.setProperty('--btn-font-size', '1rem');
             button.textContent = Joomla.Text._('COM_DINKYCAL_EVENT_SAVE_AS_VENUE', 'Save as venue');
             anchor.appendChild(button);
 
