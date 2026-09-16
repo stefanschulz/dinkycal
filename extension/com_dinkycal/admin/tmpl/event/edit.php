@@ -14,10 +14,22 @@ $wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('keepalive')
     ->useScript('form.validate');
 $wa->registerAndUseScript('com_dinkycal.event-form', 'com_dinkycal/event-form.js', [], ['defer' => true]);
+$wa->registerAndUseStyle('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css');
+$wa->registerAndUseScript('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', [], ['defer' => true]);
+$wa->registerAndUseScript(
+    'com_dinkycal.event-venue-map',
+    'com_dinkycal/event-venue-map.js',
+    [],
+    ['defer' => true],
+    ['leaflet', 'com_dinkycal.event-form']
+);
 Text::script('COM_DINKYCAL_WARNING_END_DATE_BEFORE_START_DATE');
 Text::script('COM_DINKYCAL_WARNING_END_TIME_BEFORE_START_TIME');
 Text::script('COM_DINKYCAL_EVENT_SAVE_AS_VENUE');
 Text::script('COM_DINKYCAL_EVENT_SAVE_AS_VENUE_SUCCESS');
+Text::script('COM_DINKYCAL_EVENT_MAP_NO_ADDRESS');
+Text::script('COM_DINKYCAL_EVENT_MAP_ADDRESS_NOT_FOUND');
+Text::script('COM_DINKYCAL_EVENT_MAP_LOAD_ERROR');
 Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
 ?>
 
@@ -52,9 +64,6 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
                         <?php echo $this->form->renderField('time_to'); ?>
                     </div>
                 </div>
-                <?php echo $this->form->renderField('venue_id'); ?>
-                <?php echo $this->form->renderField('location'); ?>
-                <?php echo $this->form->renderField('address'); ?>
                 <?php echo $this->form->renderField('image'); ?>
                 <?php echo $this->form->renderField('description'); ?>
             </div>
@@ -62,6 +71,16 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
                 <?php echo $this->form->renderField('category_id'); ?>
                 <?php echo $this->form->renderField('published'); ?>
                 <?php echo $this->form->renderField('id'); ?>
+            </div>
+        </div>
+        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+
+        <?php echo HTMLHelper::_('uitab.addTab', 'myTab', 'venue', Text::_('COM_DINKYCAL_EVENT_TAB_VENUE')); ?>
+        <div class="row">
+            <div class="col-lg-9">
+                <?php echo $this->form->renderField('venue_id'); ?>
+                <?php echo $this->form->renderField('location'); ?>
+                <?php echo $this->form->renderField('address'); ?>
             </div>
         </div>
         <?php echo HTMLHelper::_('uitab.endTab'); ?>
