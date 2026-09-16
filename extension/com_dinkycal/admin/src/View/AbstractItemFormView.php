@@ -93,6 +93,15 @@ abstract class AbstractItemFormView extends BaseHtmlView
                 if (!$checkedOut && $canDo->get('core.create')) {
                     $childBar->save2new($task . '.save2new');
                 }
+
+                // Only meaningful for an existing record (there is nothing to copy yet on a
+                // blank new-item form) - matches core's own FormView::addToolbar() gating.
+                // Unlike save/save2new, core allows this even when checked out (copying the
+                // saved row doesn't touch the checkout on the original), so this isn't gated
+                // on !$checkedOut either.
+                if (!$isNew && $canDo->get('core.create')) {
+                    $childBar->save2copy($task . '.save2copy');
+                }
             }
         );
 
