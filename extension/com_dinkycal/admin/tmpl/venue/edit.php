@@ -44,11 +44,6 @@ Text::script('COM_DINKYCAL_MAP_LOAD_ERROR');
         <div class="row">
             <div class="col-lg-9">
                 <?php echo $this->form->renderField('address'); ?>
-                <div
-                    id="dinkycal-admin-venue-form-map"
-                    class="dinkycal-event-map mt-2"
-                    style="height: 300px;"
-                ><?php echo Text::_('COM_DINKYCAL_MAP_NO_ADDRESS'); ?></div>
                 <?php echo $this->form->renderField('description'); ?>
             </div>
             <div class="col-lg-3">
