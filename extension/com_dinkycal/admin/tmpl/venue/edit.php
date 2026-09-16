@@ -13,6 +13,19 @@ use Joomla\CMS\Router\Route;
 $wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('keepalive')
     ->useScript('form.validate');
+$wa->registerAndUseStyle('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css');
+$wa->registerAndUseScript('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', [], ['defer' => true]);
+$wa->registerAndUseScript('com_dinkycal.address-map', 'com_dinkycal/address-map.js', [], ['defer' => true], ['leaflet']);
+$wa->registerAndUseScript(
+    'com_dinkycal.venue-form',
+    'com_dinkycal/venue-form.js',
+    [],
+    ['defer' => true],
+    ['com_dinkycal.address-map']
+);
+Text::script('COM_DINKYCAL_MAP_NO_ADDRESS');
+Text::script('COM_DINKYCAL_MAP_ADDRESS_NOT_FOUND');
+Text::script('COM_DINKYCAL_MAP_LOAD_ERROR');
 ?>
 
 <form
@@ -31,6 +44,11 @@ $wa->useScript('keepalive')
         <div class="row">
             <div class="col-lg-9">
                 <?php echo $this->form->renderField('address'); ?>
+                <div
+                    id="dinkycal-admin-venue-form-map"
+                    class="dinkycal-event-map mt-2"
+                    style="height: 300px;"
+                ><?php echo Text::_('COM_DINKYCAL_MAP_NO_ADDRESS'); ?></div>
                 <?php echo $this->form->renderField('description'); ?>
             </div>
             <div class="col-lg-3">

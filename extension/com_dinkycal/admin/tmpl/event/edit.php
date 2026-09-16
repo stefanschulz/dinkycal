@@ -16,20 +16,21 @@ $wa->useScript('keepalive')
 $wa->registerAndUseScript('com_dinkycal.event-form', 'com_dinkycal/event-form.js', [], ['defer' => true]);
 $wa->registerAndUseStyle('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css');
 $wa->registerAndUseScript('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', [], ['defer' => true]);
+$wa->registerAndUseScript('com_dinkycal.address-map', 'com_dinkycal/address-map.js', [], ['defer' => true], ['leaflet']);
 $wa->registerAndUseScript(
     'com_dinkycal.event-venue-map',
     'com_dinkycal/event-venue-map.js',
     [],
     ['defer' => true],
-    ['leaflet', 'com_dinkycal.event-form']
+    ['com_dinkycal.address-map', 'com_dinkycal.event-form']
 );
 Text::script('COM_DINKYCAL_WARNING_END_DATE_BEFORE_START_DATE');
 Text::script('COM_DINKYCAL_WARNING_END_TIME_BEFORE_START_TIME');
 Text::script('COM_DINKYCAL_EVENT_SAVE_AS_VENUE');
 Text::script('COM_DINKYCAL_EVENT_SAVE_AS_VENUE_SUCCESS');
-Text::script('COM_DINKYCAL_EVENT_MAP_NO_ADDRESS');
-Text::script('COM_DINKYCAL_EVENT_MAP_ADDRESS_NOT_FOUND');
-Text::script('COM_DINKYCAL_EVENT_MAP_LOAD_ERROR');
+Text::script('COM_DINKYCAL_MAP_NO_ADDRESS');
+Text::script('COM_DINKYCAL_MAP_ADDRESS_NOT_FOUND');
+Text::script('COM_DINKYCAL_MAP_LOAD_ERROR');
 Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
 ?>
 
@@ -85,7 +86,7 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
                     id="dinkycal-admin-venue-map"
                     class="dinkycal-event-map mt-2"
                     style="height: 300px;"
-                ><?php echo Text::_('COM_DINKYCAL_EVENT_MAP_NO_ADDRESS'); ?></div>
+                ><?php echo Text::_('COM_DINKYCAL_MAP_NO_ADDRESS'); ?></div>
             </div>
         </div>
         <script>
