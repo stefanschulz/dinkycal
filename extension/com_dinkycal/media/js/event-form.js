@@ -136,18 +136,22 @@
         const location = document.getElementById('jform_location');
         const address = document.getElementById('jform_address');
 
-        // Anchor on address's own control-group (falling back to location's) rather than
-        // appending after the bare field: both carry showon="venue_id:" (see event.xml), so a
-        // button living inside that same group automatically hides/reappears in step with
-        // location/address via Joomla's own showon.js - no extra wiring needed here for that,
-        // and once a venue exists the button is no longer relevant anyway.
-        const venueGroup = address ? address.closest('.control-group') : null;
-        const anchor = venueGroup || (location ? location.closest('.control-group') : null);
+        // Anchor inside address's own .controls (falling back to location's) - the .control-
+        // group itself lays its .control-label/.controls out as flex columns, so appending
+        // there instead would turn the button into a third, height-stretched column sitting
+        // next to the field. .controls holds the input and its description in normal block
+        // flow, which is where the button visually belongs, right below that description.
+        // Both address and location already carry showon="venue_id:" (see event.xml), so a
+        // button living inside either one's .controls automatically hides/reappears in step
+        // with them via Joomla's own showon.js - no extra wiring needed here for that, and
+        // once a venue exists the button is no longer relevant anyway.
+        const venueControls = address ? address.closest('.controls') : null;
+        const anchor = venueControls || (location ? location.closest('.controls') : null);
 
         if (venueId && location && anchor) {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'btn btn-secondary mt-2';
+            button.className = 'btn btn-sm btn-outline-secondary mt-2';
             button.textContent = Joomla.Text._('COM_DINKYCAL_EVENT_SAVE_AS_VENUE', 'Save as venue');
             anchor.appendChild(button);
 
