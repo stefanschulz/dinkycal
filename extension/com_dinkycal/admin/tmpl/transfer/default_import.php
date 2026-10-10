@@ -8,9 +8,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
 /** @var HtmlView $this */
-
-// Warns before a too large file is sent (the server would drop the whole request).
-$this->getDocument()->getWebAssetManager()->registerAndUseScript('com_dinkycal.transfer', 'com_dinkycal/transfer.js', [], ['defer' => true]);
 ?>
 <p><?php echo Text::_('COM_DINKYCAL_TRANSFER_IMPORT_INTRO'); ?></p>
 <ul>

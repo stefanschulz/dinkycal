@@ -26,6 +26,9 @@ class TransferController extends BaseController
     /** User state key of the report of the last import analysis/run. */
     public const IMPORT_STATE_KEY = 'com_dinkycal.transfer.import_report';
 
+    /** User state key: the tab the Export / Import screen should open once (see openTab()). */
+    public const TAB_STATE_KEY = 'com_dinkycal.transfer.open_tab';
+
     /** Longest warning/error list kept in the session per code. */
     private const REPORT_LIST_LIMIT = 300;
 
@@ -74,6 +77,7 @@ class TransferController extends BaseController
         }
 
         if ($toServer) {
+            self::openTab($this->app, 'files');
             $this->setRedirect(Route::_('index.php?option=com_dinkycal&view=transfer', false));
             $this->setMessage(Text::sprintf(
                 'COM_DINKYCAL_TRANSFER_EXPORT_SAVED',
@@ -157,6 +161,7 @@ class TransferController extends BaseController
             return;
         }
 
+        self::openTab($this->app, 'files');
         $this->setMessage(Text::sprintf('COM_DINKYCAL_TRANSFER_UPLOADED', basename($target)));
     }
 
@@ -252,6 +257,8 @@ class TransferController extends BaseController
         if ($this->app instanceof CMSWebApplicationInterface) {
             $this->app->setUserState(self::IMPORT_STATE_KEY, ['file' => basename($path), 'result' => $result]);
         }
+
+        self::openTab($this->app, 'files');
     }
 
     public function download(): void
@@ -306,6 +313,17 @@ class TransferController extends BaseController
         $manifest = json_decode((string) $db->loadResult(), true);
 
         return \is_array($manifest) ? (string) ($manifest['version'] ?? '') : '';
+    }
+
+    /**
+     * Asks the Export / Import screen to switch to a tab on its next display - used after an action
+     * whose result lives in another tab than the one it was started from.
+     */
+    public static function openTab(object $app, string $tab): void
+    {
+        if ($app instanceof CMSWebApplicationInterface) {
+            $app->setUserState(self::TAB_STATE_KEY, $tab);
+        }
     }
 
     private function allowed(): bool

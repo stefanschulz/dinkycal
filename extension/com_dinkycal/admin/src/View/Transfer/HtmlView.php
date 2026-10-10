@@ -41,6 +41,9 @@ class HtmlView extends BaseHtmlView
 
     public bool $zipAvailable = false;
 
+    /** Tab to switch to on load ('' = stay on the remembered one). */
+    public string $openTab = '';
+
     /** @var array{file: string, result: array<string, mixed>}|null Report of the last import analysis/run. */
     public ?array $importReport = null;
 
@@ -62,6 +65,14 @@ class HtmlView extends BaseHtmlView
         $this->zipAvailable = class_exists(\ZipArchive::class);
         $this->importReport = $app instanceof CMSWebApplicationInterface ? $app->getUserState(TransferController::IMPORT_STATE_KEY) : null;
         $this->uploadLimit  = TransferController::uploadLimit();
+
+        // One-shot: the action that just ran asked for a tab, it must not stick on later visits.
+        if ($app instanceof CMSWebApplicationInterface) {
+            $requested = (string) $app->getUserState(TransferController::TAB_STATE_KEY, '');
+            $app->setUserState(TransferController::TAB_STATE_KEY, null);
+
+            $this->openTab = \in_array($requested, ['export', 'import', 'files', 'migration'], true) ? $requested : '';
+        }
         $this->images       = (new Exporter($db, ''))->inventory();
         $this->storage      = TransferController::storage((string) $app->get('tmp_path'));
 

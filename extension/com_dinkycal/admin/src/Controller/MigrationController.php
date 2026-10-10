@@ -68,6 +68,8 @@ class MigrationController extends BaseController
             $warningsByCode[$warning['code']][] = $warning;
         }
 
+        TransferController::openTab($this->app, 'migration');
+
         if ($this->app instanceof CMSWebApplicationInterface) {
             $this->app->setUserState(self::STATE_KEY, [
                 'dry_run'  => $dryRun,

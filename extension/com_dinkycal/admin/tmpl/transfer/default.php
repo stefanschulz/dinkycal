@@ -7,7 +7,12 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
 /** @var HtmlView $this */
+
+$this->getDocument()->getWebAssetManager()->registerAndUseScript('com_dinkycal.transfer', 'com_dinkycal/transfer.js', [], ['defer' => true]);
 ?>
+<?php if ($this->openTab !== '') : ?>
+    <span id="dinkycal-open-tab" data-tab="<?php echo $this->escape($this->openTab); ?>" hidden></span>
+<?php endif; ?>
 <div class="main-card">
     <?php echo HTMLHelper::_('uitab.startTabSet', 'dinkycalTransfer', ['active' => 'export', 'recall' => true, 'breakpoint' => 768]); ?>
 
