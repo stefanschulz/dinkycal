@@ -100,6 +100,16 @@
         />
 
         <field
+            name="link"
+            type="url"
+            label="COM_DINKYCAL_FIELD_LINK_LABEL"
+            description="COM_DINKYCAL_FIELD_LINK_DESC"
+            filter="url"
+            validate="url"
+            hint="https://"
+        />
+
+        <field
             name="image"
             type="media"
             label="COM_DINKYCAL_FIELD_IMAGE_LABEL"

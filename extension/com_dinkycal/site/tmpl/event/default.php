@@ -47,6 +47,15 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
         <div class="dinkycal-event-description"><?php echo $item->description; ?></div>
     <?php endif; ?>
 
+    <?php // Belt and braces on top of the form's own url filter: only ever emit a plain http(s) link. ?>
+    <?php if ($item->link && preg_match('#^https?://#i', $item->link)) : ?>
+        <p class="dinkycal-event-link">
+            <a href="<?php echo $this->escape($item->link); ?>" target="_blank" rel="noopener noreferrer">
+                <?php echo Text::_('COM_DINKYCAL_EVENT_LINK'); ?>
+            </a>
+        </p>
+    <?php endif; ?>
+
     <?php if ($item->address) : ?>
         <?php echo $this->loadTemplate('map'); ?>
     <?php endif; ?>

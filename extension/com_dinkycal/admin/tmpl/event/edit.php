@@ -65,6 +65,7 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
                         <?php echo $this->form->renderField('time_to'); ?>
                     </div>
                 </div>
+                <?php echo $this->form->renderField('link'); ?>
                 <?php echo $this->form->renderField('image'); ?>
                 <?php echo $this->form->renderField('description'); ?>
             </div>
