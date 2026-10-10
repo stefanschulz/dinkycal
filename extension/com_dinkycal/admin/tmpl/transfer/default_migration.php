@@ -2,7 +2,7 @@
 
 defined('_JEXEC') or die;
 
-use Dinkycal\Component\Dinkycal\Administrator\View\Migration\HtmlView;
+use Dinkycal\Component\Dinkycal\Administrator\View\Transfer\HtmlView;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -12,7 +12,7 @@ use Joomla\CMS\Router\Route;
 $report = $this->report;
 $result = $report['result'] ?? null;
 ?>
-<div class="main-card p-4">
+<div>
     <p><?php echo Text::_('COM_DINKYCAL_MIGRATION_INTRO'); ?></p>
 
     <?php if (!$this->available) : ?>
@@ -31,7 +31,7 @@ $result = $report['result'] ?? null;
             <li><?php echo Text::_('COM_DINKYCAL_MIGRATION_RULE_RERUN'); ?></li>
         </ul>
 
-        <form action="<?php echo Route::_('index.php?option=com_dinkycal&view=migration'); ?>" method="post" class="mb-4">
+        <form action="<?php echo Route::_('index.php?option=com_dinkycal&view=transfer'); ?>" method="post" class="mb-4">
             <button type="submit" class="btn btn-secondary"
                 formaction="<?php echo Route::_('index.php?option=com_dinkycal&task=migration.analyze'); ?>">
                 <?php echo Text::_('COM_DINKYCAL_MIGRATION_ANALYZE'); ?>

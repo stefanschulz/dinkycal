@@ -4,15 +4,10 @@ namespace Dinkycal\Component\Dinkycal\Administrator\View\Events;
 
 defined('_JEXEC') or die;
 
-use Dinkycal\Component\Dinkycal\Administrator\Migration\IcagendaPlanner;
 use Dinkycal\Component\Dinkycal\Administrator\Model\EventsModel;
 use Dinkycal\Component\Dinkycal\Administrator\View\AbstractListView;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\ListModel;
-use Joomla\CMS\Router\Route;
-use Joomla\CMS\Toolbar\Toolbar;
-use Joomla\Database\DatabaseInterface;
 
 class HtmlView extends AbstractListView
 {
@@ -53,20 +48,6 @@ class HtmlView extends AbstractListView
     {
         /** @var EventsModel $model */
         $this->categories = $model->getCategoryOptions();
-    }
-
-    /** Only offered while iCagenda's tables still exist - the migration reads them directly. */
-    protected function addExtraToolbarButtons(Toolbar $toolbar, object $canDo): void
-    {
-        if (!$canDo->get('core.admin')) {
-            return;
-        }
-
-        if ((new IcagendaPlanner(Factory::getContainer()->get(DatabaseInterface::class)))->isAvailable()) {
-            $toolbar->linkButton('migration', 'COM_DINKYCAL_MIGRATION_TOOLBAR')
-                ->url(Route::_('index.php?option=com_dinkycal&view=migration'))
-                ->icon('icon-download');
-        }
     }
 
     protected function addExtraStatusGroupButtons(Toolbar $childBar, object $canDo): void

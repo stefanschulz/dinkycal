@@ -90,14 +90,6 @@ abstract class AbstractListView extends BaseHtmlView
     {
     }
 
-    /**
-     * Hook for a subclass that needs its own toolbar buttons, shown just before the Options
-     * button - e.g. Events\HtmlView's "Import from iCagenda" link.
-     */
-    protected function addExtraToolbarButtons(Toolbar $toolbar, object $canDo): void
-    {
-    }
-
     protected function addToolbar(): void
     {
         $canDo   = ContentHelper::getActions('com_dinkycal');
@@ -141,7 +133,6 @@ abstract class AbstractListView extends BaseHtmlView
                 ->listCheck(true);
         }
 
-        $this->addExtraToolbarButtons($toolbar, $canDo);
 
         if ($canDo->get('core.admin')) {
             $toolbar->preferences('com_dinkycal');

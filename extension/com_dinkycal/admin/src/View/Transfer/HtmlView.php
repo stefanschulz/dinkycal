@@ -1,0 +1,77 @@
+<?php
+
+namespace Dinkycal\Component\Dinkycal\Administrator\View\Transfer;
+
+defined('_JEXEC') or die;
+
+use Dinkycal\Component\Dinkycal\Administrator\Controller\MigrationController;
+use Dinkycal\Component\Dinkycal\Administrator\Controller\TransferController;
+use Dinkycal\Component\Dinkycal\Administrator\Migration\IcagendaPlanner;
+use Dinkycal\Component\Dinkycal\Administrator\Transfer\Exporter;
+use Dinkycal\Component\Dinkycal\Administrator\Transfer\TransferStorage;
+use Joomla\CMS\Application\CMSWebApplicationInterface;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Router\Exception\RouteNotFoundException;
+use Joomla\CMS\Toolbar\ToolbarHelper;
+use Joomla\Database\DatabaseInterface;
+
+/**
+ * The "Export / Import" screen: export (this tab), and the one-off iCagenda migration while
+ * iCagenda's tables still exist.
+ */
+class HtmlView extends BaseHtmlView
+{
+    /** True while iCagenda's tables exist, i.e. the migration tab is offered. */
+    public bool $available = false;
+
+    /** @var array<string, mixed>|null Report of the last iCagenda analysis/import. */
+    public ?array $report = null;
+
+    public TransferStorage $storage;
+
+    public ?string $storageError = null;
+
+    /** @var list<array{name: string, size: int, mtime: int}> */
+    public array $files = [];
+
+    /** @var array{files: array<string, array{abs: string, size: int}>, missing: list<string>, skipped: list<string>, size: int} */
+    public array $images = ['files' => [], 'missing' => [], 'skipped' => [], 'size' => 0];
+
+    public bool $zipAvailable = false;
+
+    public function display($tpl = null): void
+    {
+        $app = Factory::getApplication();
+
+        if (!$app->getIdentity()?->authorise('core.admin', 'com_dinkycal')) {
+            throw new RouteNotFoundException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+
+        $this->available    = (new IcagendaPlanner($db))->isAvailable();
+        $this->report       = $app instanceof CMSWebApplicationInterface ? $app->getUserState(MigrationController::STATE_KEY) : null;
+        $this->zipAvailable = class_exists(\ZipArchive::class);
+        $this->images       = (new Exporter($db, ''))->inventory();
+        $this->storage      = TransferController::storage((string) $app->get('tmp_path'));
+
+        // The folder is created on first use; listing an absent one is simply "no files yet".
+        $this->files = $this->storage->files();
+
+        if (!$this->storage->isWritable()) {
+            $this->storageError = Text::sprintf('COM_DINKYCAL_TRANSFER_STORAGE_NOT_WRITABLE', $this->storage->directory());
+        }
+
+        ToolbarHelper::title(Text::_('COM_DINKYCAL_TRANSFER_TITLE'), 'download');
+        $this->getDocument()->getToolbar()->back('JTOOLBAR_BACK', 'index.php?option=com_dinkycal&view=events');
+
+        parent::display($tpl);
+    }
+
+    public function formatSize(int $bytes): string
+    {
+        return TransferStorage::formatSize($bytes);
+    }
+}

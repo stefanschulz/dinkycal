@@ -27,6 +27,16 @@
         </field>
     </fieldset>
 
+    <fieldset name="transfer" label="COM_DINKYCAL_CONFIG_TRANSFER_LABEL">
+        <field
+            name="transfer_path"
+            type="text"
+            label="COM_DINKYCAL_CONFIG_TRANSFER_PATH_LABEL"
+            description="COM_DINKYCAL_CONFIG_TRANSFER_PATH_DESC"
+            default=""
+        />
+    </fieldset>
+
     <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
         <field
             name="rules"

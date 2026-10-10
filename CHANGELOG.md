@@ -6,6 +6,14 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 
 ## Unreleased
 
+- Added the Export / Import screen (admin submenu, super users only). The export writes all
+  categories, venues and events to one JSON file (`dinkycal-export`, format version 1); with
+  "Include images" it is a ZIP archive holding `dinkycal.json` plus the images the events use
+  under `media/<original path>`, each image once, with size and SHA-256 in the JSON. The result
+  can be downloaded or saved in a server folder (default: a protected subfolder of Joomla's
+  tmp folder, configurable in the component options) for archives too large for a browser
+  transfer; saved files can be downloaded or deleted there. The iCagenda migration moved onto
+  this screen as its own tab (the button in the event list is gone).
 - Added a notice badge to events (schema 0.12.0, columns `notice` and `notice_text`): an
   event can be marked "Cancelled", "Sold out" or "Programme changed", optionally with a custom
   badge text (e.g. "Cancelled due to illness"). The event stays published and visible

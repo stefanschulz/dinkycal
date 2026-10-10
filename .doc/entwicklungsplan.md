@@ -131,9 +131,10 @@ gleichzeitig entwickelt werden.
   zwischen den Terminen im Frontend) bleibt eine mögliche spätere Ergänzung,
   bisher nicht angefragt.
 - ~~Wie Daten aus iCagenda übernommen werden~~ – iCagenda hat keinen Export, daher liest
-  eine Migrationsansicht (`view=migration`, Trockenlauf + Import, wiederholbar über
+  eine Migrations-Registerkarte (unter Export/Import, Trockenlauf + Import, wiederholbar über
   `#__dinkycal_migration_map`) dessen Tabellen direkt aus derselben Datenbank. Regeln und
   Entscheidungen siehe `.doc/installation.md`; entwickelt gegen die Echtdaten der
   empulsiv-Testinstanz (404 Termine → 527 DinkyCal-Termine). Dafür kam das Termin-Feld
-  `link` (Website/Ticket-Link) hinzu. Allgemeiner Datei-Export/-Import (JSON/CSV/iCal) ist
-  noch offen; der Migrations-Button der Terminliste zieht dann auf das Export/Import-Register um.
+  `link` (Website/Ticket-Link) hinzu. Der allgemeine Export (JSON, optional ZIP mit Bildern,
+  auf Wunsch im Server-Ordner gespeichert) steht unter Export/Import; der Import dazu sowie
+  CSV/iCal sind noch offen. Die iCagenda-Migration ist dort eine eigene Registerkarte.

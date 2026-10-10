@@ -127,12 +127,32 @@ Ein vergangener Termin bleibt weiterhin durchsuchbar (Sichtbarkeit im
 Suchindex folgt dem Veröffentlicht-Status des Termins, nicht dem
 Anstehend/Vergangen-Zeitraum aus dem Archiv-Abschnitt oben).
 
+## Export / Import
+
+Komponenten → DinkyCal → **Export / Import** (nur für Super User / `core.admin`).
+
+**Export**: schreibt *alle* Kategorien, Veranstaltungsorte und Termine in eine JSON-Datei
+(`dinkycal-export`, Formatversion 1; Beziehungen laufen über die Nummern innerhalb der Datei).
+Mit **Bilder mitnehmen** entsteht stattdessen ein ZIP-Archiv mit derselben `dinkycal.json` und den
+von Terminen genutzten Bildern unter `media/` – jedes Bild einmal, unter seinem
+Original-Pfad (`images/…`), mit Größe und SHA-256 in der JSON. Referenzierte Bilder, die auf dem
+Server fehlen, stehen als Liste in der Datei; Bilder außerhalb von `images/` und SVG werden nicht
+mitgenommen (steht in der Übersicht). Dafür braucht PHP die Erweiterung `zip`.
+
+**Bereitstellung**: Der Export kann im Browser heruntergeladen oder **auf dem Server gespeichert**
+werden – sinnvoll bei großen Archiven. Er landet im Server-Ordner (Standard: `tmp/dinkycal-transfer`
+im Joomla-Verzeichnis, einstellbar unter Komponenten → DinkyCal → Optionen → Export / Import). Dort
+lassen sich gespeicherte Dateien herunterladen oder löschen. Der Ordner enthält sämtliche Termindaten:
+er wird per `.htaccess` für den direkten Webzugriff gesperrt und alle Dateinamen enthalten eine
+Zufallskennung – **die Sperre wirkt nur auf Apache**; auf nginx o. Ä. unbedingt einen Ordner
+**außerhalb des Web-Roots** (absoluter Pfad) in den Optionen eintragen.
+
 ## Migration aus iCagenda
 
 Auf einer Website, auf der iCagenda noch installiert ist, übernimmt DinkyCal dessen Termine
-und Kategorien direkt aus der Datenbank (iCagenda hat keine Exportfunktion). In der
-Terminliste erscheint dafür der Button **Aus iCagenda importieren** (nur für Super User /
-`core.admin`, nur solange die iCagenda-Tabellen existieren). **Wichtig:** zuerst migrieren,
+und Kategorien direkt aus der Datenbank (iCagenda hat keine Exportfunktion). Auf der
+Seite **Export / Import** erscheint dafür die Registerkarte **iCagenda-Migration** (nur für
+Super User / `core.admin`, nur solange die iCagenda-Tabellen existieren). **Wichtig:** zuerst migrieren,
 dann iCagenda deinstallieren – die Deinstallation löscht dessen Tabellen.
 
 Die Seite bietet **Analysieren** (Trockenlauf, schreibt nichts, zeigt Zahlen und Hinweise) und

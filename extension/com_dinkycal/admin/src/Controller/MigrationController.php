@@ -37,7 +37,7 @@ class MigrationController extends BaseController
     {
         $this->checkToken();
 
-        $this->setRedirect(Route::_('index.php?option=com_dinkycal&view=migration', false));
+        $this->setRedirect(Route::_('index.php?option=com_dinkycal&view=transfer', false));
 
         if (!$this->app->getIdentity()?->authorise('core.admin', 'com_dinkycal')) {
             $this->setMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'error');

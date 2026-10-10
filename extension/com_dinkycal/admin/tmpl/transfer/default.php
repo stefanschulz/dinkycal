@@ -1,0 +1,29 @@
+<?php
+
+defined('_JEXEC') or die;
+
+use Dinkycal\Component\Dinkycal\Administrator\View\Transfer\HtmlView;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+
+/** @var HtmlView $this */
+?>
+<div class="main-card">
+    <?php echo HTMLHelper::_('uitab.startTabSet', 'dinkycalTransfer', ['active' => 'export', 'recall' => true, 'breakpoint' => 768]); ?>
+
+    <?php echo HTMLHelper::_('uitab.addTab', 'dinkycalTransfer', 'export', Text::_('COM_DINKYCAL_TRANSFER_TAB_EXPORT')); ?>
+    <div class="p-3">
+        <?php echo $this->loadTemplate('export'); ?>
+    </div>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
+
+    <?php if ($this->available) : ?>
+        <?php echo HTMLHelper::_('uitab.addTab', 'dinkycalTransfer', 'migration', Text::_('COM_DINKYCAL_TRANSFER_TAB_MIGRATION')); ?>
+        <div class="p-3">
+            <?php echo $this->loadTemplate('migration'); ?>
+        </div>
+        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+    <?php endif; ?>
+
+    <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
+</div>
