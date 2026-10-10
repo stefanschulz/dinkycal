@@ -4,13 +4,12 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Model;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 
 class EventModel extends AdminModel
 {
-    use EditFormDataTrait;
+    use EditFormTrait;
 
     // AdminModel defaults $batch_copymove to 'category_id' too, for its own core-#__categories
     // copy/move mechanism (expects a "catid" column). Disabling it here is what lets the plain
@@ -20,21 +19,6 @@ class EventModel extends AdminModel
     protected $batch_commands = [
         'category_id' => 'batchCategory',
     ];
-
-    public function getForm($data = [], $loadData = true): Form|bool
-    {
-        $form = $this->loadForm(
-            'com_dinkycal.event',
-            'event',
-            ['control' => 'jform', 'load_data' => $loadData]
-        );
-
-        if (empty($form)) {
-            return false;
-        }
-
-        return $form;
-    }
 
     /**
      * Mirrors AdminModel::batchAccess()/batchLanguage() exactly, including their use of the
