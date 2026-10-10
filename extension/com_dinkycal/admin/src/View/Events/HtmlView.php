@@ -8,6 +8,7 @@ use Dinkycal\Component\Dinkycal\Administrator\Model\EventsModel;
 use Dinkycal\Component\Dinkycal\Administrator\View\AbstractListView;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\ListModel;
+use Joomla\CMS\Toolbar\Toolbar;
 
 class HtmlView extends AbstractListView
 {

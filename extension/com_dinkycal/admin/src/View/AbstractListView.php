@@ -133,7 +133,6 @@ abstract class AbstractListView extends BaseHtmlView
                 ->listCheck(true);
         }
 
-
         if ($canDo->get('core.admin')) {
             $toolbar->preferences('com_dinkycal');
         }
