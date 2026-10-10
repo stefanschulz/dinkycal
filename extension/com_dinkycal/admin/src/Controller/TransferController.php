@@ -6,6 +6,7 @@ defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\ArchiveReader;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\Exporter;
+use Dinkycal\Component\Dinkycal\Administrator\Transfer\IcalExporter;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\Importer;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\TransferStorage;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
@@ -14,12 +15,13 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 
 /**
  * The "transfer" tasks of the Export/Import screen: build an export (download it or keep it in the
  * server folder), download or delete a file from that folder. Like the iCagenda migration this is
- * an administrator job (core.admin): the export contains unpublished events as well.
+ * an administrator job (core.admin): the archive export contains unpublished events as well.
  */
 class TransferController extends BaseController
 {
@@ -45,7 +47,8 @@ class TransferController extends BaseController
             return;
         }
 
-        $withImages = (bool) $this->input->getInt('with_images', 0);
+        $isIcal     = $this->input->getCmd('format', 'archive') === 'ics';
+        $withImages = !$isIcal && (bool) $this->input->getInt('with_images', 0);
         $toServer   = $this->input->getCmd('delivery', 'download') === 'server';
         $storage    = self::storage((string) $this->app->get('tmp_path'));
 
@@ -63,9 +66,22 @@ class TransferController extends BaseController
         try {
             $storage->ensure();
 
-            $db       = Factory::getContainer()->get(DatabaseInterface::class);
-            $path     = $storage->newFilePath($withImages ? 'zip' : 'json');
-            $summary  = (new Exporter($db, $this->componentVersion($db)))->export($path, $withImages);
+            $db      = Factory::getContainer()->get(DatabaseInterface::class);
+            $version = $this->componentVersion($db);
+
+            if ($isIcal) {
+                $path    = $storage->newFilePath('ics');
+                $summary = (new IcalExporter(
+                    $db,
+                    (string) $this->app->get('sitename'),
+                    Uri::getInstance()->getHost(),
+                    $version,
+                    static fn (int $id): string => Route::link('site', 'index.php?option=com_dinkycal&view=event&id=' . $id, false, Route::TLS_IGNORE, true)
+                ))->export($path, $this->input->getCmd('ics_scope', 'upcoming') !== 'all', $this->input->getInt('ics_category', 0));
+            } else {
+                $path    = $storage->newFilePath($withImages ? 'zip' : 'json');
+                $summary = (new Exporter($db, $version))->export($path, $withImages);
+            }
         } catch (\Throwable $e) {
             if ($path !== null) {
                 @unlink($path);
@@ -79,16 +95,18 @@ class TransferController extends BaseController
         if ($toServer) {
             self::openTab($this->app, 'files');
             $this->setRedirect(Route::_('index.php?option=com_dinkycal&view=transfer', false));
-            $this->setMessage(Text::sprintf(
-                'COM_DINKYCAL_TRANSFER_EXPORT_SAVED',
-                basename($path),
-                TransferStorage::formatSize((int) filesize($path)),
-                $summary['events'],
-                $summary['categories'],
-                $summary['venues'],
-                $summary['images'],
-                $summary['missing']
-            ));
+            $this->setMessage($isIcal
+                ? Text::sprintf('COM_DINKYCAL_TRANSFER_ICAL_SAVED', basename($path), TransferStorage::formatSize((int) filesize($path)), $summary['events'])
+                : Text::sprintf(
+                    'COM_DINKYCAL_TRANSFER_EXPORT_SAVED',
+                    basename($path),
+                    TransferStorage::formatSize((int) filesize($path)),
+                    $summary['events'],
+                    $summary['categories'],
+                    $summary['venues'],
+                    $summary['images'],
+                    $summary['missing']
+                ));
 
             return;
         }
@@ -139,7 +157,7 @@ class TransferController extends BaseController
         $isJson = str_starts_with(ltrim(str_starts_with($head, "\xEF\xBB\xBF") ? substr($head, 3) : $head), '{');
 
         // The content has to match the claimed type: a ".zip" that is not a ZIP is refused.
-        if (!\in_array($ext, TransferStorage::EXTENSIONS, true) || ($ext === 'zip' ? !$isZip : !$isJson)) {
+        if (!\in_array($ext, TransferStorage::ARCHIVE_EXTENSIONS, true) || ($ext === 'zip' ? !$isZip : !$isJson)) {
             $this->setMessage(Text::_('COM_DINKYCAL_TRANSFER_UPLOAD_TYPE'), 'error');
 
             return;
@@ -217,7 +235,7 @@ class TransferController extends BaseController
         $name    = $this->input->getString('file', '');
         $path    = $storage->resolve($name);
 
-        if ($path === null) {
+        if ($path === null || !\in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), TransferStorage::ARCHIVE_EXTENSIONS, true)) {
             $this->setMessage(Text::_('COM_DINKYCAL_TRANSFER_IMPORT_NO_FILE'), 'error');
 
             return;
@@ -356,10 +374,13 @@ class TransferController extends BaseController
         ignore_user_abort(true);
         @set_time_limit(0);
 
-        $isZip = strtolower(pathinfo($downloadName, PATHINFO_EXTENSION)) === 'zip';
+        $mime = [
+            'zip' => 'application/zip',
+            'ics' => 'text/calendar; charset=utf-8',
+        ][strtolower(pathinfo($downloadName, PATHINFO_EXTENSION))] ?? 'application/json; charset=utf-8';
 
         $this->app->clearHeaders();
-        $this->app->setHeader('Content-Type', $isZip ? 'application/zip' : 'application/json; charset=utf-8', true);
+        $this->app->setHeader('Content-Type', $mime, true);
         $this->app->setHeader('Content-Disposition', 'attachment; filename="' . $downloadName . '"', true);
         $this->app->setHeader('Content-Length', (string) filesize($path), true);
         $this->app->setHeader('Cache-Control', 'private, no-store', true);

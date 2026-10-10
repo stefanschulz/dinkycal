@@ -14,8 +14,11 @@ defined('_JEXEC') or die;
  */
 final class TransferStorage
 {
-    /** Archive types the folder deals with. */
-    public const EXTENSIONS = ['json', 'zip'];
+    /** Files the folder holds: importable archives and calendar files made by the export. */
+    public const EXTENSIONS = ['json', 'zip', 'ics'];
+
+    /** The ones the import can read (an .ics is export-only). */
+    public const ARCHIVE_EXTENSIONS = ['json', 'zip'];
 
     private const HTACCESS = "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Order deny,allow\n    Deny from all\n</IfModule>\n";
 

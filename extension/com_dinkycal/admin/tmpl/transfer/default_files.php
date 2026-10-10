@@ -43,26 +43,29 @@ $activeFile = $this->importReport['file'] ?? '';
             <tbody>
                 <?php foreach ($this->files as $i => $file) : ?>
                     <?php
-                    $isZip = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) === 'zip';
-                    $name  = $this->escape($file['name']);
+                    $ext       = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+                    $canImport = $ext !== 'ics';
+                    $name      = $this->escape($file['name']);
                     ?>
                     <tr class="row<?php echo $i % 2; ?><?php echo $file['name'] === $activeFile ? ' table-active' : ''; ?>">
                         <th scope="row"><?php echo $name; ?></th>
-                        <td class="small d-none d-md-table-cell"><?php echo Text::_($isZip ? 'COM_DINKYCAL_TRANSFER_TYPE_ZIP' : 'COM_DINKYCAL_TRANSFER_TYPE_JSON'); ?></td>
+                        <td class="small d-none d-md-table-cell"><?php echo Text::_('COM_DINKYCAL_TRANSFER_TYPE_' . strtoupper($ext)); ?></td>
                         <td class="small text-end"><?php echo $this->formatSize($file['size']); ?></td>
                         <td class="small d-none d-md-table-cell"><?php echo HTMLHelper::_('date', $file['mtime'], Text::_('DATE_FORMAT_LC5')); ?></td>
                         <td class="text-nowrap">
-                            <button type="submit" name="file" value="<?php echo $name; ?>" class="btn btn-sm btn-secondary"
-                                title="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_TRANSFER_ROW_ANALYZE_TITLE', $file['name'])); ?>"
-                                formaction="<?php echo Route::_('index.php?option=com_dinkycal&task=transfer.analyze'); ?>">
-                                <span class="icon-search" aria-hidden="true"></span> <?php echo Text::_('COM_DINKYCAL_TRANSFER_ROW_ANALYZE'); ?>
-                            </button>
-                            <button type="submit" name="file" value="<?php echo $name; ?>" class="btn btn-sm btn-primary"
-                                title="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_TRANSFER_ROW_IMPORT_TITLE', $file['name'])); ?>"
-                                onclick="return confirm(<?php echo $this->escape(json_encode(Text::_('COM_DINKYCAL_TRANSFER_IMPORT_CONFIRM'))); ?>);"
-                                formaction="<?php echo Route::_('index.php?option=com_dinkycal&task=transfer.import'); ?>">
-                                <span class="icon-upload" aria-hidden="true"></span> <?php echo Text::_('COM_DINKYCAL_TRANSFER_ROW_IMPORT'); ?>
-                            </button>
+                            <?php if ($canImport) : ?>
+                                <button type="submit" name="file" value="<?php echo $name; ?>" class="btn btn-sm btn-secondary"
+                                    title="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_TRANSFER_ROW_ANALYZE_TITLE', $file['name'])); ?>"
+                                    formaction="<?php echo Route::_('index.php?option=com_dinkycal&task=transfer.analyze'); ?>">
+                                    <span class="icon-search" aria-hidden="true"></span> <?php echo Text::_('COM_DINKYCAL_TRANSFER_ROW_ANALYZE'); ?>
+                                </button>
+                                <button type="submit" name="file" value="<?php echo $name; ?>" class="btn btn-sm btn-primary"
+                                    title="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_TRANSFER_ROW_IMPORT_TITLE', $file['name'])); ?>"
+                                    onclick="return confirm(<?php echo $this->escape(json_encode(Text::_('COM_DINKYCAL_TRANSFER_IMPORT_CONFIRM'))); ?>);"
+                                    formaction="<?php echo Route::_('index.php?option=com_dinkycal&task=transfer.import'); ?>">
+                                    <span class="icon-upload" aria-hidden="true"></span> <?php echo Text::_('COM_DINKYCAL_TRANSFER_ROW_IMPORT'); ?>
+                                </button>
+                            <?php endif; ?>
                             <a class="btn btn-sm btn-outline-secondary"
                                 title="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_TRANSFER_ROW_DOWNLOAD_TITLE', $file['name'])); ?>"
                                 href="<?php echo Route::_('index.php?option=com_dinkycal&task=transfer.download&file=' . rawurlencode($file['name']) . '&' . $token . '=1'); ?>">

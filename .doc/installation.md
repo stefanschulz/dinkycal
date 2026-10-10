@@ -156,6 +156,17 @@ Original-Pfad (`images/…`), mit Größe und SHA-256 in der JSON. Referenzierte
 Server fehlen, stehen als Liste in der Datei; Bilder außerhalb von `images/` und SVG werden nicht
 mitgenommen (steht in der Übersicht). Dafür braucht PHP die Erweiterung `zip`.
 
+**Kalenderdatei (.ics)**: Unter **Format** lässt sich statt des Archivs eine iCalendar-Datei für
+Kalender-Apps (Outlook, Apple Kalender, Google Kalender u. a.) exportieren – eine Einbahnstraße, die
+sich nicht wieder importieren lässt (dafür gibt es das Archiv). Sie enthält nur **veröffentlichte**
+Termine, wahlweise nur die anstehenden oder alle, und auf Wunsch nur die einer Kategorie. Pro Termin:
+Titel, Datum und Uhrzeit, Ort (Veranstaltungsort mit Adresse), Beschreibung als Text (mit Hinweis-Badge
+und Link), Kategorie, die Adresse der Terminseite und – bei „Abgesagt“ – `STATUS:CANCELLED`. Termine
+ohne Uhrzeit werden zu ganztägigen Terminen. Uhrzeiten sind „schwebend“ (ohne Zeitzone), genau wie
+in DinkyCal: 19:30 bleibt 19:30. Eine Termin-ID bleibt als `UID` stabil, ein erneut importierter Export
+aktualisiert die Termine im Kalender also statt sie zu verdoppeln. Auch Kalenderdateien lassen sich im
+Server-Ordner speichern, herunterladen und löschen.
+
 **Import**: liest eine solche Datei (JSON oder ZIP) und **ergänzt, was fehlt** – es wird nie etwas
 überschrieben oder gelöscht. Die Datei kommt per **Upload** (begrenzt durch `upload_max_filesize`/
 `post_max_size` des Servers, die Seite zeigt den Wert) oder – für große Archive – wird per FTP in

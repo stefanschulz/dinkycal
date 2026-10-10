@@ -41,6 +41,9 @@ class HtmlView extends BaseHtmlView
 
     public bool $zipAvailable = false;
 
+    /** @var array<int, string> category titles keyed by id, for the calendar export's category filter */
+    public array $categories = [];
+
     /** Tab to switch to on load ('' = stay on the remembered one). */
     public string $openTab = '';
 
@@ -63,6 +66,15 @@ class HtmlView extends BaseHtmlView
         $this->available    = (new IcagendaPlanner($db))->isAvailable();
         $this->report       = $app instanceof CMSWebApplicationInterface ? $app->getUserState(MigrationController::STATE_KEY) : null;
         $this->zipAvailable = class_exists(\ZipArchive::class);
+
+        $db->setQuery(
+            $db->createQuery()
+                ->select([$db->quoteName('id'), $db->quoteName('title')])
+                ->from($db->quoteName('#__dinkycal_categories'))
+                ->where($db->quoteName('published') . ' <> -2')
+                ->order($db->quoteName('title') . ' ASC')
+        );
+        $this->categories = $db->loadAssocList('id', 'title') ?: [];
         $this->importReport = $app instanceof CMSWebApplicationInterface ? $app->getUserState(TransferController::IMPORT_STATE_KEY) : null;
         $this->uploadLimit  = TransferController::uploadLimit();
 

@@ -6,6 +6,12 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 
 ## Unreleased
 
+- Added an iCalendar (.ics) export to the Export tab (format choice): the published events - all or
+  only the upcoming ones, optionally one category - as an RFC 5545 file for calendar apps, with
+  floating local times (no time zone, like DinkyCal itself), all-day events for events without a
+  time, place, plain-text description, event page URL, category and `STATUS:CANCELLED` for cancelled
+  events; the UID stays stable per event. Like the archive it can be downloaded or saved in the
+  server folder (listed there as download/delete only - an .ics cannot be imported).
 - Added a search form above the frontend event list (menu item option "Show search form", default
   on): free-text search (every word in title, location or venue name), category and a date range;
   all as GET parameters (`q`, `category_id`, `from`, `to`) so filtered lists can be linked and keep
