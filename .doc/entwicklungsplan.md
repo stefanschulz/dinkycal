@@ -130,3 +130,10 @@ gleichzeitig entwickelt werden.
   eigenständiger Datensatz. Eine leichtgewichtige Tour-Gruppierung (Cross-Link
   zwischen den Terminen im Frontend) bleibt eine mögliche spätere Ergänzung,
   bisher nicht angefragt.
+- ~~Wie Daten aus iCagenda übernommen werden~~ – iCagenda hat keinen Export, daher liest
+  eine Migrationsansicht (`view=migration`, Trockenlauf + Import, wiederholbar über
+  `#__dinkycal_migration_map`) dessen Tabellen direkt aus derselben Datenbank. Regeln und
+  Entscheidungen siehe `.doc/installation.md`; entwickelt gegen die Echtdaten der
+  empulsiv-Testinstanz (404 Termine → 527 DinkyCal-Termine). Dafür kam das Termin-Feld
+  `link` (Website/Ticket-Link) hinzu. Allgemeiner Datei-Export/-Import (JSON/CSV/iCal) ist
+  noch offen.

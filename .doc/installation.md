@@ -107,6 +107,35 @@ Ein vergangener Termin bleibt weiterhin durchsuchbar (Sichtbarkeit im
 Suchindex folgt dem Veröffentlicht-Status des Termins, nicht dem
 Anstehend/Vergangen-Zeitraum aus dem Archiv-Abschnitt oben).
 
+## Migration aus iCagenda
+
+Auf einer Website, auf der iCagenda noch installiert ist, übernimmt DinkyCal dessen Termine
+und Kategorien direkt aus der Datenbank (iCagenda hat keine Exportfunktion). In der
+Terminliste erscheint dafür der Button **Aus iCagenda importieren** (nur für Super User /
+`core.admin`, nur solange die iCagenda-Tabellen existieren). **Wichtig:** zuerst migrieren,
+dann iCagenda deinstallieren – die Deinstallation löscht dessen Tabellen.
+
+Die Seite bietet **Analysieren** (Trockenlauf, schreibt nichts, zeigt Zahlen und Hinweise) und
+**Jetzt importieren**. Umwandlung:
+
+- Ein iCagenda-Zeitraum (`period`) wird **ein** mehrtägiger Termin.
+- Jedes zusätzliche Einzeldatum (`dates`), das nicht schon im Zeitraum liegt, wird ein
+  eigener Termin (wie bei einer Tour mit „Als Kopie speichern“) und im Bericht unter
+  „Bitte prüfen“ aufgeführt – sie teilen sich Ort und Beschreibung, falls die Termine an
+  verschiedenen Orten stattfinden, bitte nacharbeiten.
+- Uhrzeiten nur, wenn iCagenda sie anzeigen sollte (`displaytime`); sie sind Ortszeit und
+  werden unverändert übernommen.
+- Ort mit Name **und** Adresse → Veranstaltungsort (identische Orte werden zusammengefasst);
+  Platzhalter wie „Online“, „Diverse“, „Youtube“ oder Orte ohne Adresse bleiben Freitext.
+- Kurzbeschreibung → einleitender Absatz vor der Beschreibung (bei leerer Beschreibung allein).
+- Website → Feld **Link** des Termins.
+- Nicht übernommen: Anmeldungen, Custom Fields, Features, Zugriffsebenen, Sprache,
+  E-Mail/Telefon, Kartenkoordinaten, Kategoriefarben.
+
+Der Import ist wiederholbar: Was schon übernommen wurde, merkt sich DinkyCal in der Tabelle
+`#__dinkycal_migration_map` und überspringt es beim nächsten Lauf. Kategorien mit gleichem
+Alias bzw. Orte mit gleichem Namen und gleicher Adresse werden wiederverwendet.
+
 ## Datumsformat
 
 Komponenten → DinkyCal → Optionen → "Datumsformat" steuert einheitlich, wie
