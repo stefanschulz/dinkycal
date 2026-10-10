@@ -139,7 +139,13 @@ gleichzeitig entwickelt werden.
   empulsiv-Testinstanz (404 Termine → 527 DinkyCal-Termine). Dafür kam das Termin-Feld
   `link` (Website/Ticket-Link) hinzu. Der allgemeine Export und Import (JSON, optional ZIP mit Bildern,
   auf Wunsch über einen Server-Ordner) steht unter Export/Import, dazu eine iCalendar-Datei (.ics) als reiner
-  Export; CSV ist noch offen. Die iCagenda-Migration ist dort eine eigene Registerkarte.
+  Export. Die iCagenda-Migration ist dort eine eigene Registerkarte.
+- **CSV-Export/-Import (mögliche spätere Erweiterung, derzeit kein Bedarf)** – Termine als Tabelle für
+  Excel/Calc, etwa zum Massenbearbeiten oder für Berichte. Bewusst zurückgestellt: Das JSON-/ZIP-Archiv
+  deckt Sicherung und Umzug vollständig ab, die .ics-Datei die Kalender-Apps; ein flaches CSV würde die
+  Beziehungen (Kategorie, Veranstaltungsort, Tour) und Bilder nur verlustbehaftet abbilden. Bei Bedarf
+  zu klären: Spalten und Trennzeichen (Excel-Locale), Zeichensatz (UTF-8 mit BOM), Beziehungen über Namen
+  statt IDs, nur Export oder auch Import.
 - **Abonnierbarer Kalender (mögliche spätere Erweiterung, nicht angefragt)** – ein öffentlicher
   iCal-Feed per URL (`webcal://…`), den Kalender-Apps selbst regelmäßig abrufen, statt einer
   einmal exportierten Datei; denkbar pro Kategorie (`?category=…`) und als Menüpunkt-/Modul-Link
