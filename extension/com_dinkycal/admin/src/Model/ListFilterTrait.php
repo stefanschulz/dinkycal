@@ -29,7 +29,10 @@ trait ListFilterTrait
             return;
         }
 
-        $search = '%' . str_replace(' ', '%', trim($search)) . '%';
+        // Escape LIKE wildcards so "50%" or "a_b" match literally; spaces stay wildcards
+        // on purpose so "foo bar" finds "foo ... bar".
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($search));
+        $search  = '%' . str_replace(' ', '%', $escaped) . '%';
         $query->where($db->quoteName($titleColumn) . ' LIKE :search')
             ->bind(':search', $search);
     }
