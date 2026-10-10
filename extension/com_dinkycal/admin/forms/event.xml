@@ -61,6 +61,15 @@
         />
 
         <field
+            name="leave_tour"
+            type="checkbox"
+            label="COM_DINKYCAL_FIELD_LEAVE_TOUR_LABEL"
+            description="COM_DINKYCAL_FIELD_LEAVE_TOUR_DESC"
+            value="1"
+            filter="integer"
+        />
+
+        <field
             name="date_from"
             type="calendar"
             label="COM_DINKYCAL_FIELD_DATE_FROM_LABEL"

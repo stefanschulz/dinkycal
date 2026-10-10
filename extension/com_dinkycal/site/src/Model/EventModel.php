@@ -70,4 +70,45 @@ class EventModel extends BaseDatabaseModel
 
         return $this->item;
     }
+
+    /**
+     * The other published dates of the event's tour, soonest first - each with its own venue (a
+     * tour plays somewhere else every night), so the usual venue-over-location fallback applies.
+     *
+     * @return object[] id, title, date_from, date_to, time_from, location, notice, notice_text, is_past
+     */
+    public function getTourDates(object $item): array
+    {
+        $tour = trim((string) ($item->tour ?? ''));
+
+        if ($tour === '') {
+            return [];
+        }
+
+        $id    = (int) $item->id;
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select($db->quoteName(['a.id', 'a.title', 'a.date_from', 'a.date_to', 'a.time_from', 'a.location', 'a.notice', 'a.notice_text']))
+            ->select($db->quoteName('v.title', 'venue_title'))
+            ->select('(' . $db->quoteName('a.date_to') . ' < CURRENT_DATE()) AS ' . $db->quoteName('is_past'))
+            ->from($db->quoteName('#__dinkycal_events', 'a'))
+            ->join('LEFT', $db->quoteName('#__dinkycal_venues', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id'))
+            ->where($db->quoteName('a.tour') . ' = :tour')
+            ->where($db->quoteName('a.id') . ' <> :id')
+            ->where($db->quoteName('a.published') . ' = 1')
+            ->order($db->quoteName('a.date_from') . ' ASC, ' . $db->quoteName('a.time_from') . ' ASC')
+            ->bind(':tour', $tour)
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $db->setQuery($query, 0, 100);
+
+        $dates = $db->loadObjectList() ?: [];
+
+        foreach ($dates as $date) {
+            if (!empty($date->venue_title)) {
+                $date->location = $date->venue_title;
+            }
+        }
+
+        return $dates;
+    }
 }

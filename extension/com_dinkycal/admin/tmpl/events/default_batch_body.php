@@ -19,6 +19,16 @@ use Joomla\CMS\Language\Text;
             </select>
         </div>
     </div>
+    <div class="row mt-3">
+        <div class="form-group col-md-12">
+            <label for="batch-tour"><?php echo Text::_('COM_DINKYCAL_BATCH_TOUR_LABEL'); ?></label>
+            <select class="form-select" name="batch[tour]" id="batch-tour">
+                <option value=""><?php echo Text::_('COM_DINKYCAL_BATCH_TOUR_NONE'); ?></option>
+                <option value="group"><?php echo Text::_('COM_DINKYCAL_BATCH_TOUR_GROUP'); ?></option>
+                <option value="ungroup"><?php echo Text::_('COM_DINKYCAL_BATCH_TOUR_UNGROUP'); ?></option>
+            </select>
+        </div>
+    </div>
 </div>
 <div class="btn-toolbar p-3">
     <joomla-toolbar-button task="event.batch" class="ms-auto">

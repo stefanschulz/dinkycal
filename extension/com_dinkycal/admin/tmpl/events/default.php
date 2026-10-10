@@ -78,6 +78,11 @@ $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_form
                                             <?php else : ?>
                                                 <?php echo $this->escape($item->title); ?>
                                             <?php endif; ?>
+                                            <?php if ((int) $item->tour_size > 1) : ?>
+                                                <span class="badge bg-info text-dark" title="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_TOUR_BADGE_TITLE', (int) $item->tour_size)); ?>">
+                                                    <?php echo $this->escape(Text::sprintf('COM_DINKYCAL_TOUR_BADGE', (int) $item->tour_size)); ?>
+                                                </span>
+                                            <?php endif; ?>
                                             <?php if ($item->notice !== '') : ?>
                                                 <span class="badge bg-warning text-dark"><?php echo $item->notice_text !== '' ? $this->escape($item->notice_text) : Text::_('COM_DINKYCAL_NOTICE_' . strtoupper($item->notice)); ?></span>
                                             <?php endif; ?>

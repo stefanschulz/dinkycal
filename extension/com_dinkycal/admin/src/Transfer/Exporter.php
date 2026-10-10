@@ -150,7 +150,7 @@ final class Exporter
                 '#__dinkycal_events',
                 [
                     'id', 'title', 'alias', 'category_id', 'venue_id', 'date_from', 'date_to', 'time_from', 'time_to',
-                    'description', 'image', 'location', 'address', 'link', 'notice', 'notice_text',
+                    'description', 'image', 'location', 'address', 'link', 'notice', 'notice_text', 'tour',
                     'published', 'ordering', 'created', 'modified',
                 ],
                 ['id', 'category_id', 'venue_id', 'published', 'ordering']

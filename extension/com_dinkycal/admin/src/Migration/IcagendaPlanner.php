@@ -259,6 +259,10 @@ final class IcagendaPlanner
             $warn('period_gap', \count($runs) . ' separate date ranges');
         }
 
+        // Several dates of one iCagenda event are a tour (same event, a date per copy). The key is
+        // derived from the source id, so repeating the import keeps them together.
+        $tour = \count($occurrences) > 1 ? substr(sha1('icagenda:' . $sourceId), 0, 16) : '';
+
         foreach ($occurrences as $occurrence) {
             $timeFrom = $displayTime ? $occurrence['time'] : null;
             $timeTo   = $endTime;
@@ -287,6 +291,7 @@ final class IcagendaPlanner
                 'category_key' => $categoryKey,
                 'venue_key'    => $venueKey,
                 'fields'       => $common + [
+                    'tour'      => $tour,
                     'date_from' => $occurrence['from'],
                     'date_to'   => $occurrence['to'],
                     'time_from' => $timeFrom,

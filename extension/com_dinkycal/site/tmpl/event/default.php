@@ -7,6 +7,7 @@ use Dinkycal\Component\Dinkycal\Site\View\Event\HtmlView;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 
 /** @var HtmlView $this */
@@ -59,6 +60,38 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
                 <?php echo Text::_('COM_DINKYCAL_EVENT_LINK'); ?>
             </a>
         </p>
+    <?php endif; ?>
+
+    <?php if ($this->tourDates) : ?>
+        <section class="dinkycal-tour">
+            <h2 class="dinkycal-tour-heading"><?php echo Text::_('COM_DINKYCAL_TOUR_HEADING'); ?></h2>
+            <ul class="dinkycal-tour-list">
+                <?php foreach ($this->tourDates as $date) : ?>
+                    <?php $dateNotice = NoticeHelper::get($date); ?>
+                    <li class="dinkycal-tour-date<?php echo $date->is_past ? ' dinkycal-tour-past' : ''; ?>">
+                        <a href="<?php echo Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $date->id); ?>">
+                            <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
+                            <?php echo HTMLHelper::_('date', $date->date_from, $dateFormat, false); ?>
+                            <?php if ($date->date_to && $date->date_to !== $date->date_from) : ?>
+                                &ndash; <?php echo HTMLHelper::_('date', $date->date_to, $dateFormat, false); ?>
+                            <?php endif; ?>
+                        </a>
+                        <?php if ($date->time_from) : ?>
+                            <span class="dinkycal-tour-time"><?php echo substr($date->time_from, 0, 5); ?></span>
+                        <?php endif; ?>
+                        <?php if ($date->location) : ?>
+                            <span class="dinkycal-tour-place"><?php echo $this->escape($date->location); ?></span>
+                        <?php endif; ?>
+                        <?php if ($date->title !== $item->title) : ?>
+                            <span class="dinkycal-tour-title"><?php echo $this->escape($date->title); ?></span>
+                        <?php endif; ?>
+                        <?php if ($dateNotice) : ?>
+                            <span class="dinkycal-badge dinkycal-badge-<?php echo $dateNotice['type']; ?>"><?php echo $this->escape($dateNotice['text']); ?></span>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
     <?php endif; ?>
 
     <?php if ($item->address) : ?>

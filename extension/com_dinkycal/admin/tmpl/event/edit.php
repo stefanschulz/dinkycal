@@ -3,12 +3,15 @@
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\View\Event\HtmlView;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 
 /** @var HtmlView $this */
+
+$dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
 
 $wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('keepalive')
@@ -98,6 +101,44 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
                 \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT
             ); ?>;
         </script>
+        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+        <?php echo HTMLHelper::_('uitab.addTab', 'myTab', 'tour', Text::_('COM_DINKYCAL_EVENT_TAB_TOUR')); ?>
+        <?php $tourDates = $this->getTourDates(); ?>
+        <div class="row">
+            <div class="col-lg-9">
+                <?php if ($tourDates) : ?>
+                    <p><?php echo Text::sprintf('COM_DINKYCAL_TOUR_MEMBER', \count($tourDates)); ?></p>
+                    <table class="table table-sm w-auto">
+                        <caption class="visually-hidden"><?php echo Text::_('COM_DINKYCAL_EVENT_TAB_TOUR'); ?></caption>
+                        <tbody>
+                            <?php foreach ($tourDates as $date) : ?>
+                                <tr>
+                                    <td class="text-nowrap">
+                                        <?php // $tz=false: calendar dates, not UTC instants. ?>
+                                        <?php echo HTMLHelper::_('date', $date->date_from, $dateFormat, false); ?>
+                                        <?php if ($date->date_to !== $date->date_from) : ?>
+                                            &ndash; <?php echo HTMLHelper::_('date', $date->date_to, $dateFormat, false); ?>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <a href="<?php echo Route::_('index.php?option=com_dinkycal&task=event.edit&id=' . (int) $date->id); ?>">
+                                            <?php echo $this->escape($date->title); ?></a>
+                                        <?php if ((int) $date->published !== 1) : ?>
+                                            <span class="badge bg-secondary"><?php echo Text::_('JUNPUBLISHED'); ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="text-muted"><?php echo $this->escape($date->venue_title ?: $date->location); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <?php echo $this->form->renderField('leave_tour'); ?>
+                <?php else : ?>
+                    <p><?php echo Text::_('COM_DINKYCAL_TOUR_NONE'); ?></p>
+                    <p class="text-muted"><?php echo Text::_('COM_DINKYCAL_TOUR_HOWTO'); ?></p>
+                <?php endif; ?>
+            </div>
+        </div>
         <?php echo HTMLHelper::_('uitab.endTab'); ?>
         <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
     </div>

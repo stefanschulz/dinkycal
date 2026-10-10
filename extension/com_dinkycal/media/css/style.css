@@ -136,6 +136,34 @@
     background: var(--dinkycal-notice-changed);
 }
 
+/* The other dates of a tour on an event's page: a plain list, past dates muted. */
+.dinkycal-tour {
+    margin-block: calc(var(--dinkycal-gap) * 1.5);
+}
+
+.dinkycal-tour-list {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+}
+
+.dinkycal-tour-date {
+    margin-block: 0.25rem;
+}
+
+.dinkycal-tour-date > span {
+    margin-inline-start: 0.5rem;
+}
+
+.dinkycal-tour-place,
+.dinkycal-tour-time,
+.dinkycal-tour-title {
+    color: var(--dinkycal-muted-color);
+}
+
+.dinkycal-tour-past {
+    opacity: 0.7;
+}
+
 .dinkycal-event-category {
     display: inline-block;
     margin-block-start: 0.25rem;

@@ -8,6 +8,7 @@ use Dinkycal\Component\Dinkycal\Administrator\Model\EventModel;
 use Dinkycal\Component\Dinkycal\Administrator\View\AbstractItemFormView;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 
 class HtmlView extends AbstractItemFormView
 {
@@ -39,6 +40,37 @@ class HtmlView extends AbstractItemFormView
         $db->setQuery($query);
 
         return $db->loadAssocList('id', 'address');
+    }
+
+    /**
+     * The other dates of the event's tour (any status - an unpublished date is still part of it).
+     *
+     * @return object[] id, title, published, date_from, date_to, time_from, location, venue_title
+     */
+    public function getTourDates(): array
+    {
+        $tour = (string) ($this->item->tour ?? '');
+        $id   = (int) ($this->item->id ?? 0);
+
+        if ($tour === '') {
+            return [];
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName(['a.id', 'a.title', 'a.published', 'a.date_from', 'a.date_to', 'a.time_from', 'a.location']))
+            ->select($db->quoteName('v.title', 'venue_title'))
+            ->from($db->quoteName('#__dinkycal_events', 'a'))
+            ->join('LEFT', $db->quoteName('#__dinkycal_venues', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id'))
+            ->where($db->quoteName('a.tour') . ' = :tour')
+            ->where($db->quoteName('a.id') . ' <> :id')
+            ->where($db->quoteName('a.published') . ' <> -2')
+            ->order($db->quoteName('a.date_from') . ' ASC, ' . $db->quoteName('a.time_from') . ' ASC')
+            ->bind(':tour', $tour)
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $db->setQuery($query);
+
+        return $db->loadObjectList() ?: [];
     }
 
     protected function getItemTask(): string

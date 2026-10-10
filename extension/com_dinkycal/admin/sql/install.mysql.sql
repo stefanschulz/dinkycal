@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS `#__dinkycal_events` (
     `link` VARCHAR(500) NOT NULL DEFAULT '',
     `notice` VARCHAR(16) NOT NULL DEFAULT '',
     `notice_text` VARCHAR(100) NOT NULL DEFAULT '',
+    `tour` VARCHAR(32) NOT NULL DEFAULT '',
     `published` TINYINT NOT NULL DEFAULT 0,
     `ordering` INT NOT NULL DEFAULT 0,
     `checked_out` INT UNSIGNED NULL,
@@ -29,6 +30,7 @@ CREATE TABLE IF NOT EXISTS `#__dinkycal_events` (
     KEY `idx_venue` (`venue_id`),
     KEY `idx_date_from` (`date_from`),
     KEY `idx_published_date_to` (`published`, `date_to`),
+    KEY `idx_tour` (`tour`),
     KEY `idx_checked_out` (`checked_out`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

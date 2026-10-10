@@ -64,6 +64,26 @@ In einem Artikeltext oder einem Textarea-Custom-Field:
 Eine nicht gefundene oder unveröffentlichte ID sowie eine Kategorie ohne
 Termine lassen den Tag stillschweigend verschwinden (kein Fehler).
 
+## Touren (derselbe Termin an mehreren Terminen)
+
+Eine Tour ist ein Termin, der an mehreren Tagen und meist an wechselnden Orten stattfindet. Jeder
+Termin bleibt ein eigener Datensatz mit **eigenem Veranstaltungsort, Ort und eigener Beschreibung**;
+die Termine einer Tour sind nur über einen gemeinsamen Schlüssel verbunden (es gibt keinen Tour-
+Datensatz). So entsteht eine Tour:
+
+- **Als Kopie speichern** im Termin-Formular: Die Kopie wird ein weiterer Termin der Tour des
+  Originals (hat es noch keine, entsteht sie jetzt mit beiden).
+- **Stapel → Tour** in der Terminliste: die ausgewählten Termine zu einer Tour machen (gehört einer
+  von ihnen schon zu einer, treten die anderen ihr bei) oder aus ihren Touren entfernen.
+- Im Termin-Formular zeigt das Register **Tour** die übrigen Termine der Tour (Links zum Bearbeiten);
+  **Aus der Tour entfernen** nimmt diesen Termin beim Speichern heraus.
+- Die **iCagenda-Migration** macht aus den Kopien eines iCagenda-Termins mit mehreren Daten eine Tour.
+  Der Export als Archiv nimmt den Schlüssel mit, der Import übernimmt ihn.
+
+Im Frontend steht auf der Seite eines Tour-Termins der Abschnitt **Weitere Termine dieser Tour**: die
+übrigen veröffentlichten Termine mit Datum, Uhrzeit und Ort, vergangene gedämpft. In der Terminliste des
+Backends zeigt ein Badge **Tour (n)** die Größe der Tour.
+
 ## Suchformular
 
 Über der Terminliste (beide Menüpunkttypen) steht ein Suchformular: **Suche** (Titel, Ort oder

@@ -50,6 +50,10 @@ class EventsModel extends ListModel
             ->select($this->getState('list.select', 'a.*'))
             ->select($db->quoteName('c.title', 'category_title'))
             ->select($db->quoteName('uc.name', 'editor'))
+            // Size of the event's tour (0 = not part of one), for the badge in the list.
+            ->select('(CASE WHEN ' . $db->quoteName('a.tour') . ' = ' . $db->quote('') . ' THEN 0 ELSE (SELECT COUNT(*) FROM '
+                . $db->quoteName('#__dinkycal_events', 't') . ' WHERE ' . $db->quoteName('t.tour') . ' = ' . $db->quoteName('a.tour') . ') END) AS '
+                . $db->quoteName('tour_size'))
             ->from($db->quoteName('#__dinkycal_events', 'a'))
             ->join('LEFT', $db->quoteName('#__dinkycal_categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.category_id'))
             ->join('LEFT', $db->quoteName('#__users', 'uc'), $db->quoteName('uc.id') . ' = ' . $db->quoteName('a.checked_out'));

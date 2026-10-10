@@ -127,9 +127,11 @@ gleichzeitig entwickelt werden.
   Widerspruch zum bereits getroffenen Verzicht auf wiederkehrende Termine.
   Stattdessen "Als Kopie speichern" (Joomlas Standard-`save2copy`-Task) im
   Termin-/Kategorie-/Venue-Formular ergänzt – jeder Termin bleibt ein
-  eigenständiger Datensatz. Eine leichtgewichtige Tour-Gruppierung (Cross-Link
-  zwischen den Terminen im Frontend) bleibt eine mögliche spätere Ergänzung,
-  bisher nicht angefragt.
+  eigenständiger Datensatz. Die leichtgewichtige Tour-Gruppierung ist
+  inzwischen umgesetzt (Schema 0.13.0): ein gemeinsamer Schlüssel `tour` je Termin (kein Tour-Datensatz),
+  gesetzt durch „Als Kopie speichern“, den Stapel „Tour“ und die iCagenda-Migration; Venue, Ort und
+  Beschreibung bleiben je Termin eigenständig. Im Frontend zeigt die Terminseite „Weitere Termine dieser
+  Tour“. Siehe `.doc/installation.md`.
 - ~~Wie Daten aus iCagenda übernommen werden~~ – iCagenda hat keinen Export, daher liest
   eine Migrations-Registerkarte (unter Export/Import, Trockenlauf + Import, wiederholbar über
   `#__dinkycal_migration_map`) dessen Tabellen direkt aus derselben Datenbank. Regeln und
