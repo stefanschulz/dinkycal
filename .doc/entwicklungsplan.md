@@ -136,4 +136,4 @@ gleichzeitig entwickelt werden.
   Entscheidungen siehe `.doc/installation.md`; entwickelt gegen die Echtdaten der
   empulsiv-Testinstanz (404 Termine → 527 DinkyCal-Termine). Dafür kam das Termin-Feld
   `link` (Website/Ticket-Link) hinzu. Allgemeiner Datei-Export/-Import (JSON/CSV/iCal) ist
-  noch offen.
+  noch offen; der Migrations-Button der Terminliste zieht dann auf das Export/Import-Register um.
