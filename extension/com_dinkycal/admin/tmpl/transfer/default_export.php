@@ -13,6 +13,7 @@ use Joomla\CMS\Session\Session;
 $imageCount   = \count($this->images['files']);
 $missingCount = \count($this->images['missing']);
 $skippedCount = \count($this->images['skipped']);
+$referenced   = $imageCount + $missingCount;
 $token        = Session::getFormToken();
 ?>
 <p><?php echo Text::_('COM_DINKYCAL_TRANSFER_EXPORT_INTRO'); ?></p>
@@ -26,14 +27,18 @@ $token        = Session::getFormToken();
     <p class="small text-muted ms-4">
         <?php if (!$this->zipAvailable) : ?>
             <?php echo Text::_('COM_DINKYCAL_TRANSFER_ZIP_MISSING'); ?>
+        <?php elseif ($referenced === 0) : ?>
+            <?php echo Text::_('COM_DINKYCAL_TRANSFER_IMAGES_NO_EVENT'); ?>
+        <?php elseif ($imageCount === 0) : ?>
+            <?php echo Text::sprintf('COM_DINKYCAL_TRANSFER_IMAGES_NONE_FOUND', $referenced); ?>
         <?php else : ?>
-            <?php echo Text::sprintf('COM_DINKYCAL_TRANSFER_IMAGES_INFO', $imageCount, $this->formatSize($this->images['size'])); ?>
+            <?php echo Text::sprintf('COM_DINKYCAL_TRANSFER_IMAGES_INFO', $referenced, $imageCount, $this->formatSize($this->images['size'])); ?>
             <?php if ($missingCount > 0) : ?>
                 <?php echo Text::sprintf('COM_DINKYCAL_TRANSFER_IMAGES_MISSING', $missingCount); ?>
             <?php endif; ?>
-            <?php if ($skippedCount > 0) : ?>
-                <?php echo Text::sprintf('COM_DINKYCAL_TRANSFER_IMAGES_SKIPPED', $skippedCount); ?>
-            <?php endif; ?>
+        <?php endif; ?>
+        <?php if ($skippedCount > 0) : ?>
+            <?php echo Text::sprintf('COM_DINKYCAL_TRANSFER_IMAGES_SKIPPED', $skippedCount); ?>
         <?php endif; ?>
     </p>
 
