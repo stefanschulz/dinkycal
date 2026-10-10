@@ -12,6 +12,7 @@ use Joomla\CMS\MVC\Model\State;
 use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
+use Joomla\CMS\Uri\Uri;
 
 class HtmlView extends BaseHtmlView
 {
@@ -35,6 +36,26 @@ class HtmlView extends BaseHtmlView
 
     protected bool $groupByMonth = true;
 
+    /** Whether the search form is shown (menu item option, default on). */
+    protected bool $showFilter = true;
+
+    /** The category menu item fixes the category, so the form offers no category dropdown there. */
+    protected bool $categoryFixed = false;
+
+    /** @var array<int, string> categories for the form's dropdown */
+    protected array $filterCategories = [];
+
+    /** @var array{q: string, from: string, to: string, category_id: int} what the visitor chose */
+    protected array $filterValues = ['q' => '', 'from' => '', 'to' => '', 'category_id' => 0];
+
+    protected bool $filterActive = false;
+
+    /** Where the form submits to. */
+    protected string $filterAction = '';
+
+    /** @var array<string, string> hidden inputs a form needs when the URL does not carry the route */
+    protected array $filterHidden = [];
+
     public function display($tpl = null): void
     {
         /** @var EventsModel $model */
@@ -55,6 +76,7 @@ class HtmlView extends BaseHtmlView
 
         $this->preparePageHeading();
         $this->prepareGroups();
+        $this->prepareFilter($model);
 
         parent::display($tpl);
     }
@@ -65,7 +87,7 @@ class HtmlView extends BaseHtmlView
      */
     protected function prepareGroups(): void
     {
-        $menu = $this->getActiveMenuItem();
+        $menu = $this->getOwnMenuItem();
 
         $this->groupByMonth = $menu === null || (bool) $menu->getParams()->get('group_by_month', 1);
         $this->groups       = [];
@@ -77,6 +99,86 @@ class HtmlView extends BaseHtmlView
             $this->groups[$key] ??= ['date' => (string) $item->date_from, 'items' => []];
             $this->groups[$key]['items'][] = $item;
         }
+    }
+
+    /**
+     * The search form: what it shows, where it submits and which parameters the pagination links
+     * must carry so that page 2 still shows the filtered list.
+     */
+    protected function prepareFilter(EventsModel $model): void
+    {
+        $menu = $this->getOwnMenuItem();
+
+        $this->showFilter    = $menu === null || (bool) $menu->getParams()->get('show_filter', 1);
+        $this->categoryFixed = $this->getLayout() === 'category';
+
+        $this->filterValues = [
+            'q'           => (string) $this->state->get('filter.search'),
+            'from'        => (string) $this->state->get('filter.range_from'),
+            'to'          => (string) $this->state->get('filter.range_to'),
+            'category_id' => $this->categoryFixed ? 0 : (int) $this->state->get('filter.category_id'),
+        ];
+
+        $this->filterActive = $this->filterValues['q'] !== '' || $this->filterValues['from'] !== '' || $this->filterValues['to'] !== '' || $this->filterValues['category_id'] > 0;
+
+        foreach ($this->filterValues as $name => $value) {
+            if ($value !== '' && $value !== 0) {
+                $this->pagination?->setAdditionalUrlParam($name, (string) $value);
+            }
+        }
+
+        if (!$this->showFilter) {
+            return;
+        }
+
+        if (!$this->categoryFixed) {
+            $this->filterCategories = $model->getCategoryOptions();
+        }
+
+        $this->filterAction = Uri::getInstance()->toString(['scheme', 'host', 'port', 'path']);
+
+        // A GET form drops the query string of its action. With search-friendly URLs the menu
+        // item is in the path and nothing is lost; otherwise (or without a menu item) the route
+        // has to be repeated as hidden inputs.
+        try {
+            $sef = (bool) Factory::getApplication()->get('sef');
+        } catch (\Exception) {
+            $sef = false;
+        }
+
+        if (!$sef || $menu === null) {
+            $this->filterHidden = ['option' => 'com_dinkycal', 'view' => 'events'];
+
+            if ($this->categoryFixed) {
+                $this->filterHidden['layout']      = 'category';
+                $this->filterHidden['category_id'] = (string) (int) $this->state->get('filter.category_id');
+            }
+
+            if ($menu !== null) {
+                $this->filterHidden['Itemid'] = (string) $menu->id;
+            }
+
+            $scope = Factory::getApplication()->getInput()->getCmd('time_scope', '');
+
+            if ($scope !== '') {
+                $this->filterHidden['time_scope'] = $scope;
+            }
+        }
+    }
+
+    /**
+     * The active menu item when it is one of this component's event lists. A direct link has the
+     * site's home item "active" instead - its options and its URL say nothing about this view.
+     */
+    private function getOwnMenuItem(): ?object
+    {
+        $menu = $this->getActiveMenuItem();
+
+        if ($menu === null || ($menu->query['option'] ?? '') !== 'com_dinkycal' || ($menu->query['view'] ?? '') !== 'events') {
+            return null;
+        }
+
+        return $menu;
     }
 
     private function getActiveMenuItem(): ?object
@@ -94,12 +196,13 @@ class HtmlView extends BaseHtmlView
 
     /**
      * Menu items already set the browser <title> before the view runs (from the menu item's
-     * own title) - only override it when there is no active menu item, e.g. when this view is
-     * reached without one (a direct link, a module link). Mirrors com_contact's Featured view.
+     * own title) - only override it when there is no event-list menu item for this page, e.g. when
+     * this view is reached by a direct link or a module link (where the site's home item is merely
+     * "active"). Mirrors com_contact's Featured view.
      */
     protected function preparePageHeading(): void
     {
-        $menu = $this->getActiveMenuItem();
+        $menu = $this->getOwnMenuItem();
 
         if ($menu) {
             $this->pageHeading = $menu->title;

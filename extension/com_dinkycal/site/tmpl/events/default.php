@@ -20,8 +20,17 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
 <div class="dinkycal-events">
     <h1><?php echo $this->escape($this->pageHeading); ?></h1>
 
+    <?php if ($this->showFilter) : ?>
+        <?php // include, not loadTemplate(): the category layout reuses this file and has no filter partial of its own. ?>
+        <?php include __DIR__ . '/default_filter.php'; ?>
+    <?php endif; ?>
+
     <?php if (empty($this->items)) : ?>
-        <p><?php echo Text::_($isPast ? 'COM_DINKYCAL_NO_PAST_EVENTS_FOUND' : 'COM_DINKYCAL_NO_EVENTS_FOUND'); ?></p>
+        <?php if ($this->filterActive) : ?>
+            <p><?php echo Text::_('COM_DINKYCAL_NO_EVENTS_MATCH'); ?></p>
+        <?php else : ?>
+            <p><?php echo Text::_($isPast ? 'COM_DINKYCAL_NO_PAST_EVENTS_FOUND' : 'COM_DINKYCAL_NO_EVENTS_FOUND'); ?></p>
+        <?php endif; ?>
     <?php else : ?>
         <?php foreach ($this->groups as $group) : ?>
             <section class="dinkycal-month-group">

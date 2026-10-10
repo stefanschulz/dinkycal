@@ -43,6 +43,16 @@ class EventsModel extends ListModel
         return $default === 'past' ? 'past' : 'upcoming';
     }
 
+    /** A "YYYY-MM-DD" string that is a real date, or '' - what a date input of the filter form sends. */
+    public static function validDate(string $value): string
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return '';
+        }
+
+        return $value;
+    }
+
     protected function populateState($ordering = 'a.date_from', $direction = 'asc'): void
     {
         try {
@@ -56,6 +66,14 @@ class EventsModel extends ListModel
         $limit      = $app?->getInput()->getInt('limit', $app->get('list_limit', 20)) ?? 20;
         $limitstart = $app?->getInput()->getInt('limitstart', 0) ?? 0;
 
+        // The visitor's own filter (the search form of the event list), all optional GET parameters.
+        $search = $app === null ? '' : mb_substr(trim((string) preg_replace('/\s+/u', ' ', $app->getInput()->getString('q', ''))), 0, 100);
+        $from   = $app === null ? '' : self::validDate($app->getInput()->getString('from', ''));
+        $to     = $app === null ? '' : self::validDate($app->getInput()->getString('to', ''));
+
+        $this->setState('filter.search', $search);
+        $this->setState('filter.range_from', $from);
+        $this->setState('filter.range_to', $to);
         $this->setState('filter.category_id', $categoryId);
         $this->setState('filter.time_scope', $timeScope);
         $this->setState('list.limit', $limit);
@@ -69,6 +87,9 @@ class EventsModel extends ListModel
         $id .= ':' . $this->getState('filter.category_id');
         $id .= ':' . $this->getState('filter.time_scope');
         $id .= ':' . $this->getState('filter.days_ahead');
+        $id .= ':' . $this->getState('filter.search');
+        $id .= ':' . $this->getState('filter.range_from');
+        $id .= ':' . $this->getState('filter.range_to');
 
         return parent::getStoreId($id);
     }
@@ -86,12 +107,48 @@ class EventsModel extends ListModel
             ->join('LEFT', $db->quoteName('#__dinkycal_venues', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id'))
             ->where($db->quoteName('a.published') . ' = 1');
 
-        $isPast = self::resolveTimeScope((string) $this->getState('filter.time_scope')) === 'past';
+        // A date range chosen in the filter form replaces the upcoming/past cut-off: the visitor
+        // asked for exactly those days (events that overlap them), whichever side of today.
+        $rangeFrom = (string) $this->getState('filter.range_from');
+        $rangeTo   = (string) $this->getState('filter.range_to');
+        $hasRange  = $rangeFrom !== '' || $rangeTo !== '';
 
-        if ($isPast) {
+        $isPast = !$hasRange && self::resolveTimeScope((string) $this->getState('filter.time_scope')) === 'past';
+
+        if ($hasRange) {
+            if ($rangeFrom !== '') {
+                $query->where($db->quoteName('a.date_to') . ' >= :rangeFrom')
+                    ->bind(':rangeFrom', $rangeFrom, ParameterType::STRING);
+            }
+
+            if ($rangeTo !== '') {
+                $query->where($db->quoteName('a.date_from') . ' <= :rangeTo')
+                    ->bind(':rangeTo', $rangeTo, ParameterType::STRING);
+            }
+        } elseif ($isPast) {
             $query->where($db->quoteName('a.date_to') . ' < CURRENT_DATE()');
         } else {
             $query->where($db->quoteName('a.date_to') . ' >= CURRENT_DATE()');
+        }
+
+        // Every word has to appear in the title, the location or the venue name.
+        $search = (string) $this->getState('filter.search');
+        $likes  = [];
+
+        foreach (\array_slice(explode(' ', $search), 0, 5) as $i => $word) {
+            if ($word === '') {
+                continue;
+            }
+
+            $likes[$i] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word) . '%';
+            $parts     = [];
+
+            foreach (['a.title', 'a.location', 'v.title'] as $j => $column) {
+                $parts[] = $db->quoteName($column) . ' LIKE :search' . $i . '_' . $j;
+                $query->bind(':search' . $i . '_' . $j, $likes[$i]);
+            }
+
+            $query->where('(' . implode(' OR ', $parts) . ')');
         }
 
         $categoryId = (int) $this->getState('filter.category_id');
@@ -140,6 +197,25 @@ class EventsModel extends ListModel
         }
 
         return $items;
+    }
+
+    /**
+     * Published categories for the filter form's dropdown.
+     *
+     * @return array<int, string> titles keyed by id
+     */
+    public function getCategoryOptions(): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select([$db->quoteName('id'), $db->quoteName('title')])
+            ->from($db->quoteName('#__dinkycal_categories'))
+            ->where($db->quoteName('published') . ' = 1')
+            ->order($db->quoteName('title') . ' ASC');
+
+        $db->setQuery($query);
+
+        return $db->loadAssocList('id', 'title') ?: [];
     }
 
     /**

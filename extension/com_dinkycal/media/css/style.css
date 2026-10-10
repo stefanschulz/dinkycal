@@ -23,6 +23,31 @@
     margin-block: var(--dinkycal-gap);
 }
 
+/* The search form above the event list: fields side by side, wrapping on narrow screens. */
+.dinkycal-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--dinkycal-gap);
+    margin-block-end: calc(var(--dinkycal-gap) * 1.5);
+}
+
+.dinkycal-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: min(100%, 11rem);
+}
+
+.dinkycal-filter-field:first-of-type {
+    flex: 1 1 14rem;
+}
+
+.dinkycal-filter-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
 /* Month sections of the frontend list: the heading sits above the card grid of its month. */
 .dinkycal-month-group + .dinkycal-month-group {
     margin-block-start: calc(var(--dinkycal-gap) * 2);

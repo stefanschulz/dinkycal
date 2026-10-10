@@ -6,6 +6,14 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 
 ## Unreleased
 
+- Added a search form above the frontend event list (menu item option "Show search form", default
+  on): free-text search (every word in title, location or venue name), category and a date range;
+  all as GET parameters (`q`, `category_id`, `from`, `to`) so filtered lists can be linked and keep
+  their filter across pages. A date range replaces the upcoming/past cut-off. The category menu item
+  type fixes the category and shows no category dropdown.
+- The event list now only treats a menu item of this component's event list as "its" menu item: on
+  a direct link the site's home item is merely active, which showed the home title as page heading
+  and applied the home item's options.
 - Export / Import screen: added the Options button to the toolbar; the files in the server folder
   moved to their own tab ("Files on the server") with a Joomla-style table - per file Analyse,
   Import, Download and Delete - and the result of the last analysis/import shown below it; the

@@ -64,6 +64,16 @@ In einem Artikeltext oder einem Textarea-Custom-Field:
 Eine nicht gefundene oder unveröffentlichte ID sowie eine Kategorie ohne
 Termine lassen den Tag stillschweigend verschwinden (kein Fehler).
 
+## Suchformular
+
+Über der Terminliste (beide Menüpunkttypen) steht ein Suchformular: **Suche** (Titel, Ort oder
+Veranstaltungsort; mehrere Wörter müssen alle vorkommen), **Kategorie** (beim Menüpunkttyp „nach
+Kategorie“ entfällt die Auswahl) sowie **Von/Bis** als Datumsfelder. Ein Zeitraum zeigt alle Termine,
+die ihn berühren, und ersetzt dabei die Einstellung „Anstehend/Vergangen“ – so lässt sich auch in
+vergangenen Monaten blättern. Die Auswahl steht als normale Adress-Parameter in der URL (`?q=…&from=…`),
+ist also verlinkbar und bleibt beim Blättern erhalten; „Zurücksetzen“ erscheint, sobald gefiltert
+wird. Im Menüpunkt lässt sich das Formular mit **Suchformular anzeigen** abschalten.
+
 ## Monatsgruppierung
 
 Die Terminliste (beide Menüpunkttypen) zeigt über jeder Gruppe von Terminen eine
