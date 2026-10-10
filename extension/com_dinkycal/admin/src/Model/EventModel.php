@@ -4,14 +4,14 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Model;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Application\CMSWebApplicationInterface;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 
 class EventModel extends AdminModel
 {
+    use EditFormDataTrait;
+
     // AdminModel defaults $batch_copymove to 'category_id' too, for its own core-#__categories
     // copy/move mechanism (expects a "catid" column). Disabling it here is what lets the plain
     // batch_commands dispatch below handle our "category_id" as a simple FK reassignment instead.
@@ -34,25 +34,6 @@ class EventModel extends AdminModel
         }
 
         return $form;
-    }
-
-    protected function loadFormData()
-    {
-        try {
-            $app = Factory::getApplication();
-        } catch (\Exception) {
-            $app = null;
-        }
-
-        $data = $app instanceof CMSWebApplicationInterface
-            ? $app->getUserState('com_dinkycal.edit.event.data', [])
-            : [];
-
-        if (empty($data)) {
-            $data = $this->getItem();
-        }
-
-        return $data;
     }
 
     /**
