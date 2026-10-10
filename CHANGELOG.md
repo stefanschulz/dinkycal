@@ -7,10 +7,10 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 ## Unreleased
 
 - Added tours (schema 0.13.0, new column `tour`): events of one tour share a key and nothing else
-  (each date keeps its own venue, place and text). "Save as Copy" makes the copy another date of
-  the original's tour; Batch - Tour groups selected events or removes them from their tours; the
+  (each date keeps its own venue, place and text). A new "Save as Tour Copy" button makes the copy
+  another date of the original's tour (plain "Save as Copy" stays an independent event); Batch - Tour groups selected events or removes them from their tours; the
   event form has a Tour tab listing the other dates and a "Remove from the tour" switch; the
-  backend list shows a "Tour (n)" badge. The event page shows "More dates of this tour" (other
+  backend list shows a "Tour (n)" badge (fixed colours, readable in light and dark mode). The event page shows "More dates of this tour" (other
   published dates with date, time and place, past ones muted). The iCagenda migration turns the
   copies of a multi-date iCagenda event into a tour, and the archive export/import carries the key.
 - Added an iCalendar (.ics) export to the Export tab (format choice): the published events - all or

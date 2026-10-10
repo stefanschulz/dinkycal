@@ -34,6 +34,14 @@ abstract class AbstractItemFormView extends BaseHtmlView
 
     abstract protected function getEditTitleKey(): string;
 
+    /**
+     * Hook for a subclass that offers further ways to copy the record next to "Save as Copy" - e.g.
+     * Event\HtmlView's "Save as Tour Copy". Only called for an existing record the user may copy.
+     */
+    protected function addExtraCopyButtons(Toolbar $childBar): void
+    {
+    }
+
     public function display($tpl = null): void
     {
         $model = $this->getModel();
@@ -101,6 +109,7 @@ abstract class AbstractItemFormView extends BaseHtmlView
                 // on !$checkedOut either.
                 if (!$isNew && $canDo->get('core.create')) {
                     $childBar->save2copy($task . '.save2copy');
+                    $this->addExtraCopyButtons($childBar);
                 }
             }
         );

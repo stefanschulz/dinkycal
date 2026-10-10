@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 use Dinkycal\Component\Dinkycal\Administrator\Model\EventModel;
 use Dinkycal\Component\Dinkycal\Administrator\View\AbstractItemFormView;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
@@ -71,6 +72,13 @@ class HtmlView extends AbstractItemFormView
         $db->setQuery($query);
 
         return $db->loadObjectList() ?: [];
+    }
+
+    /** "Save as Copy" makes an independent event; this one makes another date of the same tour. */
+    protected function addExtraCopyButtons(Toolbar $childBar): void
+    {
+        $childBar->standardButton('save2tour', 'COM_DINKYCAL_TOOLBAR_SAVE2TOUR', 'event.save2tour')
+            ->icon('icon-save-copy');
     }
 
     protected function getItemTask(): string

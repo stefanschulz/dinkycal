@@ -1,0 +1,9 @@
+/*
+ * Backend styling of DinkyCal. The tour badge of the event list uses fixed colours: Atum's own
+ * "info" colour is a dark blue (light mode) / dark grey (dark mode), which the theme's dark text
+ * on it made hard to read in both.
+ */
+.dinkycal-badge-tour {
+    background-color: #0b7285;
+    color: #fff;
+}

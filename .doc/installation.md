@@ -71,8 +71,9 @@ Termin bleibt ein eigener Datensatz mit **eigenem Veranstaltungsort, Ort und eig
 die Termine einer Tour sind nur über einen gemeinsamen Schlüssel verbunden (es gibt keinen Tour-
 Datensatz). So entsteht eine Tour:
 
-- **Als Kopie speichern** im Termin-Formular: Die Kopie wird ein weiterer Termin der Tour des
-  Originals (hat es noch keine, entsteht sie jetzt mit beiden).
+- **Als Tour-Kopie speichern** im Termin-Formular: Die Kopie wird ein weiterer Termin der Tour des
+  Originals (hat es noch keine, entsteht sie jetzt mit beiden). Daneben bleibt **Als Kopie speichern**
+  unverändert: Es macht einen unabhängigen Termin, der keiner Tour angehört.
 - **Stapel → Tour** in der Terminliste: die ausgewählten Termine zu einer Tour machen (gehört einer
   von ihnen schon zu einer, treten die anderen ihr bei) oder aus ihren Touren entfernen.
 - Im Termin-Formular zeigt das Register **Tour** die übrigen Termine der Tour (Links zum Bearbeiten);

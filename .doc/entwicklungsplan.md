@@ -129,7 +129,7 @@ gleichzeitig entwickelt werden.
   Termin-/Kategorie-/Venue-Formular ergänzt – jeder Termin bleibt ein
   eigenständiger Datensatz. Die leichtgewichtige Tour-Gruppierung ist
   inzwischen umgesetzt (Schema 0.13.0): ein gemeinsamer Schlüssel `tour` je Termin (kein Tour-Datensatz),
-  gesetzt durch „Als Kopie speichern“, den Stapel „Tour“ und die iCagenda-Migration; Venue, Ort und
+  gesetzt durch „Als Tour-Kopie speichern“ (daneben bleibt „Als Kopie speichern“ ein unabhängiger Termin), den Stapel „Tour“ und die iCagenda-Migration; Venue, Ort und
   Beschreibung bleiben je Termin eigenständig. Im Frontend zeigt die Terminseite „Weitere Termine dieser
   Tour“. Siehe `.doc/installation.md`.
 - ~~Wie Daten aus iCagenda übernommen werden~~ – iCagenda hat keinen Export, daher liest
