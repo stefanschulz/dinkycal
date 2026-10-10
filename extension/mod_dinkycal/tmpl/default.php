@@ -36,7 +36,7 @@ if ($app instanceof CMSWebApplicationInterface) {
     <?php foreach ($items as $item) : ?>
         <li class="dinkycal-event<?php echo $item->cancelled ? ' dinkycal-event-cancelled' : ''; ?>" data-date="<?php echo htmlspecialchars($item->date_from, ENT_QUOTES, 'UTF-8'); ?>">
             <?php if ($item->cancelled) : ?>
-                <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
+                <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo $item->cancelled_label !== '' ? htmlspecialchars($item->cancelled_label, ENT_QUOTES, 'UTF-8') : Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
             <?php endif; ?>
             <?php if ($showDate) : ?>
                 <div class="dinkycal-event-date">

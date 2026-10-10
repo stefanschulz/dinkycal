@@ -51,6 +51,16 @@
         </field>
 
         <field
+            name="cancelled_label"
+            type="text"
+            label="COM_DINKYCAL_FIELD_CANCELLED_LABEL_LABEL"
+            description="COM_DINKYCAL_FIELD_CANCELLED_LABEL_DESC"
+            hint="COM_DINKYCAL_FIELD_CANCELLED_LABEL_HINT"
+            maxlength="100"
+            showon="cancelled:1"
+        />
+
+        <field
             name="date_from"
             type="calendar"
             label="COM_DINKYCAL_FIELD_DATE_FROM_LABEL"

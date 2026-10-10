@@ -72,6 +72,7 @@ final class IcagendaPlanner
                 'extra_date_events' => 0,
                 'free_text_places'  => 0,
                 'with_link'         => 0,
+                'cancelled_events'  => 0,
                 'with_geo_dropped'  => 0,
                 'skipped_events'    => 0,
             ],
@@ -207,18 +208,30 @@ final class IcagendaPlanner
             $state = 0;
         }
 
+        [$cancelled, $cancelledLabel] = $this->resolveCancellation((string) ($row['params'] ?? ''));
+
+        if ($cancelled) {
+            ++$plan['stats']['cancelled_events'];
+
+            if ($cancelledLabel !== '' && !preg_match('/abgesagt|absage|cancel/iu', $cancelledLabel)) {
+                $warn('cancelled_other_label', $cancelledLabel);
+            }
+        }
+
         $common = [
-            'title'       => mb_substr($title, 0, 255),
-            'description' => $description,
-            'image'       => trim((string) ($row['image'] ?? '')),
-            'location'    => $location,
-            'address'     => $eventAddress,
-            'link'        => $link,
-            'published'   => $state,
-            'created'     => $this->validDateTime((string) $row['created']),
-            'created_by'  => (int) $row['created_by'],
-            'modified'    => $this->validDateTime((string) $row['modified']),
-            'modified_by' => (int) $row['modified_by'],
+            'title'           => mb_substr($title, 0, 255),
+            'description'     => $description,
+            'image'           => trim((string) ($row['image'] ?? '')),
+            'location'        => $location,
+            'address'         => $eventAddress,
+            'link'            => $link,
+            'cancelled'       => $cancelled ? 1 : 0,
+            'cancelled_label' => $cancelledLabel,
+            'published'       => $state,
+            'created'         => $this->validDateTime((string) $row['created']),
+            'created_by'      => (int) $row['created_by'],
+            'modified'        => $this->validDateTime((string) $row['modified']),
+            'modified_by'     => (int) $row['modified_by'],
         ];
 
         $occurrences = [];
@@ -390,6 +403,30 @@ final class IcagendaPlanner
     }
 
     /** Only plain http(s) URLs survive; a bare "www.example.org" gets https:// prepended. */
+    /**
+     * iCagenda keeps the "event cancelled" switch in the event's params JSON. The custom label
+     * text only takes effect while the event is cancelled and "custom label" is switched on, so
+     * a stale label on a non-cancelled event is ignored (as iCagenda itself ignores it).
+     *
+     * @return array{0: bool, 1: string} Cancelled flag and the custom badge text ('' = standard text).
+     */
+    private function resolveCancellation(string $paramsJson): array
+    {
+        $params = json_decode($paramsJson, true);
+
+        if (!\is_array($params) || empty($params['event_cancelled'])) {
+            return [false, ''];
+        }
+
+        $label = '';
+
+        if (!empty($params['event_cancelled_customlabel'])) {
+            $label = mb_substr(trim(strip_tags((string) ($params['event_cancelled_customlabel_text'] ?? ''))), 0, 100);
+        }
+
+        return [true, $label];
+    }
+
     private function normalizeLink(string $website): string
     {
         $website = trim($website);

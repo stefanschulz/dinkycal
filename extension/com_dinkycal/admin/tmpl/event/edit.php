@@ -73,6 +73,7 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
                 <?php echo $this->form->renderField('category_id'); ?>
                 <?php echo $this->form->renderField('published'); ?>
                 <?php echo $this->form->renderField('cancelled'); ?>
+                <?php echo $this->form->renderField('cancelled_label'); ?>
                 <?php echo $this->form->renderField('id'); ?>
             </div>
         </div>

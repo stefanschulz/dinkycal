@@ -169,7 +169,7 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
 
         if ($item->cancelled) {
             $html .= '<div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled">'
-                . htmlspecialchars(Text::_('COM_DINKYCAL_EVENT_CANCELLED'), ENT_QUOTES, 'UTF-8')
+                . htmlspecialchars($item->cancelled_label !== '' ? $item->cancelled_label : Text::_('COM_DINKYCAL_EVENT_CANCELLED'), ENT_QUOTES, 'UTF-8')
                 . '</span></div>';
         }
 

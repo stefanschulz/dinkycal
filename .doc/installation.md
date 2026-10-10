@@ -79,8 +79,9 @@ Im Termin-Formular markiert der Schalter **Abgesagt** einen Termin als abgesagt.
 veröffentlicht und erscheint weiterhin in Terminliste, Detailseite, Modul und Content-Plugin
 – mit dem Hinweis „Abgesagt“ und durchgestrichenem Datum, damit Besucher, die nach dem Termin
 suchen, die Absage sehen statt ins Leere zu laufen. In der Terminliste des Backends steht
-derselbe Hinweis neben dem Titel. Soll ein Termin gar nicht mehr erscheinen, wie gewohnt
-depublizieren. Die Suche (Smart Search) behandelt abgesagte Termine wie alle anderen.
+derselbe Hinweis neben dem Titel. Das Feld **Badge-Text** (erscheint bei „Abgesagt = Ja“)
+ersetzt den Standardtext, z. B. „Abgesagt wegen Krankheit“; leer = „Abgesagt“. Soll ein
+Termin gar nicht mehr erscheinen, wie gewohnt depublizieren. Die Suche (Smart Search) behandelt abgesagte Termine wie alle anderen.
 
 ## Termin-Archiv (vergangene Termine)
 
@@ -147,7 +148,11 @@ Die Seite bietet **Analysieren** (Trockenlauf, schreibt nichts, zeigt Zahlen und
   Platzhalter wie „Online“, „Diverse“, „Youtube“ oder Orte ohne Adresse bleiben Freitext.
 - Kurzbeschreibung → einleitender Absatz vor der Beschreibung (bei leerer Beschreibung allein).
 - Website → Feld **Link** des Termins.
-- Nicht übernommen: Anmeldungen, Custom Fields, Features, Zugriffsebenen, Sprache,
+- „Veranstaltung abgesagt?“ → Schalter **Abgesagt**; ein benutzerdefinierter Label-Text wird
+  zum **Badge-Text**. Ein Label, das keine Absage nennt (z. B. „Ausverkauft“), wird so
+  übernommen und unter „Bitte prüfen“ gemeldet. Ein Label an einem nicht abgesagten Termin
+  zeigt iCagenda selbst nicht an und wird deshalb ignoriert.
+- Nicht übernommen: der Absage-Hinweistext (in den Echtdaten nie befüllt), Anmeldungen, Custom Fields, Features, Zugriffsebenen, Sprache,
   E-Mail/Telefon, Kartenkoordinaten, Kategoriefarben.
 
 Der Import ist wiederholbar: Was schon übernommen wurde, merkt sich DinkyCal in der Tabelle

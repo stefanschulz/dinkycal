@@ -79,7 +79,7 @@ $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_form
                                                 <?php echo $this->escape($item->title); ?>
                                             <?php endif; ?>
                                             <?php if ($item->cancelled) : ?>
-                                                <span class="badge bg-warning text-dark"><?php echo Text::_('COM_DINKYCAL_FIELD_CANCELLED_LABEL'); ?></span>
+                                                <span class="badge bg-warning text-dark"><?php echo $item->cancelled_label !== '' ? $this->escape($item->cancelled_label) : Text::_('COM_DINKYCAL_FIELD_CANCELLED_LABEL'); ?></span>
                                             <?php endif; ?>
                                         </div>
                                     </th>

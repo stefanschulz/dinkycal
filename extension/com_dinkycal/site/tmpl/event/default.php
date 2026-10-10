@@ -19,7 +19,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
     <h1><?php echo $this->escape($item->title); ?></h1>
 
     <?php if ($item->cancelled) : ?>
-        <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
+        <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo $item->cancelled_label !== '' ? $this->escape($item->cancelled_label) : Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
     <?php endif; ?>
 
     <?php if ($item->image) : ?>

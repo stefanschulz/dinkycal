@@ -32,7 +32,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
                     <?php foreach ($group['items'] as $item) : ?>
                         <li class="dinkycal-event<?php echo $item->cancelled ? ' dinkycal-event-cancelled' : ''; ?>" data-date="<?php echo $this->escape($item->date_from); ?>">
                             <?php if ($item->cancelled) : ?>
-                                <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
+                                <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo $item->cancelled_label !== '' ? $this->escape($item->cancelled_label) : Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
                             <?php endif; ?>
                             <div class="dinkycal-event-date">
                                 <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
