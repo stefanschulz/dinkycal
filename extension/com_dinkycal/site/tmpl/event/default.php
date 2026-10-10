@@ -25,7 +25,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
 
     <?php if ($item->image) : ?>
         <p class="dinkycal-event-image">
-            <img src="<?php echo Uri::root() . $item->image; ?>" alt="<?php echo $this->escape($item->title); ?>">
+            <img src="<?php echo $this->escape(Uri::root() . $item->image); ?>" alt="<?php echo $this->escape($item->title); ?>">
         </p>
     <?php endif; ?>
 

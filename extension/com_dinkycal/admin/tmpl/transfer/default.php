@@ -17,6 +17,12 @@ use Joomla\CMS\Language\Text;
     </div>
     <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
+    <?php echo HTMLHelper::_('uitab.addTab', 'dinkycalTransfer', 'import', Text::_('COM_DINKYCAL_TRANSFER_TAB_IMPORT')); ?>
+    <div class="p-3">
+        <?php echo $this->loadTemplate('import'); ?>
+    </div>
+    <?php echo HTMLHelper::_('uitab.endTab'); ?>
+
     <?php if ($this->available) : ?>
         <?php echo HTMLHelper::_('uitab.addTab', 'dinkycalTransfer', 'migration', Text::_('COM_DINKYCAL_TRANSFER_TAB_MIGRATION')); ?>
         <div class="p-3">

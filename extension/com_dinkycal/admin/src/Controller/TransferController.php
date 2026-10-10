@@ -4,7 +4,9 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Controller;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\Transfer\ArchiveReader;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\Exporter;
+use Dinkycal\Component\Dinkycal\Administrator\Transfer\Importer;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\TransferStorage;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
@@ -21,6 +23,12 @@ use Joomla\Database\DatabaseInterface;
  */
 class TransferController extends BaseController
 {
+    /** User state key of the report of the last import analysis/run. */
+    public const IMPORT_STATE_KEY = 'com_dinkycal.transfer.import_report';
+
+    /** Longest warning/error list kept in the session per code. */
+    private const REPORT_LIST_LIMIT = 300;
+
     public static function storage(string $tmpPath): TransferStorage
     {
         return TransferStorage::fromConfig($tmpPath, (string) ComponentHelper::getParams('com_dinkycal')->get('transfer_path', ''));
@@ -82,6 +90,158 @@ class TransferController extends BaseController
         }
 
         $this->stream($path, basename($path), true);
+    }
+
+    /** Moves an uploaded export into the server folder, from where it is analysed and imported. */
+    public function upload(): void
+    {
+        $this->checkToken();
+
+        if (!$this->allowed()) {
+            return;
+        }
+
+        $this->setRedirect(Route::_('index.php?option=com_dinkycal&view=transfer', false));
+
+        $file = $this->input->files->get('archive', [], 'array');
+        $name = (string) ($file['name'] ?? '');
+        $ext  = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $code = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+
+        if ($code === UPLOAD_ERR_INI_SIZE || $code === UPLOAD_ERR_FORM_SIZE) {
+            $this->setMessage(Text::sprintf('COM_DINKYCAL_TRANSFER_UPLOAD_TOO_BIG', TransferStorage::formatSize(self::uploadLimit())), 'error');
+
+            return;
+        }
+
+        if ($code !== UPLOAD_ERR_OK || !is_uploaded_file((string) ($file['tmp_name'] ?? ''))) {
+            $this->setMessage(Text::_('COM_DINKYCAL_TRANSFER_UPLOAD_FAILED'), 'error');
+
+            return;
+        }
+
+        $head  = (string) @file_get_contents($file['tmp_name'], false, null, 0, 16);
+        $isZip  = str_starts_with($head, "PK\x03\x04");
+        $isJson = str_starts_with(ltrim(str_starts_with($head, "\xEF\xBB\xBF") ? substr($head, 3) : $head), '{');
+
+        // The content has to match the claimed type: a ".zip" that is not a ZIP is refused.
+        if (!\in_array($ext, TransferStorage::EXTENSIONS, true) || ($ext === 'zip' ? !$isZip : !$isJson)) {
+            $this->setMessage(Text::_('COM_DINKYCAL_TRANSFER_UPLOAD_TYPE'), 'error');
+
+            return;
+        }
+
+        try {
+            $storage = self::storage((string) $this->app->get('tmp_path'));
+            $storage->ensure();
+            $target = $storage->newUploadPath($name, $ext);
+        } catch (\Throwable $e) {
+            $this->setMessage(Text::sprintf('COM_DINKYCAL_TRANSFER_EXPORT_FAILED', $e->getMessage()), 'error');
+
+            return;
+        }
+
+        if (!move_uploaded_file($file['tmp_name'], $target)) {
+            $this->setMessage(Text::_('COM_DINKYCAL_TRANSFER_UPLOAD_FAILED'), 'error');
+
+            return;
+        }
+
+        $this->setMessage(Text::sprintf('COM_DINKYCAL_TRANSFER_UPLOADED', basename($target)));
+    }
+
+    /** Dry run: check the chosen file and report what an import would do, write nothing. */
+    public function analyze(): void
+    {
+        $this->processImport(true);
+    }
+
+    public function import(): void
+    {
+        $this->processImport(false);
+    }
+
+    /** The largest upload the server accepts (smaller of upload_max_filesize and post_max_size). */
+    public static function uploadLimit(): int
+    {
+        $limits = array_filter([self::iniBytes((string) ini_get('upload_max_filesize')), self::iniBytes((string) ini_get('post_max_size'))]);
+
+        return $limits === [] ? 0 : min($limits);
+    }
+
+    private static function iniBytes(string $value): int
+    {
+        $value = trim($value);
+        $bytes = (int) $value;
+
+        switch (strtolower(substr($value, -1))) {
+            case 'g':
+                $bytes *= 1024;
+                // no break
+            case 'm':
+                $bytes *= 1024;
+                // no break
+            case 'k':
+                $bytes *= 1024;
+        }
+
+        return $bytes;
+    }
+
+    private function processImport(bool $dryRun): void
+    {
+        $this->checkToken();
+
+        if (!$this->allowed()) {
+            return;
+        }
+
+        $this->setRedirect(Route::_('index.php?option=com_dinkycal&view=transfer', false));
+
+        $storage = self::storage((string) $this->app->get('tmp_path'));
+        $name    = $this->input->getString('file', '');
+        $path    = $storage->resolve($name);
+
+        if ($path === null) {
+            $this->setMessage(Text::_('COM_DINKYCAL_TRANSFER_IMPORT_NO_FILE'), 'error');
+
+            return;
+        }
+
+        // Large archives with many images take a while to verify and copy.
+        @set_time_limit(900);
+
+        $archive = new ArchiveReader($path);
+
+        try {
+            $storage->ensure();
+            $archive->open();
+
+            $result = (new Importer(
+                Factory::getContainer()->get(DatabaseInterface::class),
+                $this->factory,
+                $storage->directory()
+            ))->apply($archive, $dryRun);
+        } catch (\Throwable $e) {
+            $this->setMessage(Text::sprintf('COM_DINKYCAL_TRANSFER_IMPORT_FAILED', $e->getMessage()), 'error');
+
+            return;
+        } finally {
+            $archive->close();
+        }
+
+        // Keep the session small: the lists can hold hundreds of entries.
+        foreach ($result['warnings'] as $code => $entries) {
+            $result['warning_counts'][$code] = \count($entries);
+            $result['warnings'][$code]       = \array_slice($entries, 0, self::REPORT_LIST_LIMIT);
+        }
+
+        $result['error_count'] = \count($result['errors']);
+        $result['errors']      = \array_slice($result['errors'], 0, self::REPORT_LIST_LIMIT);
+
+        if ($this->app instanceof CMSWebApplicationInterface) {
+            $this->app->setUserState(self::IMPORT_STATE_KEY, ['file' => basename($path), 'result' => $result]);
+        }
     }
 
     public function download(): void

@@ -135,6 +135,5 @@ gleichzeitig entwickelt werden.
   `#__dinkycal_migration_map`) dessen Tabellen direkt aus derselben Datenbank. Regeln und
   Entscheidungen siehe `.doc/installation.md`; entwickelt gegen die Echtdaten der
   empulsiv-Testinstanz (404 Termine → 527 DinkyCal-Termine). Dafür kam das Termin-Feld
-  `link` (Website/Ticket-Link) hinzu. Der allgemeine Export (JSON, optional ZIP mit Bildern,
-  auf Wunsch im Server-Ordner gespeichert) steht unter Export/Import; der Import dazu sowie
-  CSV/iCal sind noch offen. Die iCagenda-Migration ist dort eine eigene Registerkarte.
+  `link` (Website/Ticket-Link) hinzu. Der allgemeine Export und Import (JSON, optional ZIP mit Bildern,
+  auf Wunsch über einen Server-Ordner) steht unter Export/Import; CSV/iCal sind noch offen. Die iCagenda-Migration ist dort eine eigene Registerkarte.

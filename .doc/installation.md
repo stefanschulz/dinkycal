@@ -139,6 +139,24 @@ Original-Pfad (`images/…`), mit Größe und SHA-256 in der JSON. Referenzierte
 Server fehlen, stehen als Liste in der Datei; Bilder außerhalb von `images/` und SVG werden nicht
 mitgenommen (steht in der Übersicht). Dafür braucht PHP die Erweiterung `zip`.
 
+**Import**: liest eine solche Datei (JSON oder ZIP) und **ergänzt, was fehlt** – es wird nie etwas
+überschrieben oder gelöscht. Die Datei kommt per **Upload** (begrenzt durch `upload_max_filesize`/
+`post_max_size` des Servers, die Seite zeigt den Wert) oder – für große Archive – wird per FTP in
+den Server-Ordner (siehe unten) kopiert und dort in der Liste ausgewählt. **Analysieren** ist ein
+Trockenlauf, der alles prüft (auch jedes Bild), aber nichts schreibt; **Jetzt importieren** führt
+es aus. Als „schon vorhanden“ gelten: eine Kategorie mit gleichem Alias, ein Veranstaltungsort mit
+gleichem Namen und gleicher Adresse, ein Termin mit gleichem Titel, gleichen Daten, gleicher
+Startzeit, gleichem Ort und Veranstaltungsort. Ein zweiter Import derselben Datei – oder einer Datei
+von derselben Website – legt daher nichts an; ein bestehender Termin wird nie aktualisiert, auch
+nicht sein Bild. Zwei in jeder Hinsicht gleiche Termine in einer Datei werden zu einem. Bilder
+kommen unter ihren Originalpfad zurück; liegt dort schon eine **andere** Datei, wird sie nicht
+angetastet, die neue erhält einen Namen mit Prüfsummen-Zusatz (`bild-1a2b3c4d.jpg`) und der Termin
+nutzt diese. Dateien mit falscher Prüfsumme, zu große oder keine Bilder werden abgelehnt (der Termin
+kommt dann ohne Bild). Alles aus der Datei wird erneut geprüft (Datum, Uhrzeit, http(s)-Links,
+Hinweis-Badge, Bildpfade). Beschreibungen laufen durch den Joomla-Textfilter – **Super User werden
+standardmäßig nicht gefiltert**, also nur Dateien aus vertrauenswürdiger Quelle importieren. Kleine
+Eigenheit: Aliase werden beim Import wie in jedem Formular normalisiert (aus `a---b` wird `a-b`).
+
 **Bereitstellung**: Der Export kann im Browser heruntergeladen oder **auf dem Server gespeichert**
 werden – sinnvoll bei großen Archiven. Er landet im Server-Ordner (Standard: `tmp/dinkycal-transfer`
 im Joomla-Verzeichnis, einstellbar unter Komponenten → DinkyCal → Optionen → Export / Import). Dort

@@ -26,7 +26,8 @@ final class MediaPath
 
     /**
      * Returns the path unchanged when it is a plain relative path below "images/" with an allowed
-     * file extension, otherwise null (absolute paths, "..", backslashes, NUL, other folders).
+     * file extension and tame file names, otherwise null (absolute paths, "..", backslashes,
+     * NUL, other folders, special characters).
      */
     public static function normalize(string $path): ?string
     {
@@ -40,8 +41,11 @@ final class MediaPath
             return null;
         }
 
+        // Letters, digits and a few harmless punctuation characters only: no quotes, angle
+        // brackets, "#", "?", "%" or "&" (the value ends up in HTML attributes and URLs), no
+        // leading dot (hidden files) and, as a side effect, no "." / ".." segments.
         foreach ($segments as $segment) {
-            if ($segment === '' || $segment === '.' || $segment === '..') {
+            if (!preg_match('/^[\p{L}\p{N}_][\p{L}\p{N}_ .,()+@=-]*$/u', $segment)) {
                 return null;
             }
         }

@@ -99,6 +99,18 @@ final class TransferStorage
     }
 
     /**
+     * A fresh path for an uploaded archive: the visitor-chosen name only contributes a sanitised
+     * stem (so the file stays recognisable), the extension is checked by the caller.
+     */
+    public function newUploadPath(string $originalName, string $extension): string
+    {
+        $stem = preg_replace('/[^A-Za-z0-9._-]+/', '-', pathinfo($originalName, PATHINFO_FILENAME));
+        $stem = trim(substr((string) $stem, 0, 60), '.-_');
+
+        return $this->directory . '/' . ($stem !== '' ? $stem : 'upload') . '-' . bin2hex(random_bytes(4)) . '.' . $extension;
+    }
+
+    /**
      * The full path of a file in the folder, or null when the name is not a plain archive name
      * (no path parts, only json/zip) or the file does not exist - never trusts the caller's string.
      */

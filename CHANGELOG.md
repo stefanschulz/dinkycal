@@ -6,6 +6,18 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 
 ## Unreleased
 
+- Added the import to the Export / Import screen: reads a JSON file or ZIP made by the export,
+  from an upload (limited by the server's upload size) or from the server folder (for large
+  archives, e.g. copied by FTP). It only ever adds: a category with the same alias, a venue with
+  the same name and address and an event with the same title, dates, start time, venue and
+  location count as present and are skipped, so importing twice - or a file from the same site -
+  adds nothing. "Analyse" is a dry run that checks everything, including every image, without
+  writing. Images go back to their original path; a different file already there is never
+  overwritten (the new one gets a checksum suffix), and files with a wrong checksum, that are not
+  images or are too large are rejected. Everything read from the file is validated again: dates,
+  times, links (http/https only), notice values, image paths (safe characters below `images/`).
+- Image paths are now restricted to tame file names (letters, digits and `_ .,()+@=-` and spaces);
+  the event detail page escapes the image URL.
 - Added the Export / Import screen (admin submenu, super users only). The export writes all
   categories, venues and events to one JSON file (`dinkycal-export`, format version 1); with
   "Include images" it is a ZIP archive holding `dinkycal.json` plus the images the events use

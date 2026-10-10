@@ -41,6 +41,12 @@ class HtmlView extends BaseHtmlView
 
     public bool $zipAvailable = false;
 
+    /** @var array{file: string, result: array<string, mixed>}|null Report of the last import analysis/run. */
+    public ?array $importReport = null;
+
+    /** Largest upload the server accepts, in bytes (0 = unknown/unlimited). */
+    public int $uploadLimit = 0;
+
     public function display($tpl = null): void
     {
         $app = Factory::getApplication();
@@ -54,6 +60,8 @@ class HtmlView extends BaseHtmlView
         $this->available    = (new IcagendaPlanner($db))->isAvailable();
         $this->report       = $app instanceof CMSWebApplicationInterface ? $app->getUserState(MigrationController::STATE_KEY) : null;
         $this->zipAvailable = class_exists(\ZipArchive::class);
+        $this->importReport = $app instanceof CMSWebApplicationInterface ? $app->getUserState(TransferController::IMPORT_STATE_KEY) : null;
+        $this->uploadLimit  = TransferController::uploadLimit();
         $this->images       = (new Exporter($db, ''))->inventory();
         $this->storage      = TransferController::storage((string) $app->get('tmp_path'));
 
