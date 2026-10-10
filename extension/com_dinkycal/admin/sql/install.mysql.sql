@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS `#__dinkycal_events` (
     KEY `idx_category` (`category_id`),
     KEY `idx_venue` (`venue_id`),
     KEY `idx_date_from` (`date_from`),
+    KEY `idx_published_date_to` (`published`, `date_to`),
     KEY `idx_checked_out` (`checked_out`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
