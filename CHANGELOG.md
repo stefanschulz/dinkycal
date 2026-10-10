@@ -1,0 +1,24 @@
+# Changelog
+
+Versions follow the `com_dinkycal` manifest and its schema update scripts
+(`extension/com_dinkycal/admin/sql/updates/mysql/`). Milestones M0–M9 (component
+skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwicklungsplan.md).
+
+## 0.9.0
+
+- Added a composite index `(published, date_to)` on `#__dinkycal_events`. The frontend
+  list, the module and the shortcode filter on exactly these columns; on 518 events this
+  turns a full table scan into a range scan over 36 rows. Applied automatically on update.
+- Fixed the backend list search: `%` and `_` in a search term were interpreted as SQL
+  wildcards and matched every row. They are now matched literally (spaces still act as
+  wildcards between words).
+
+## 0.8.0
+
+- Added the iCagenda migration (`view=migration`): dry run and repeatable import of
+  events, categories and places straight from the iCagenda tables. Progress is tracked in
+  the new table `#__dinkycal_migration_map`. See `.doc/installation.md`.
+
+## 0.7.0
+
+- Added an optional `link` field (website/ticket link) to events.
