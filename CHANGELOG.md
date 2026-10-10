@@ -6,6 +6,10 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 
 ## Unreleased
 
+- Export / Import screen: added the Options button to the toolbar; the files in the server folder
+  moved to their own tab ("Files on the server") with a Joomla-style table - per file Analyse,
+  Import, Download and Delete - and the result of the last analysis/import shown below it; the
+  Import tab keeps the rules and the upload.
 - Added the import to the Export / Import screen: reads a JSON file or ZIP made by the export,
   from an upload (limited by the server's upload size) or from the server folder (for large
   archives, e.g. copied by FTP). It only ever adds: a category with the same alias, a venue with

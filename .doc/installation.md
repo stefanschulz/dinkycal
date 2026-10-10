@@ -129,7 +129,11 @@ Anstehend/Vergangen-Zeitraum aus dem Archiv-Abschnitt oben).
 
 ## Export / Import
 
-Komponenten → DinkyCal → **Export / Import** (nur für Super User / `core.admin`).
+Komponenten → DinkyCal → **Export / Import** (nur für Super User / `core.admin`). Registerkarten:
+**Export**, **Import** (Upload und Regeln), **Dateien auf dem Server** (Tabelle der Dateien im
+Server-Ordner, je Datei Analysieren, Importieren, Herunterladen, Löschen; darunter das Ergebnis der
+letzten Analyse bzw. des letzten Imports) und – solange iCagenda installiert ist – **iCagenda-Migration**.
+Der Button **Optionen** in der Werkzeugleiste öffnet die Komponenten-Optionen (u. a. den Server-Ordner).
 
 **Export**: schreibt *alle* Kategorien, Veranstaltungsorte und Termine in eine JSON-Datei
 (`dinkycal-export`, Formatversion 1; Beziehungen laufen über die Nummern innerhalb der Datei).
@@ -142,7 +146,7 @@ mitgenommen (steht in der Übersicht). Dafür braucht PHP die Erweiterung `zip`.
 **Import**: liest eine solche Datei (JSON oder ZIP) und **ergänzt, was fehlt** – es wird nie etwas
 überschrieben oder gelöscht. Die Datei kommt per **Upload** (begrenzt durch `upload_max_filesize`/
 `post_max_size` des Servers, die Seite zeigt den Wert) oder – für große Archive – wird per FTP in
-den Server-Ordner (siehe unten) kopiert und dort in der Liste ausgewählt. **Analysieren** ist ein
+den Server-Ordner (siehe unten) kopiert; beide Wege enden in der Tabelle „Dateien auf dem Server“. **Analysieren** ist ein
 Trockenlauf, der alles prüft (auch jedes Bild), aber nichts schreibt; **Jetzt importieren** führt
 es aus. Als „schon vorhanden“ gelten: eine Kategorie mit gleichem Alias, ein Veranstaltungsort mit
 gleichem Namen und gleicher Adresse, ein Termin mit gleichem Titel, gleichen Daten, gleicher
@@ -159,8 +163,8 @@ Eigenheit: Aliase werden beim Import wie in jedem Formular normalisiert (aus `a-
 
 **Bereitstellung**: Der Export kann im Browser heruntergeladen oder **auf dem Server gespeichert**
 werden – sinnvoll bei großen Archiven. Er landet im Server-Ordner (Standard: `tmp/dinkycal-transfer`
-im Joomla-Verzeichnis, einstellbar unter Komponenten → DinkyCal → Optionen → Export / Import). Dort
-lassen sich gespeicherte Dateien herunterladen oder löschen. Der Ordner enthält sämtliche Termindaten:
+im Joomla-Verzeichnis, einstellbar unter Komponenten → DinkyCal → Optionen → Export / Import). Im
+Register „Dateien auf dem Server“ lassen sich gespeicherte Dateien herunterladen, löschen, analysieren oder importieren. Der Ordner enthält sämtliche Termindaten:
 er wird per `.htaccess` für den direkten Webzugriff gesperrt und alle Dateinamen enthalten eine
 Zufallskennung – **die Sperre wirkt nur auf Apache**; auf nginx o. Ä. unbedingt einen Ordner
 **außerhalb des Web-Roots** (absoluter Pfad) in den Optionen eintragen.
