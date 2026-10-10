@@ -2,6 +2,7 @@
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Site\Helper\NoticeHelper;
 use Dinkycal\Component\Dinkycal\Site\View\Event\HtmlView;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -15,11 +16,11 @@ $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_form
 
 $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.style', 'com_dinkycal/style.css');
 ?>
-<div class="dinkycal-event<?php echo $item->cancelled ? ' dinkycal-event-cancelled' : ''; ?>">
+<div class="dinkycal-event">
     <h1><?php echo $this->escape($item->title); ?></h1>
 
-    <?php if ($item->cancelled) : ?>
-        <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo $item->cancelled_label !== '' ? $this->escape($item->cancelled_label) : Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
+    <?php if ($notice = NoticeHelper::get($item)) : ?>
+        <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-<?php echo $notice['type']; ?>"><?php echo $this->escape($notice['text']); ?></span></div>
     <?php endif; ?>
 
     <?php if ($item->image) : ?>

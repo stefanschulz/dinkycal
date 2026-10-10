@@ -38,26 +38,26 @@
         </field>
 
         <field
-            name="cancelled"
-            type="radio"
-            label="COM_DINKYCAL_FIELD_CANCELLED_LABEL"
-            description="COM_DINKYCAL_FIELD_CANCELLED_DESC"
-            layout="joomla.form.field.radio.switcher"
-            default="0"
-            filter="integer"
+            name="notice"
+            type="list"
+            label="COM_DINKYCAL_FIELD_NOTICE_LABEL"
+            description="COM_DINKYCAL_FIELD_NOTICE_DESC"
+            default=""
+            validate="options"
         >
-            <option value="0">JNO</option>
-            <option value="1">JYES</option>
+            <option value="">COM_DINKYCAL_FIELD_NOTICE_NONE</option>
+            <option value="cancelled">COM_DINKYCAL_NOTICE_CANCELLED</option>
+            <option value="soldout">COM_DINKYCAL_NOTICE_SOLDOUT</option>
+            <option value="changed">COM_DINKYCAL_NOTICE_CHANGED</option>
         </field>
 
         <field
-            name="cancelled_label"
+            name="notice_text"
             type="text"
-            label="COM_DINKYCAL_FIELD_CANCELLED_LABEL_LABEL"
-            description="COM_DINKYCAL_FIELD_CANCELLED_LABEL_DESC"
-            hint="COM_DINKYCAL_FIELD_CANCELLED_LABEL_HINT"
+            label="COM_DINKYCAL_FIELD_NOTICE_TEXT_LABEL"
+            description="COM_DINKYCAL_FIELD_NOTICE_TEXT_DESC"
             maxlength="100"
-            showon="cancelled:1"
+            showon="notice!:"
         />
 
         <field

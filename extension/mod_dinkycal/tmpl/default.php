@@ -2,6 +2,7 @@
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Site\Helper\NoticeHelper;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -34,9 +35,9 @@ if ($app instanceof CMSWebApplicationInterface) {
 ?>
 <ul class="dinkycal-module<?php echo $moduleClassSfx; ?>">
     <?php foreach ($items as $item) : ?>
-        <li class="dinkycal-event<?php echo $item->cancelled ? ' dinkycal-event-cancelled' : ''; ?>" data-date="<?php echo htmlspecialchars($item->date_from, ENT_QUOTES, 'UTF-8'); ?>">
-            <?php if ($item->cancelled) : ?>
-                <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo $item->cancelled_label !== '' ? htmlspecialchars($item->cancelled_label, ENT_QUOTES, 'UTF-8') : Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
+        <li class="dinkycal-event" data-date="<?php echo htmlspecialchars($item->date_from, ENT_QUOTES, 'UTF-8'); ?>">
+            <?php if ($notice = NoticeHelper::get($item)) : ?>
+                <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-<?php echo $notice['type']; ?>"><?php echo htmlspecialchars($notice['text'], ENT_QUOTES, 'UTF-8'); ?></span></div>
             <?php endif; ?>
             <?php if ($showDate) : ?>
                 <div class="dinkycal-event-date">

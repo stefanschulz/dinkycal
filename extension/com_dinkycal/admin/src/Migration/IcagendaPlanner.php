@@ -72,7 +72,9 @@ final class IcagendaPlanner
                 'extra_date_events' => 0,
                 'free_text_places'  => 0,
                 'with_link'         => 0,
-                'cancelled_events'  => 0,
+                'notice_cancelled'  => 0,
+                'notice_soldout'    => 0,
+                'notice_changed'    => 0,
                 'with_geo_dropped'  => 0,
                 'skipped_events'    => 0,
             ],
@@ -208,13 +210,13 @@ final class IcagendaPlanner
             $state = 0;
         }
 
-        [$cancelled, $cancelledLabel] = $this->resolveCancellation((string) ($row['params'] ?? ''));
+        [$notice, $noticeText, $noticeKnown] = $this->resolveNotice((string) ($row['params'] ?? ''));
 
-        if ($cancelled) {
-            ++$plan['stats']['cancelled_events'];
+        if ($notice !== '') {
+            ++$plan['stats']['notice_' . $notice];
 
-            if ($cancelledLabel !== '' && !preg_match('/abgesagt|absage|cancel/iu', $cancelledLabel)) {
-                $warn('cancelled_other_label', $cancelledLabel);
+            if (!$noticeKnown) {
+                $warn('notice_unmapped', $noticeText);
             }
         }
 
@@ -225,8 +227,8 @@ final class IcagendaPlanner
             'location'        => $location,
             'address'         => $eventAddress,
             'link'            => $link,
-            'cancelled'       => $cancelled ? 1 : 0,
-            'cancelled_label' => $cancelledLabel,
+            'notice'          => $notice,
+            'notice_text'     => $noticeText,
             'published'       => $state,
             'created'         => $this->validDateTime((string) $row['created']),
             'created_by'      => (int) $row['created_by'],
@@ -402,20 +404,24 @@ final class IcagendaPlanner
         return $lead === '' ? $long : ($long === '' ? $lead : $lead . "\n" . $long);
     }
 
-    /** Only plain http(s) URLs survive; a bare "www.example.org" gets https:// prepended. */
     /**
-     * iCagenda keeps the "event cancelled" switch in the event's params JSON. The custom label
-     * text only takes effect while the event is cancelled and "custom label" is switched on, so
-     * a stale label on a non-cancelled event is ignored (as iCagenda itself ignores it).
+     * iCagenda keeps the "event cancelled" switch in the event's params JSON, and its owners use
+     * it as a general status badge: besides "Abgesagt" the real data has "Ausverkauft" and
+     * "Programmänderung". The custom label text only takes effect while the event is flagged and
+     * "custom label" is on, so a stale label on an unflagged event is ignored (as iCagenda does).
      *
-     * @return array{0: bool, 1: string} Cancelled flag and the custom badge text ('' = standard text).
+     * The label decides the DinkyCal notice type; it is kept as custom badge text only when it
+     * says more than the standard text of that type (e.g. "Abgesagt wg. Krankheit").
+     *
+     * @return array{0: string, 1: string, 2: bool} Notice type ('' = none), custom badge text ('' = standard)
+     *         and whether the label could be recognised (an unknown label is imported as "cancelled").
      */
-    private function resolveCancellation(string $paramsJson): array
+    private function resolveNotice(string $paramsJson): array
     {
         $params = json_decode($paramsJson, true);
 
         if (!\is_array($params) || empty($params['event_cancelled'])) {
-            return [false, ''];
+            return ['', '', true];
         }
 
         $label = '';
@@ -424,9 +430,35 @@ final class IcagendaPlanner
             $label = mb_substr(trim(strip_tags((string) ($params['event_cancelled_customlabel_text'] ?? ''))), 0, 100);
         }
 
-        return [true, $label];
+        if ($label === '') {
+            return ['cancelled', '', true];
+        }
+
+        $lower = mb_strtolower($label);
+        $known = true;
+
+        // Cancellation wins over the rest: "Leider abgesagt / Ersatzprogramm" is a cancellation.
+        if (preg_match('/abgesagt|absage|cancel/u', $lower)) {
+            $type = 'cancelled';
+        } elseif (preg_match('/ausverkauft|sold\s*out/u', $lower)) {
+            $type = 'soldout';
+        } elseif (preg_match('/änderung|aenderung|ersatz|programm|change/u', $lower)) {
+            $type = 'changed';
+        } else {
+            $type  = 'cancelled';
+            $known = false;
+        }
+
+        $standard = [
+            'cancelled' => ['abgesagt', 'cancelled', 'canceled'],
+            'soldout'   => ['ausverkauft', 'sold out'],
+            'changed'   => ['programmänderung', 'programme changed', 'program change'],
+        ];
+
+        return [$type, \in_array($lower, $standard[$type], true) ? '' : $label, $known];
     }
 
+    /** Only plain http(s) URLs survive; a bare "www.example.org" gets https:// prepended. */
     private function normalizeLink(string $website): string
     {
         $website = trim($website);

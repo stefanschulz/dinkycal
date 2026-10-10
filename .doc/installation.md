@@ -73,15 +73,16 @@ Link) ist die Gruppierung an. Modul und Content-Plugin gruppieren nicht. Bei meh
 Seiten (Pagination) wiederholt sich die Überschrift, wenn ein Monat über den Seitenwechsel
 geht.
 
-## Abgesagte Termine
+## Hinweis-Badge (abgesagt, ausverkauft, Programmänderung)
 
-Im Termin-Formular markiert der Schalter **Abgesagt** einen Termin als abgesagt. Er bleibt
-veröffentlicht und erscheint weiterhin in Terminliste, Detailseite, Modul und Content-Plugin
-– mit dem Hinweis „Abgesagt“ und durchgestrichenem Datum, damit Besucher, die nach dem Termin
-suchen, die Absage sehen statt ins Leere zu laufen. In der Terminliste des Backends steht
-derselbe Hinweis neben dem Titel. Das Feld **Badge-Text** (erscheint bei „Abgesagt = Ja“)
-ersetzt den Standardtext, z. B. „Abgesagt wegen Krankheit“; leer = „Abgesagt“. Soll ein
-Termin gar nicht mehr erscheinen, wie gewohnt depublizieren. Die Suche (Smart Search) behandelt abgesagte Termine wie alle anderen.
+Im Termin-Formular markiert die Auswahl **Hinweis-Badge** einen Termin als **Abgesagt**,
+**Ausverkauft** oder **Programmänderung**. Der Termin bleibt veröffentlicht und erscheint
+weiterhin in Terminliste, Detailseite, Modul und Content-Plugin, mit einem farbigen Badge –
+damit Besucher, die nach dem Termin suchen, den Hinweis sehen statt ins Leere zu laufen. In
+der Terminliste des Backends steht das Badge neben dem Titel. Das Feld **Eigener Badge-Text**
+(erscheint, sobald ein Hinweis gewählt ist) ersetzt den Standardtext, z. B. „Abgesagt wegen
+Krankheit“. Soll ein Termin gar nicht mehr erscheinen, wie gewohnt depublizieren. Die Suche
+(Smart Search) behandelt Termine mit Hinweis wie alle anderen.
 
 ## Termin-Archiv (vergangene Termine)
 
@@ -148,10 +149,11 @@ Die Seite bietet **Analysieren** (Trockenlauf, schreibt nichts, zeigt Zahlen und
   Platzhalter wie „Online“, „Diverse“, „Youtube“ oder Orte ohne Adresse bleiben Freitext.
 - Kurzbeschreibung → einleitender Absatz vor der Beschreibung (bei leerer Beschreibung allein).
 - Website → Feld **Link** des Termins.
-- „Veranstaltung abgesagt?“ → Schalter **Abgesagt**; ein benutzerdefinierter Label-Text wird
-  zum **Badge-Text**. Ein Label, das keine Absage nennt (z. B. „Ausverkauft“), wird so
-  übernommen und unter „Bitte prüfen“ gemeldet. Ein Label an einem nicht abgesagten Termin
-  zeigt iCagenda selbst nicht an und wird deshalb ignoriert.
+- „Veranstaltung abgesagt?“ samt eigenem Label → **Hinweis-Badge**: Der Label-Text entscheidet
+  zwischen Abgesagt, Ausverkauft und Programmänderung (iCagenda-Betreiber nutzen das Feld als
+  allgemeines Status-Badge). Sagt das Label mehr als der Standardtext („Abgesagt wg.
+  Krankheit“), bleibt es als **Eigener Badge-Text** erhalten. Ein Label an einem nicht
+  markierten Termin zeigt iCagenda selbst nicht an und wird deshalb ignoriert.
 - Nicht übernommen: der Absage-Hinweistext (in den Echtdaten nie befüllt), Anmeldungen, Custom Fields, Features, Zugriffsebenen, Sprache,
   E-Mail/Telefon, Kartenkoordinaten, Kategoriefarben.
 

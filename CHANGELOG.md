@@ -6,16 +6,17 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 
 ## Unreleased
 
-- Added a "Cancelled" flag to events (schema 0.10.0/0.11.0, new columns `cancelled` and
-  `cancelled_label`; the label is an optional free text that replaces the standard badge text,
-  e.g. "Cancelled due to illness"). A cancelled
-  event stays published and visible everywhere, marked with a "Cancelled" badge and a
-  struck-through date in the frontend list, the detail page, the module and the content
-  plugin, and with a badge in the backend list. The module and the plugin now load the
-  component's language file themselves, so the badge is translated on any page.
-- The iCagenda migration takes over iCagenda's "event cancelled" switch and its custom label
-  text (19 events and 8 distinct label texts in the real data). Labels that do not mention a
-  cancellation (e.g. "Ausverkauft") are reported under "Needs a look".
+- Added a notice badge to events (schema 0.12.0, columns `notice` and `notice_text`): an
+  event can be marked "Cancelled", "Sold out" or "Programme changed", optionally with a custom
+  badge text (e.g. "Cancelled due to illness"). The event stays published and visible
+  everywhere, marked by a coloured badge in the frontend list, the detail page, the module and
+  the content plugin, and by a badge in the backend list. The module and the plugin now load
+  the component's language file themselves, so the badge is translated on any page.
+  (Intermediate versions 0.10.0/0.11.0 had a plain "cancelled" flag; 0.12.0 converts it.)
+- The iCagenda migration takes over iCagenda's "event cancelled" switch and its custom label,
+  which its owners use as a general status badge: the label text decides between Cancelled,
+  Sold out and Programme changed (16/2/1 events in the real data); a label that says more than
+  the standard text is kept as the custom badge text.
 - The frontend event list groups events under a month heading (per menu item switchable via
   "Group by month", default on). A multi-day event is listed under the month it starts in.
   Event cards in the list, the module and the content plugin carry a `data-date` attribute

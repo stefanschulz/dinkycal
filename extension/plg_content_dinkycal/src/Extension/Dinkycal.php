@@ -4,6 +4,7 @@ namespace Dinkycal\Plugin\Content\Dinkycal\Extension;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Site\Helper\NoticeHelper;
 use Dinkycal\Component\Dinkycal\Site\Model\EventModel;
 use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
@@ -165,11 +166,11 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
     {
         $link = Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $item->id);
 
-        $html = '<div class="dinkycal-event' . ($item->cancelled ? ' dinkycal-event-cancelled' : '') . '" data-date="' . htmlspecialchars((string) $item->date_from, ENT_QUOTES, 'UTF-8') . '">';
+        $html = '<div class="dinkycal-event" data-date="' . htmlspecialchars((string) $item->date_from, ENT_QUOTES, 'UTF-8') . '">';
 
-        if ($item->cancelled) {
-            $html .= '<div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled">'
-                . htmlspecialchars($item->cancelled_label !== '' ? $item->cancelled_label : Text::_('COM_DINKYCAL_EVENT_CANCELLED'), ENT_QUOTES, 'UTF-8')
+        if ($notice = NoticeHelper::get($item)) {
+            $html .= '<div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-' . $notice['type'] . '">'
+                . htmlspecialchars($notice['text'], ENT_QUOTES, 'UTF-8')
                 . '</span></div>';
         }
 

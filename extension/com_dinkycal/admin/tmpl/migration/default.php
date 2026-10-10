@@ -26,7 +26,7 @@ $result = $report['result'] ?? null;
             <li><?php echo Text::_('COM_DINKYCAL_MIGRATION_RULE_VENUE'); ?></li>
             <li><?php echo Text::_('COM_DINKYCAL_MIGRATION_RULE_DESCRIPTION'); ?></li>
             <li><?php echo Text::_('COM_DINKYCAL_MIGRATION_RULE_LINK'); ?></li>
-            <li><?php echo Text::_('COM_DINKYCAL_MIGRATION_RULE_CANCELLED'); ?></li>
+            <li><?php echo Text::_('COM_DINKYCAL_MIGRATION_RULE_NOTICE'); ?></li>
             <li><?php echo Text::_('COM_DINKYCAL_MIGRATION_RULE_DROPPED'); ?></li>
             <li><?php echo Text::_('COM_DINKYCAL_MIGRATION_RULE_RERUN'); ?></li>
         </ul>
@@ -62,7 +62,9 @@ $result = $report['result'] ?? null;
                 'COM_DINKYCAL_MIGRATION_VENUES_REUSED'      => $result['venues_reused'],
                 'COM_DINKYCAL_MIGRATION_FREE_TEXT_PLACES'   => $report['stats']['free_text_places'],
                 'COM_DINKYCAL_MIGRATION_WITH_LINK'          => $report['stats']['with_link'],
-                'COM_DINKYCAL_MIGRATION_CANCELLED_EVENTS'   => $report['stats']['cancelled_events'] ?? 0,
+                'COM_DINKYCAL_MIGRATION_NOTICE_CANCELLED'   => $report['stats']['notice_cancelled'] ?? 0,
+                'COM_DINKYCAL_MIGRATION_NOTICE_SOLDOUT'     => $report['stats']['notice_soldout'] ?? 0,
+                'COM_DINKYCAL_MIGRATION_NOTICE_CHANGED'     => $report['stats']['notice_changed'] ?? 0,
                 'COM_DINKYCAL_MIGRATION_SKIPPED_EVENTS'     => $report['stats']['skipped_events'],
                 'COM_DINKYCAL_MIGRATION_GEO_DROPPED'        => $report['stats']['with_geo_dropped'],
             ];
