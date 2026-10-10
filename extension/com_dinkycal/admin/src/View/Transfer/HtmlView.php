@@ -84,9 +84,7 @@ class HtmlView extends BaseHtmlView
         }
 
         ToolbarHelper::title(Text::_('COM_DINKYCAL_TRANSFER_TITLE'), 'download');
-        $toolbar = $this->getDocument()->getToolbar();
-        $toolbar->back('JTOOLBAR_BACK', 'index.php?option=com_dinkycal&view=events');
-        $toolbar->preferences('com_dinkycal');
+        $this->getDocument()->getToolbar()->preferences('com_dinkycal');
 
         parent::display($tpl);
     }

@@ -17,7 +17,8 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 - The event list now only treats a menu item of this component's event list as "its" menu item: on
   a direct link the site's home item is merely active, which showed the home title as page heading
   and applied the home item's options.
-- Export / Import screen: added the Options button to the toolbar; the files in the server folder
+- Export / Import screen: added the Options button to the toolbar (and dropped the leftover Back
+  button from the old migration page); the files in the server folder
   moved to their own tab ("Files on the server") with a Joomla-style table - per file Analyse,
   Import, Download and Delete - and the result of the last analysis/import shown below it; the
   Import tab keeps the rules and the upload. After an export saved on the server, an upload, an
