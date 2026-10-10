@@ -72,7 +72,9 @@ Kategorie“ entfällt die Auswahl) sowie **Von/Bis** als Datumsfelder. Ein Zeit
 die ihn berühren, und ersetzt dabei die Einstellung „Anstehend/Vergangen“ – so lässt sich auch in
 vergangenen Monaten blättern. Die Auswahl steht als normale Adress-Parameter in der URL (`?q=…&from=…`),
 ist also verlinkbar und bleibt beim Blättern erhalten; „Zurücksetzen“ erscheint, sobald gefiltert
-wird. Im Menüpunkt lässt sich das Formular mit **Suchformular anzeigen** abschalten.
+wird. Im Menüpunkt lässt sich das Formular mit **Suchformular anzeigen** abschalten. Der Datumsdialog
+bietet nur Jahre an, in denen es veröffentlichte Termine gibt (frühester Beginn bis spätester Termin);
+das stellt der Browser selbst anhand der Felder `min`/`max` ein.
 
 ## Monatsgruppierung
 

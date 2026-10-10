@@ -10,7 +10,9 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
   on): free-text search (every word in title, location or venue name), category and a date range;
   all as GET parameters (`q`, `category_id`, `from`, `to`) so filtered lists can be linked and keep
   their filter across pages. A date range replaces the upcoming/past cut-off. The category menu item
-  type fixes the category and shows no category dropdown.
+  type fixes the category and shows no category dropdown. The date fields carry min/max from the
+  first and last day of any published event, so the browser's date picker only offers years that
+  have events.
 - The event list now only treats a menu item of this component's event list as "its" menu item: on
   a direct link the site's home item is merely active, which showed the home title as page heading
   and applied the home item's options.

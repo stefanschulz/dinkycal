@@ -48,6 +48,9 @@ class HtmlView extends BaseHtmlView
     /** @var array{q: string, from: string, to: string, category_id: int} what the visitor chose */
     protected array $filterValues = ['q' => '', 'from' => '', 'to' => '', 'category_id' => 0];
 
+    /** @var array{min: string, max: string} range of the date pickers */
+    protected array $filterBounds = ['min' => '', 'max' => ''];
+
     protected bool $filterActive = false;
 
     /** Where the form submits to. */
@@ -134,6 +137,8 @@ class HtmlView extends BaseHtmlView
         if (!$this->categoryFixed) {
             $this->filterCategories = $model->getCategoryOptions();
         }
+
+        $this->filterBounds = $model->getDateBounds();
 
         $this->filterAction = Uri::getInstance()->toString(['scheme', 'host', 'port', 'path']);
 

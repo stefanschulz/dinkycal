@@ -8,6 +8,8 @@ use Joomla\CMS\Language\Text;
 /** @var HtmlView $this */
 
 $values = $this->filterValues;
+$bounds = ($this->filterBounds['min'] !== '' ? ' min="' . $this->escape($this->filterBounds['min']) . '"' : '')
+    . ($this->filterBounds['max'] !== '' ? ' max="' . $this->escape($this->filterBounds['max']) . '"' : '');
 ?>
 <form class="dinkycal-filter" action="<?php echo $this->escape($this->filterAction); ?>" method="get" role="search"
     aria-label="<?php echo $this->escape(Text::_('COM_DINKYCAL_FILTER_LABEL')); ?>">
@@ -38,12 +40,12 @@ $values = $this->filterValues;
 
     <div class="dinkycal-filter-field">
         <label for="dinkycal-filter-from"><?php echo Text::_('COM_DINKYCAL_FILTER_FROM'); ?></label>
-        <input type="date" id="dinkycal-filter-from" name="from" class="form-control" value="<?php echo $this->escape($values['from']); ?>">
+        <input type="date" id="dinkycal-filter-from" name="from" class="form-control"<?php echo $bounds; ?> value="<?php echo $this->escape($values['from']); ?>">
     </div>
 
     <div class="dinkycal-filter-field">
         <label for="dinkycal-filter-to"><?php echo Text::_('COM_DINKYCAL_FILTER_TO'); ?></label>
-        <input type="date" id="dinkycal-filter-to" name="to" class="form-control" value="<?php echo $this->escape($values['to']); ?>">
+        <input type="date" id="dinkycal-filter-to" name="to" class="form-control"<?php echo $bounds; ?> value="<?php echo $this->escape($values['to']); ?>">
     </div>
 
     <div class="dinkycal-filter-actions">

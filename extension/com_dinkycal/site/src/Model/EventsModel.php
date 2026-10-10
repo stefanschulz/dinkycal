@@ -219,6 +219,29 @@ class EventsModel extends ListModel
     }
 
     /**
+     * The first and last day any published event covers, for the date inputs of the filter form:
+     * min/max keep the browser's date picker (and its year list) to years that have events.
+     *
+     * @return array{min: string, max: string} '' where there are no events
+     */
+    public function getDateBounds(): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->createQuery()
+            ->select('MIN(' . $db->quoteName('date_from') . ') AS min_date, MAX(' . $db->quoteName('date_to') . ') AS max_date')
+            ->from($db->quoteName('#__dinkycal_events'))
+            ->where($db->quoteName('published') . ' = 1');
+
+        $db->setQuery($query);
+        $row = $db->loadObject();
+
+        return [
+            'min' => self::validDate((string) ($row->min_date ?? '')),
+            'max' => self::validDate((string) ($row->max_date ?? '')),
+        ];
+    }
+
+    /**
      * The category being filtered on, for the page heading - null when showing all events.
      */
     public function getCategory(): ?object
