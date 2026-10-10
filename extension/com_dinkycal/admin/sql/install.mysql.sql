@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS `#__dinkycal_events` (
     `location` VARCHAR(255) NOT NULL DEFAULT '',
     `address` VARCHAR(255) NOT NULL DEFAULT '',
     `link` VARCHAR(500) NOT NULL DEFAULT '',
+    `cancelled` TINYINT UNSIGNED NOT NULL DEFAULT 0,
     `published` TINYINT NOT NULL DEFAULT 0,
     `ordering` INT NOT NULL DEFAULT 0,
     `checked_out` INT UNSIGNED NULL,

@@ -73,6 +73,15 @@ Link) ist die Gruppierung an. Modul und Content-Plugin gruppieren nicht. Bei meh
 Seiten (Pagination) wiederholt sich die Überschrift, wenn ein Monat über den Seitenwechsel
 geht.
 
+## Abgesagte Termine
+
+Im Termin-Formular markiert der Schalter **Abgesagt** einen Termin als abgesagt. Er bleibt
+veröffentlicht und erscheint weiterhin in Terminliste, Detailseite, Modul und Content-Plugin
+– mit dem Hinweis „Abgesagt“ und durchgestrichenem Datum, damit Besucher, die nach dem Termin
+suchen, die Absage sehen statt ins Leere zu laufen. In der Terminliste des Backends steht
+derselbe Hinweis neben dem Titel. Soll ein Termin gar nicht mehr erscheinen, wie gewohnt
+depublizieren. Die Suche (Smart Search) behandelt abgesagte Termine wie alle anderen.
+
 ## Termin-Archiv (vergangene Termine)
 
 Standardmäßig zeigen Terminliste, Modul und Shortcode nur *anstehende*

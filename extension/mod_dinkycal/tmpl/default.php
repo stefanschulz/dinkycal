@@ -34,7 +34,10 @@ if ($app instanceof CMSWebApplicationInterface) {
 ?>
 <ul class="dinkycal-module<?php echo $moduleClassSfx; ?>">
     <?php foreach ($items as $item) : ?>
-        <li class="dinkycal-event" data-date="<?php echo htmlspecialchars($item->date_from, ENT_QUOTES, 'UTF-8'); ?>">
+        <li class="dinkycal-event<?php echo $item->cancelled ? ' dinkycal-event-cancelled' : ''; ?>" data-date="<?php echo htmlspecialchars($item->date_from, ENT_QUOTES, 'UTF-8'); ?>">
+            <?php if ($item->cancelled) : ?>
+                <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
+            <?php endif; ?>
             <?php if ($showDate) : ?>
                 <div class="dinkycal-event-date">
                     <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>

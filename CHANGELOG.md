@@ -6,6 +6,11 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 
 ## Unreleased
 
+- Added a "Cancelled" flag to events (schema 0.10.0, new column `cancelled`). A cancelled
+  event stays published and visible everywhere, marked with a "Cancelled" badge and a
+  struck-through date in the frontend list, the detail page, the module and the content
+  plugin, and with a badge in the backend list. The module and the plugin now load the
+  component's language file themselves, so the badge is translated on any page.
 - The frontend event list groups events under a month heading (per menu item switchable via
   "Group by month", default on). A multi-day event is listed under the month it starts in.
   Event cards in the list, the module and the content plugin carry a `data-date` attribute

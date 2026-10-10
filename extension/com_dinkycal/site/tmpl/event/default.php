@@ -15,8 +15,12 @@ $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_form
 
 $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.style', 'com_dinkycal/style.css');
 ?>
-<div class="dinkycal-event">
+<div class="dinkycal-event<?php echo $item->cancelled ? ' dinkycal-event-cancelled' : ''; ?>">
     <h1><?php echo $this->escape($item->title); ?></h1>
+
+    <?php if ($item->cancelled) : ?>
+        <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled"><?php echo Text::_('COM_DINKYCAL_EVENT_CANCELLED'); ?></span></div>
+    <?php endif; ?>
 
     <?php if ($item->image) : ?>
         <p class="dinkycal-event-image">

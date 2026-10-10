@@ -23,6 +23,9 @@ class DinkycalHelper
             return [];
         }
 
+        // The "Cancelled" badge text lives in the component's language file.
+        $app->getLanguage()->load('com_dinkycal', JPATH_SITE);
+
         /** @var EventsModel $model */
         $model = $component->getMVCFactory()
             ->createModel('Events', 'Site', ['ignore_request' => true]);

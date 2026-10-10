@@ -88,6 +88,9 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
             $app->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.style', 'com_dinkycal/style.css');
         }
 
+        // The "Cancelled" badge text lives in the component's language file.
+        $app->getLanguage()->load('com_dinkycal', JPATH_SITE);
+
         $component = $app->bootComponent('com_dinkycal');
 
         if (!$component instanceof MVCFactoryServiceInterface) {
@@ -162,7 +165,13 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
     {
         $link = Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $item->id);
 
-        $html = '<div class="dinkycal-event" data-date="' . htmlspecialchars((string) $item->date_from, ENT_QUOTES, 'UTF-8') . '">';
+        $html = '<div class="dinkycal-event' . ($item->cancelled ? ' dinkycal-event-cancelled' : '') . '" data-date="' . htmlspecialchars((string) $item->date_from, ENT_QUOTES, 'UTF-8') . '">';
+
+        if ($item->cancelled) {
+            $html .= '<div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-cancelled">'
+                . htmlspecialchars(Text::_('COM_DINKYCAL_EVENT_CANCELLED'), ENT_QUOTES, 'UTF-8')
+                . '</span></div>';
+        }
 
         $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
 

@@ -13,6 +13,7 @@
     --dinkycal-border-color: rgba(0, 0, 0, 0.15);
     --dinkycal-muted-color: rgba(0, 0, 0, 0.6);
     --dinkycal-category-bg: rgba(0, 0, 0, 0.06);
+    --dinkycal-cancelled-color: #b02a37;
 }
 
 .dinkycal-events,
@@ -78,6 +79,31 @@
 .dinkycal-event-date {
     color: var(--dinkycal-muted-color);
     font-size: 0.9em;
+}
+
+/* Cancelled events stay in every list (visitors look for them) - a badge says so and the
+   date, the part that no longer applies, is struck through. */
+.dinkycal-event-status {
+    margin-block-end: 0.25rem;
+}
+
+.dinkycal-badge-cancelled {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--dinkycal-radius);
+    background: var(--dinkycal-cancelled-color);
+    color: #fff;
+    font-size: 0.8em;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.dinkycal-event-cancelled {
+    border-color: var(--dinkycal-cancelled-color);
+}
+
+.dinkycal-event-cancelled .dinkycal-event-date {
+    text-decoration: line-through;
 }
 
 .dinkycal-event-category {
