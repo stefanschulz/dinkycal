@@ -9,6 +9,9 @@ use Joomla\CMS\Router\Route;
 
 /** @var HtmlView $this */
 
+// Warns before a too large file is sent (the server would drop the whole request).
+$this->getDocument()->getWebAssetManager()->registerAndUseScript('com_dinkycal.transfer', 'com_dinkycal/transfer.js', [], ['defer' => true]);
+
 $report = $this->importReport;
 $result = $report['result'] ?? null;
 ?>
@@ -25,7 +28,9 @@ $result = $report['result'] ?? null;
 <form action="<?php echo Route::_('index.php?option=com_dinkycal&task=transfer.upload'); ?>" method="post" enctype="multipart/form-data" class="mb-3">
     <label for="dinkycal-upload" class="form-label"><?php echo Text::_('COM_DINKYCAL_TRANSFER_UPLOAD_LABEL'); ?></label>
     <div class="input-group w-auto">
-        <input class="form-control" type="file" name="archive" id="dinkycal-upload" accept=".json,.zip,application/json,application/zip" required>
+        <input class="form-control" type="file" name="archive" id="dinkycal-upload" accept=".json,.zip,application/json,application/zip" required
+            data-max-bytes="<?php echo (int) $this->uploadLimit; ?>"
+            data-too-big="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_TRANSFER_UPLOAD_TOO_BIG', $this->formatSize($this->uploadLimit))); ?>">
         <button type="submit" class="btn btn-secondary"><?php echo Text::_('COM_DINKYCAL_TRANSFER_UPLOAD_BUTTON'); ?></button>
     </div>
     <div class="form-text">

@@ -95,6 +95,16 @@ class TransferController extends BaseController
     /** Moves an uploaded export into the server folder, from where it is analysed and imported. */
     public function upload(): void
     {
+        // A body larger than post_max_size is discarded by PHP as a whole - form fields and token
+        // included - which would surface as a baffling "security token did not match". Recognise
+        // that case first and say what is really wrong.
+        if (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            $this->setRedirect(Route::_('index.php?option=com_dinkycal&view=transfer', false));
+            $this->setMessage(Text::sprintf('COM_DINKYCAL_TRANSFER_UPLOAD_TOO_BIG', TransferStorage::formatSize(self::uploadLimit())), 'error');
+
+            return;
+        }
+
         $this->checkToken();
 
         if (!$this->allowed()) {

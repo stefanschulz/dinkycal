@@ -16,6 +16,9 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
   overwritten (the new one gets a checksum suffix), and files with a wrong checksum, that are not
   images or are too large are rejected. Everything read from the file is validated again: dates,
   times, links (http/https only), notice values, image paths (safe characters below `images/`).
+- An upload larger than the server's `post_max_size` used to fail with a misleading "security
+  token did not match" (PHP then drops the whole request, token included). The file chooser now
+  refuses such a file up front and the server reports the real reason.
 - Image paths are now restricted to tame file names (letters, digits and `_ .,()+@=-` and spaces);
   the event detail page escapes the image URL.
 - Added the Export / Import screen (admin submenu, super users only). The export writes all
