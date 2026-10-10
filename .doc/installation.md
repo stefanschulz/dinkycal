@@ -68,13 +68,14 @@ Termine lassen den Tag stillschweigend verschwinden (kein Fehler).
 
 Über der Terminliste (beide Menüpunkttypen) steht ein Suchformular: **Suche** (Titel, Ort oder
 Veranstaltungsort; mehrere Wörter müssen alle vorkommen), **Kategorie** (beim Menüpunkttyp „nach
-Kategorie“ entfällt die Auswahl) sowie **Von/Bis** als Datumsfelder. Ein Zeitraum zeigt alle Termine,
-die ihn berühren, und ersetzt dabei die Einstellung „Anstehend/Vergangen“ – so lässt sich auch in
-vergangenen Monaten blättern. Die Auswahl steht als normale Adress-Parameter in der URL (`?q=…&from=…`),
+Kategorie“ entfällt die Auswahl) sowie **Von/Bis** als Datumsfelder. Ein Zeitraum zeigt die
+Termine, die ihn berühren – aber nur im Rahmen der Einstellung „Anstehend/Vergangen“ des Menüpunkts
+(anstehend: ab heute, Archiv: bis gestern); ein Zeitraum außerhalb davon liefert nichts. Die Auswahl steht als normale Adress-Parameter in der URL (`?q=…&from=…`),
 ist also verlinkbar und bleibt beim Blättern erhalten; „Zurücksetzen“ erscheint, sobald gefiltert
 wird. Im Menüpunkt lässt sich das Formular mit **Suchformular anzeigen** abschalten. Der Datumsdialog
-bietet nur Jahre an, in denen es veröffentlichte Termine gibt (frühester Beginn bis spätester Termin);
-das stellt der Browser selbst anhand der Felder `min`/`max` ein.
+bietet nur Tage an, die die Liste auch zeigen könnte: bei „anstehend“ von heute bis zum letzten
+anstehenden Termin, im Archiv vom ersten Termin bis gestern; beim Menüpunkt „nach Kategorie“ nur
+nach den Terminen dieser Kategorie. Das stellt der Browser selbst anhand der Felder `min`/`max` ein.
 
 ## Monatsgruppierung
 

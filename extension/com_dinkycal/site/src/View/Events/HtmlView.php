@@ -138,7 +138,7 @@ class HtmlView extends BaseHtmlView
             $this->filterCategories = $model->getCategoryOptions();
         }
 
-        $this->filterBounds = $model->getDateBounds();
+        $this->filterBounds = $model->getDateBounds($this->categoryFixed ? (int) $this->state->get('filter.category_id') : 0);
 
         $this->filterAction = Uri::getInstance()->toString(['scheme', 'host', 'port', 'path']);
 

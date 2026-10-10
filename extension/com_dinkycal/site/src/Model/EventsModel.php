@@ -107,28 +107,27 @@ class EventsModel extends ListModel
             ->join('LEFT', $db->quoteName('#__dinkycal_venues', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id'))
             ->where($db->quoteName('a.published') . ' = 1');
 
-        // A date range chosen in the filter form replaces the upcoming/past cut-off: the visitor
-        // asked for exactly those days (events that overlap them), whichever side of today.
-        $rangeFrom = (string) $this->getState('filter.range_from');
-        $rangeTo   = (string) $this->getState('filter.range_to');
-        $hasRange  = $rangeFrom !== '' || $rangeTo !== '';
+        $isPast = self::resolveTimeScope((string) $this->getState('filter.time_scope')) === 'past';
 
-        $isPast = !$hasRange && self::resolveTimeScope((string) $this->getState('filter.time_scope')) === 'past';
-
-        if ($hasRange) {
-            if ($rangeFrom !== '') {
-                $query->where($db->quoteName('a.date_to') . ' >= :rangeFrom')
-                    ->bind(':rangeFrom', $rangeFrom, ParameterType::STRING);
-            }
-
-            if ($rangeTo !== '') {
-                $query->where($db->quoteName('a.date_from') . ' <= :rangeTo')
-                    ->bind(':rangeTo', $rangeTo, ParameterType::STRING);
-            }
-        } elseif ($isPast) {
+        if ($isPast) {
             $query->where($db->quoteName('a.date_to') . ' < CURRENT_DATE()');
         } else {
             $query->where($db->quoteName('a.date_to') . ' >= CURRENT_DATE()');
+        }
+
+        // The visitor's date range narrows the list further: it can only show events that are in
+        // the menu item's scope (upcoming or past) anyway, never widen it.
+        $rangeFrom = (string) $this->getState('filter.range_from');
+        $rangeTo   = (string) $this->getState('filter.range_to');
+
+        if ($rangeFrom !== '') {
+            $query->where($db->quoteName('a.date_to') . ' >= :rangeFrom')
+                ->bind(':rangeFrom', $rangeFrom, ParameterType::STRING);
+        }
+
+        if ($rangeTo !== '') {
+            $query->where($db->quoteName('a.date_from') . ' <= :rangeTo')
+                ->bind(':rangeTo', $rangeTo, ParameterType::STRING);
         }
 
         // Every word has to appear in the title, the location or the venue name.
@@ -219,26 +218,48 @@ class EventsModel extends ListModel
     }
 
     /**
-     * The first and last day any published event covers, for the date inputs of the filter form:
-     * min/max keep the browser's date picker (and its year list) to years that have events.
+     * The days the date inputs of the filter form may offer: the span of the events in the list's
+     * scope - upcoming events from today on, past events up to yesterday - so the browser's picker
+     * (and its year list) never offers a day the list could not show. A fixed category (category
+     * menu item) narrows it to that category's events.
      *
-     * @return array{min: string, max: string} '' where there are no events
+     * @return array{min: string, max: string} '' where there is no limit
      */
-    public function getDateBounds(): array
+    public function getDateBounds(int $categoryId = 0): array
     {
-        $db    = $this->getDatabase();
+        $db     = $this->getDatabase();
+        $isPast = self::resolveTimeScope((string) $this->getState('filter.time_scope')) === 'past';
+
         $query = $db->createQuery()
             ->select('MIN(' . $db->quoteName('date_from') . ') AS min_date, MAX(' . $db->quoteName('date_to') . ') AS max_date')
             ->from($db->quoteName('#__dinkycal_events'))
-            ->where($db->quoteName('published') . ' = 1');
+            ->where($db->quoteName('published') . ' = 1')
+            ->where($db->quoteName('date_to') . ($isPast ? ' < ' : ' >= ') . 'CURRENT_DATE()');
+
+        if ($categoryId > 0) {
+            $query->where($db->quoteName('category_id') . ' = :categoryId')
+                ->bind(':categoryId', $categoryId, ParameterType::INTEGER);
+        }
 
         $db->setQuery($query);
         $row = $db->loadObject();
 
-        return [
-            'min' => self::validDate((string) ($row->min_date ?? '')),
-            'max' => self::validDate((string) ($row->max_date ?? '')),
-        ];
+        $min = self::validDate((string) ($row->min_date ?? ''));
+        $max = self::validDate((string) ($row->max_date ?? ''));
+
+        // Today / yesterday are taken from the database like the list's own cut-off, not from PHP.
+        $db->setQuery('SELECT CURRENT_DATE() AS today, DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY) AS yesterday');
+        $days = $db->loadObject();
+
+        if ($isPast) {
+            // Everything in the list ended before today, so nothing after yesterday is selectable.
+            $max = $max === '' ? (string) $days->yesterday : min($max, (string) $days->yesterday);
+        } else {
+            // Running events started earlier, but the list never shows days before today.
+            $min = $min === '' ? (string) $days->today : max($min, (string) $days->today);
+        }
+
+        return ['min' => $min, 'max' => $max];
     }
 
     /**
