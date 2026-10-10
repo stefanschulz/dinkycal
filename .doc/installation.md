@@ -64,6 +64,15 @@ In einem Artikeltext oder einem Textarea-Custom-Field:
 Eine nicht gefundene oder unveröffentlichte ID sowie eine Kategorie ohne
 Termine lassen den Tag stillschweigend verschwinden (kein Fehler).
 
+## Monatsgruppierung
+
+Die Terminliste (beide Menüpunkttypen) zeigt über jeder Gruppe von Terminen eine
+Monatsüberschrift. Ein mehrtägiger Termin steht unter dem Monat, in dem er beginnt. Im
+Menüpunkt lässt sich das mit **Nach Monat gruppieren** abschalten; ohne Menüpunkt (direkter
+Link) ist die Gruppierung an. Modul und Content-Plugin gruppieren nicht. Bei mehreren
+Seiten (Pagination) wiederholt sich die Überschrift, wenn ein Monat über den Seitenwechsel
+geht.
+
 ## Termin-Archiv (vergangene Termine)
 
 Standardmäßig zeigen Terminliste, Modul und Shortcode nur *anstehende*

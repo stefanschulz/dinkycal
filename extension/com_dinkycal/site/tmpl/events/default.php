@@ -22,33 +22,41 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
     <?php if (empty($this->items)) : ?>
         <p><?php echo Text::_($isPast ? 'COM_DINKYCAL_NO_PAST_EVENTS_FOUND' : 'COM_DINKYCAL_NO_EVENTS_FOUND'); ?></p>
     <?php else : ?>
-        <ul class="dinkycal-event-list">
-            <?php foreach ($this->items as $item) : ?>
-                <li class="dinkycal-event">
-                    <div class="dinkycal-event-date">
-                        <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
-                        <?php echo HTMLHelper::_('date', $item->date_from, $dateFormat, false); ?>
-                        <?php if ($item->date_to && $item->date_to !== $item->date_from) : ?>
-                            &ndash; <?php echo HTMLHelper::_('date', $item->date_to, $dateFormat, false); ?>
+        <?php foreach ($this->groups as $group) : ?>
+            <section class="dinkycal-month-group">
+                <?php if ($this->groupByMonth) : ?>
+                    <?php // The month a multi-day event starts in; $tz=false as for every calendar date here. ?>
+                    <h2 class="dinkycal-month-heading"><?php echo HTMLHelper::_('date', $group['date'], Text::_('COM_DINKYCAL_MONTH_HEADING_FORMAT'), false); ?></h2>
+                <?php endif; ?>
+                <ul class="dinkycal-event-list">
+                <?php foreach ($group['items'] as $item) : ?>
+                    <li class="dinkycal-event" data-date="<?php echo $this->escape($item->date_from); ?>">
+                        <div class="dinkycal-event-date">
+                            <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
+                            <?php echo HTMLHelper::_('date', $item->date_from, $dateFormat, false); ?>
+                            <?php if ($item->date_to && $item->date_to !== $item->date_from) : ?>
+                                &ndash; <?php echo HTMLHelper::_('date', $item->date_to, $dateFormat, false); ?>
+                            <?php endif; ?>
+                            <?php if ($item->time_from) : ?>
+                                , <?php echo substr($item->time_from, 0, 5); ?><?php echo $item->time_to ? '-' . substr($item->time_to, 0, 5) : ''; ?>
+                            <?php endif; ?>
+                        </div>
+                        <div class="dinkycal-event-title">
+                            <a href="<?php echo Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $item->id); ?>">
+                                <?php echo $this->escape($item->title); ?>
+                            </a>
+                        </div>
+                        <?php if ($item->category_title) : ?>
+                            <div class="dinkycal-event-category"><?php echo $this->escape($item->category_title); ?></div>
                         <?php endif; ?>
-                        <?php if ($item->time_from) : ?>
-                            , <?php echo substr($item->time_from, 0, 5); ?><?php echo $item->time_to ? '-' . substr($item->time_to, 0, 5) : ''; ?>
+                        <?php if ($item->location) : ?>
+                            <div class="dinkycal-event-location"><?php echo $this->escape($item->location); ?></div>
                         <?php endif; ?>
-                    </div>
-                    <div class="dinkycal-event-title">
-                        <a href="<?php echo Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $item->id); ?>">
-                            <?php echo $this->escape($item->title); ?>
-                        </a>
-                    </div>
-                    <?php if ($item->category_title) : ?>
-                        <div class="dinkycal-event-category"><?php echo $this->escape($item->category_title); ?></div>
-                    <?php endif; ?>
-                    <?php if ($item->location) : ?>
-                        <div class="dinkycal-event-location"><?php echo $this->escape($item->location); ?></div>
-                    <?php endif; ?>
-                </li>
-            <?php endforeach; ?>
-        </ul>
+                    </li>
+                <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endforeach; ?>
 
         <?php echo $this->pagination->getListFooter(); ?>
     <?php endif; ?>

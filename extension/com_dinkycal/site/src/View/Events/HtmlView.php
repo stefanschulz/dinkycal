@@ -25,6 +25,16 @@ class HtmlView extends BaseHtmlView
 
     protected string $pageHeading = '';
 
+    /**
+     * Items grouped by the month of their start date, keyed "YYYY-MM" in list order - a single
+     * group with an empty key when month grouping is switched off.
+     *
+     * @var array<string, array{date: string, items: object[]}>
+     */
+    protected array $groups = [];
+
+    protected bool $groupByMonth = true;
+
     public function display($tpl = null): void
     {
         /** @var EventsModel $model */
@@ -44,16 +54,32 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->preparePageHeading();
+        $this->prepareGroups();
 
         parent::display($tpl);
     }
 
     /**
-     * Menu items already set the browser <title> before the view runs (from the menu item's
-     * own title) - only override it when there is no active menu item, e.g. when this view is
-     * reached without one (a direct link, a module link). Mirrors com_contact's Featured view.
+     * Month grouping is a per-menu-item option (default on). Without an active menu item - a
+     * direct link or a module link - the default applies.
      */
-    protected function preparePageHeading(): void
+    protected function prepareGroups(): void
+    {
+        $menu = $this->getActiveMenuItem();
+
+        $this->groupByMonth = $menu === null || (bool) $menu->getParams()->get('group_by_month', 1);
+        $this->groups       = [];
+
+        foreach ($this->items as $item) {
+            // date_from is a plain calendar date (Y-m-d); a multi-day event belongs to the month it starts in.
+            $key = $this->groupByMonth ? substr((string) $item->date_from, 0, 7) : '';
+
+            $this->groups[$key] ??= ['date' => (string) $item->date_from, 'items' => []];
+            $this->groups[$key]['items'][] = $item;
+        }
+    }
+
+    private function getActiveMenuItem(): ?object
     {
         try {
             $app = Factory::getApplication();
@@ -63,7 +89,17 @@ class HtmlView extends BaseHtmlView
 
         // getMenu() is only part of CMSWebApplicationInterface, not the broader
         // CMSApplicationInterface that getApplication() itself is typed to return.
-        $menu = $app instanceof CMSWebApplicationInterface ? $app->getMenu()->getActive() : null;
+        return $app instanceof CMSWebApplicationInterface ? $app->getMenu()->getActive() : null;
+    }
+
+    /**
+     * Menu items already set the browser <title> before the view runs (from the menu item's
+     * own title) - only override it when there is no active menu item, e.g. when this view is
+     * reached without one (a direct link, a module link). Mirrors com_contact's Featured view.
+     */
+    protected function preparePageHeading(): void
+    {
+        $menu = $this->getActiveMenuItem();
 
         if ($menu) {
             $this->pageHeading = $menu->title;

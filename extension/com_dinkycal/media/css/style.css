@@ -20,6 +20,15 @@
     margin-block: var(--dinkycal-gap);
 }
 
+/* Month sections of the frontend list: the heading sits above the card grid of its month. */
+.dinkycal-month-group + .dinkycal-month-group {
+    margin-block-start: calc(var(--dinkycal-gap) * 2);
+}
+
+.dinkycal-month-heading {
+    margin-block: 0 var(--dinkycal-gap);
+}
+
 /* The list wrapper (<ul>) shared by the frontend list, the module, and the plugin's
    mini-list - a single column on narrow screens, an auto-fitting card grid once there is
    room for more than one column. */

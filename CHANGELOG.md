@@ -4,6 +4,13 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`). Milestones M0–M9 (component
 skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwicklungsplan.md).
 
+## Unreleased
+
+- The frontend event list groups events under a month heading (per menu item switchable via
+  "Group by month", default on). A multi-day event is listed under the month it starts in.
+  Event cards in the list, the module and the content plugin carry a `data-date` attribute
+  (`YYYY-MM-DD`, the start date) for scripting.
+
 ## 0.9.0
 
 - Added a composite index `(published, date_to)` on `#__dinkycal_events`. The frontend

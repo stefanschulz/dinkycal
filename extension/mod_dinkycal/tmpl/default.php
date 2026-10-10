@@ -34,7 +34,7 @@ if ($app instanceof CMSWebApplicationInterface) {
 ?>
 <ul class="dinkycal-module<?php echo $moduleClassSfx; ?>">
     <?php foreach ($items as $item) : ?>
-        <li class="dinkycal-event">
+        <li class="dinkycal-event" data-date="<?php echo htmlspecialchars($item->date_from, ENT_QUOTES, 'UTF-8'); ?>">
             <?php if ($showDate) : ?>
                 <div class="dinkycal-event-date">
                     <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>

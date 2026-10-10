@@ -162,7 +162,7 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
     {
         $link = Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $item->id);
 
-        $html = '<div class="dinkycal-event">';
+        $html = '<div class="dinkycal-event" data-date="' . htmlspecialchars((string) $item->date_from, ENT_QUOTES, 'UTF-8') . '">';
 
         $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
 
