@@ -1,0 +1,59 @@
+name: empulsiv-rehearsal
+
+# Rehearsal instance for the iCagenda -> DinkyCal switch: a restored copy of the empulsiv
+# live site (Akeeba backup) with the same PHP/MariaDB stack as the empulsiv template's
+# dev instance. Disposable - recreate it from a newer backup whenever needed.
+#
+#   http://localhost:8140/            site
+#   http://localhost:8140/administrator/
+#   http://localhost:8141/            phpMyAdmin
+#   127.0.0.1:3340                    database (root/root, db joomla)
+#
+# See README.md for the restore steps.
+
+services:
+  web:
+    build:
+      context: ../../../../templates/empulsiv/.docker   # PHP 8.4 + Apache + Joomla's extensions
+    container_name: empulsiv_rehearsal_web
+    ports:
+      - "${WEB_PORT:-8140}:80"
+    volumes:
+      - html:/var/www/html
+      - "${BACKUP_DIR:-P:/dev/#prework}:/backup:ro"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    container_name: empulsiv_rehearsal_db
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: joomla
+      MARIADB_USER: joomla
+      MARIADB_PASSWORD: joomla
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "${DB_PORT:-3340}:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  pma:
+    image: phpmyadmin:5
+    container_name: empulsiv_rehearsal_pma
+    environment:
+      PMA_HOST: db
+      UPLOAD_LIMIT: 1024M
+    ports:
+      - "${PMA_PORT:-8141}:80"
+    depends_on:
+      - db
+
+volumes:
+  html:
+  db_data:
