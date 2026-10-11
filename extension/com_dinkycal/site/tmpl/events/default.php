@@ -20,7 +20,9 @@ $isPast     = EventsModel::resolveTimeScope((string) $this->state->get('filter.t
 $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.style', 'com_dinkycal/style.css');
 ?>
 <div class="dinkycal-events">
-    <h1><?php echo $this->escape($this->pageHeading); ?></h1>
+    <?php if ($this->showPageHeading) : ?>
+        <h1><?php echo $this->escape($this->pageHeading); ?></h1>
+    <?php endif; ?>
 
     <?php if ($this->showFilter) : ?>
         <?php // include, not loadTemplate(): the category layout reuses this file and has no filter partial of its own. ?>

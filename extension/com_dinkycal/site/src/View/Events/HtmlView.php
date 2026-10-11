@@ -26,6 +26,9 @@ class HtmlView extends BaseHtmlView
 
     protected string $pageHeading = '';
 
+    /** Menu item option "Show Page Heading" (the Page Display tab): off hides the <h1>, unset keeps it. */
+    protected bool $showPageHeading = true;
+
     /**
      * Items grouped by the month of their start date, keyed "YYYY-MM" in list order - a single
      * group with an empty key when month grouping is switched off.
@@ -251,7 +254,12 @@ class HtmlView extends BaseHtmlView
         $menu = $this->getOwnMenuItem();
 
         if ($menu) {
-            $this->pageHeading = $menu->title;
+            $params = $menu->getParams();
+
+            // The core option has "use global" as its empty value; there is no global one for this component,
+            // so only an explicit "No" hides the heading (as before the option was honoured, it was always shown).
+            $this->showPageHeading = (string) $params->get('show_page_heading', '') !== '0';
+            $this->pageHeading     = trim((string) $params->get('page_heading', '')) !== '' ? (string) $params->get('page_heading') : $menu->title;
 
             return;
         }

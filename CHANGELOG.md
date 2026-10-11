@@ -3,6 +3,12 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.2.1 - 2026-10-11
+
+- Fixed: the event list ignored the menu item's "Show Page Heading" and "Page Heading" options and always showed the
+  menu item's title as `<h1>`. "No" now hides the heading, a "Page Heading" text replaces the title. An item
+  that never set the option (the empty "use global" value) still shows it, as before.
+
 ## 1.2.0 - 2026-10-11
 
 - Added two options to the event list menu items (both types): **Events per page** (1-100, 0 = the system's list
