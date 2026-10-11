@@ -109,6 +109,33 @@ Nach M2 (Backend-CRUD) einen ersten stabilen Zwischenstand committen, damit die
 Datenbasis für Frontend/Modul/Plugin feststeht, bevor mehrere Ausgabewege
 gleichzeitig entwickelt werden.
 
+## Optimierungen und mögliche Ausbauten (aus dem Code-Review vom September 2026)
+
+Das Review fand eine saubere Codebasis (keine SQL-Injection, durchgängiges Escaping und CSRF-Prüfung,
+kein N+1-Problem); umgesetzt sind der Composite-Index, das LIKE-Escaping, das gemeinsame
+`EditFormTrait`, die Monatsgruppierung, das Hinweis-Badge und das Suchformular (siehe `CHANGELOG.md`).
+Was bewusst offen blieb:
+
+- **Venue-Adressliste im Termin-Formular** (`Event\HtmlView::getVenueAddresses()`): lädt alle
+  veröffentlichten Adressen in einen `<script>`-Block, ohne Obergrenze. Bei 268 Orten unkritisch (wenige
+  KB); erst bei Tausenden Orten lohnt ein Nachladen per AJAX (`venue.getAddress&id=`).
+- **Content-Plugin, mehrere Tags je Artikel**: jeder `{dinkycal …}`-Tag erzeugt ein eigenes Modell und
+  eine eigene Abfrage. Bei wenigen Tags je Seite irrelevant; bei vielen wäre ein Sammeln über
+  `WHERE id IN (…)` sinnvoll.
+- **Textfilter-Rechte der Beschreibungsfelder**: reine Konfigurationsfrage (Joomla-Standard, Filterung beim
+  Speichern über `ComponentHelper::filterText`). Als Prüfpunkt in `.doc/installation.md` („Nach der
+  Installation → Textfilter prüfen“) aufgenommen.
+- **Nachrüstbar, falls gebraucht** (nicht angefragt): Backend-Filter nach Hinweis-Badge; abgesagte Termine
+  optional aus Listen/Modul ausblenden (Opt-in); zweiter Index `(published, date_from)` nur, wenn `EXPLAIN`
+  ihn für das Modul-Zeitraumfeld (`days_ahead`) rechtfertigt.
+
+Im Review geprüft und **bewusst so gelassen** (nicht erneut als Mangel melden): die `getStoreId()`-Overrides
+der `ListModel`-Klassen, die durchgängige `bind`/`ParameterType`-Nutzung, die Basisklassen `AbstractSimpleTable`/
+`AbstractListView`/`AbstractItemFormView`/`ListFilterTrait` (nicht weiter eindampfen), die an zwei Stellen
+dokumentierte Venue-Fallback-Logik (das Finder-Plugin kann die Modelle nicht wiederverwenden), die
+`a.*`-Selects in den Modellen und das Frontend-JS (keine unsicheren DOM-Schreibzugriffe, CSRF bei AJAX,
+sinnvolle Trennung von `event-map.js`/`address-map.js`).
+
 ## Offene Punkte für spätere Entscheidung
 
 - ~~Genaues Tag-/Parameter-Format für den Shortcode (M7)~~ – entschieden in M7:

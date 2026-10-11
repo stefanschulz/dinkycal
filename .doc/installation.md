@@ -41,6 +41,11 @@ dafür siehe [../.docker/README.md](../.docker/README.md)).
 - **Menüpunkt für die Terminliste**: Menüs → (Menü) → Neu → Menüpunkttyp
   "Terminliste" bzw. "Terminliste nach Kategorie" wählen, um die
   Frontend-Übersicht öffentlich erreichbar zu machen.
+- **Textfilter prüfen**: Die Beschreibungen von Terminen und Veranstaltungsorten werden im Frontend
+  unverändert ausgegeben; gefiltert wird beim Speichern nach Joomlas Textfilter-Einstellung (wie bei
+  Beiträgen). Unter System → Globale Konfiguration → Textfilter einmal kontrollieren, ob jede Benutzergruppe,
+  die Termine oder Orte anlegen darf, eine passende Filterung hat – **Super User sind in Joomla
+  standardmäßig ungefiltert**, eine zu freizügige Gruppe lässt sonst rohes HTML/Script durch.
 
 ## Modul `mod_dinkycal` einrichten
 
