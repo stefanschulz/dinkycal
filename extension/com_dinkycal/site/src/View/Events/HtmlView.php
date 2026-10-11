@@ -39,6 +39,9 @@ class HtmlView extends BaseHtmlView
     /** Whether the search form is shown (menu item option, default on). */
     protected bool $showFilter = true;
 
+    /** Whether each event shows its picture as a thumbnail (menu item option, default off). */
+    protected bool $showImage = false;
+
     /** The category menu item fixes the category, so the form offers no category dropdown there. */
     protected bool $categoryFixed = false;
 
@@ -93,6 +96,7 @@ class HtmlView extends BaseHtmlView
         $menu = $this->getOwnMenuItem();
 
         $this->groupByMonth = $menu === null || (bool) $menu->getParams()->get('group_by_month', 1);
+        $this->showImage    = $menu !== null && (bool) $menu->getParams()->get('show_image', 0);
         $this->groups       = [];
 
         foreach ($this->items as $item) {

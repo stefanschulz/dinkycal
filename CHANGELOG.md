@@ -25,6 +25,9 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
   iCagenda menu items and can be edited; the targets are built by the site router, so they follow the DinkyCal
   menu items whatever they are called. With a dry run, repeatable (own entries are updated, hand-made ones kept),
   and a warning when the "System - Redirect" plugin is off.
+- Added two things for templates: the option "Show image" (event list menu items and the module, off by default)
+  shows each event's picture as a list thumbnail (`.dinkycal-event-thumb`), and list and module now carry the start
+  day as separate elements (`.dinkycal-event-datebox` with day, month and year, hidden by default) for a date badge.
 - Added the checklist for the switch from iCagenda (`.doc/umstieg-icagenda.md`).
 - No schema change (still 0.13.0).
 

@@ -7,6 +7,7 @@ use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 
 /**
@@ -24,6 +25,7 @@ $moduleClassSfx = htmlspecialchars($params->get('moduleclass_sfx', ''), ENT_QUOT
 $showDate       = (bool) $params->get('show_date', 1);
 $showCategory   = (bool) $params->get('show_category', 1);
 $showLocation   = (bool) $params->get('show_location', 1);
+$showImage      = (bool) $params->get('show_image', 0);
 $dateFormat     = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
 
 // getDocument() is only on the narrower CMSWebApplicationInterface, not the broad
@@ -38,6 +40,20 @@ if ($app instanceof CMSWebApplicationInterface) {
         <li class="dinkycal-event" data-date="<?php echo htmlspecialchars($item->date_from, ENT_QUOTES, 'UTF-8'); ?>">
             <?php if ($notice = NoticeHelper::get($item)) : ?>
                 <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-<?php echo $notice['type']; ?>"><?php echo htmlspecialchars($notice['text'], ENT_QUOTES, 'UTF-8'); ?></span></div>
+            <?php endif; ?>
+            <?php if ($showDate) : ?>
+                <?php // Day/month/year as separate elements for templates that want a date badge; hidden by default (style.css). ?>
+                <div class="dinkycal-event-datebox" aria-hidden="true">
+                    <span class="dinkycal-event-day"><?php echo HTMLHelper::_('date', $item->date_from, 'j', false); ?></span>
+                    <span class="dinkycal-event-month"><?php echo HTMLHelper::_('date', $item->date_from, 'M', false); ?></span>
+                    <span class="dinkycal-event-year"><?php echo HTMLHelper::_('date', $item->date_from, 'Y', false); ?></span>
+                </div>
+            <?php endif; ?>
+            <?php if ($showImage && $item->image) : ?>
+                <?php $image = HTMLHelper::cleanImageURL($item->image); ?>
+                <a class="dinkycal-event-thumb" href="<?php echo $item->link; ?>" tabindex="-1" aria-hidden="true">
+                    <img src="<?php echo htmlspecialchars(Uri::root() . $image->url, ENT_QUOTES, 'UTF-8'); ?>" alt="" loading="lazy">
+                </a>
             <?php endif; ?>
             <?php if ($showDate) : ?>
                 <div class="dinkycal-event-date">

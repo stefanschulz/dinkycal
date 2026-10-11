@@ -179,6 +179,24 @@
     font-size: 0.9em;
 }
 
+/* Day/month/year as separate elements for a template's date badge; off until a template turns it on. */
+.dinkycal-event-datebox {
+    display: none;
+}
+
+/* The picture as a list thumbnail (menu item / module option "show image"). */
+.dinkycal-event-thumb {
+    display: block;
+}
+
+.dinkycal-event-thumb img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--dinkycal-radius);
+    margin-block-end: 0.5rem;
+}
+
 .dinkycal-event-image img {
     display: block;
     max-width: 100%;

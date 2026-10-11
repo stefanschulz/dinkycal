@@ -10,6 +10,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 
 /** @var HtmlView $this */
 
@@ -44,6 +45,18 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
                         <li class="dinkycal-event" data-date="<?php echo $this->escape($item->date_from); ?>">
                             <?php if ($notice = NoticeHelper::get($item)) : ?>
                                 <div class="dinkycal-event-status"><span class="dinkycal-badge dinkycal-badge-<?php echo $notice['type']; ?>"><?php echo $this->escape($notice['text']); ?></span></div>
+                            <?php endif; ?>
+                            <?php // Day/month/year as separate elements for templates that want a date badge; hidden by default (style.css), the full date below stays the readable one. ?>
+                            <div class="dinkycal-event-datebox" aria-hidden="true">
+                                <span class="dinkycal-event-day"><?php echo HTMLHelper::_('date', $item->date_from, 'j', false); ?></span>
+                                <span class="dinkycal-event-month"><?php echo HTMLHelper::_('date', $item->date_from, 'M', false); ?></span>
+                                <span class="dinkycal-event-year"><?php echo HTMLHelper::_('date', $item->date_from, 'Y', false); ?></span>
+                            </div>
+                            <?php if ($this->showImage && $item->image) : ?>
+                                <?php $image = HTMLHelper::cleanImageURL($item->image); ?>
+                                <a class="dinkycal-event-thumb" href="<?php echo Route::_(RouteHelper::event((int) $item->id, (string) $item->alias)); ?>" tabindex="-1" aria-hidden="true">
+                                    <img src="<?php echo $this->escape(Uri::root() . $image->url); ?>" alt="" loading="lazy">
+                                </a>
                             <?php endif; ?>
                             <div class="dinkycal-event-date">
                                 <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>

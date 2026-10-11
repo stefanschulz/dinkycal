@@ -53,7 +53,7 @@ Module → Neu → "DinkyCal Events" (bzw. "DinkyCal Termine" auf Deutsch).
 Relevante Parameter: Kategorie-Filter, "Anzeigen" (anstehend/vergangen/
 globaler Standard, siehe Archiv-Abschnitt unten), Anzahl Termine, Zeitraum
 in Tagen (0 = kein Limit, nur bei "anstehend" wirksam), sowie Sichtbarkeit
-von Datum/Kategorie/Ort.
+von Datum/Kategorie/Ort und **Bild anzeigen** (Vorschaubild je Termin, standardmäßig aus).
 
 ## Content-Plugin-Tags
 
@@ -101,6 +101,15 @@ passen, sonst antwortet die Seite mit 404 (so zeigt eine alte Adresse einer ande
 Termin); wird ein Termin umbenannt, ändert sich also seine Adresse. Die Smart-Search-Treffer zeigen nach einer
 Neuindizierung auf die neuen Adressen. Ob die Adressen ohne `index.php` erscheinen, bestimmen wie bei jeder
 Joomla-Komponente die globalen Einstellungen „URL-Rewrite“ und „Suchmaschinenfreundliche URLs“.
+
+## Vorschaubild und Datumsbox für Templates
+
+Der Menüpunkt der Terminliste (beide Typen) und das Modul haben die Option **Bild anzeigen** (standardmäßig aus): Sie
+zeigt das Bild jedes Termins als Vorschaubild (`.dinkycal-event-thumb`, mit Link zum Termin, lazy geladen).
+Außerdem steht in Liste und Modul der Tag des Beginns als eigene Elemente (`.dinkycal-event-datebox` mit
+`.dinkycal-event-day`, `.dinkycal-event-month`, `.dinkycal-event-year`; Monat als Kurzname in der Sprache der Seite).
+Die Box ist per CSS **ausgeblendet** und lesbar bleibt das ausgeschriebene Datum; ein Template blendet sie ein,
+wenn es eine Datumsbox („großer Tag, kleiner Monat“) zeigen will.
 
 ## Suchformular
 

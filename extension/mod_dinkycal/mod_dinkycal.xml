@@ -110,6 +110,18 @@
                     <option value="0">JNO</option>
                     <option value="1">JYES</option>
                 </field>
+
+                <field
+                    name="show_image"
+                    type="radio"
+                    label="MOD_DINKYCAL_FIELD_SHOW_IMAGE_LABEL"
+                    default="0"
+                    filter="integer"
+                    layout="joomla.form.field.radio.switcher"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
             </fieldset>
 
             <fieldset name="advanced">
