@@ -167,6 +167,11 @@ sinnvolle Trennung von `event-map.js`/`address-map.js`).
   `link` (Website/Ticket-Link) hinzu. Der allgemeine Export und Import (JSON, optional ZIP mit Bildern,
   auf Wunsch über einen Server-Ordner) steht unter Export/Import, dazu eine iCalendar-Datei (.ics) als reiner
   Export. Die iCagenda-Migration ist dort eine eigene Registerkarte.
+- **Marktbeobachtung OneCore (Comdev)** – Stand September 2026: ein breites „All-in-one"-Framework
+  (Directory, Immobilien, Kleinanzeigen, Events als ein Inhaltstyp), kein 1:1-Konkurrent zum schlanken
+  DinkyCal. Kein Handlungsbedarf für den DinkyCal-Zuschnitt (die Nicht-Ziele wiederkehrende Termine,
+  Buchung und Frontend-Rechte bleiben); die einzige Konsequenz, das Frontend-Suchformular, ist umgesetzt.
+  Bei Bedarf in einigen Monaten neu bewerten, wenn mehr Praxiserfahrung und Bewertungen vorliegen.
 - **CSV-Export/-Import (mögliche spätere Erweiterung, derzeit kein Bedarf)** – Termine als Tabelle für
   Excel/Calc, etwa zum Massenbearbeiten oder für Berichte. Bewusst zurückgestellt: Das JSON-/ZIP-Archiv
   deckt Sicherung und Umzug vollständig ab, die .ics-Datei die Kalender-Apps; ein flaches CSV würde die
