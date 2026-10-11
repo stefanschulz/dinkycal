@@ -42,6 +42,9 @@ class HtmlView extends BaseHtmlView
     /** Whether each event shows its picture as a thumbnail (menu item option, default off). */
     protected bool $showImage = false;
 
+    /** Whether the page links below the list are shown (menu item option, default on). */
+    protected bool $showPagination = true;
+
     /** The category menu item fixes the category, so the form offers no category dropdown there. */
     protected bool $categoryFixed = false;
 
@@ -67,6 +70,8 @@ class HtmlView extends BaseHtmlView
         /** @var EventsModel $model */
         $model = $this->getModel();
 
+        $this->applyMenuLimit($model);
+
         $this->items      = (array) $model->getItems();
         $this->pagination = $model->getPagination();
         $this->state      = $model->getState();
@@ -85,6 +90,38 @@ class HtmlView extends BaseHtmlView
         $this->prepareFilter($model);
 
         parent::display($tpl);
+    }
+
+    /**
+     * The menu item may fix the number of events per page ("list_limit", 0 = the site's list length) and
+     * may switch the page links off - then only that first page is ever shown, whatever the URL says.
+     */
+    private function applyMenuLimit(EventsModel $model): void
+    {
+        $menu = $this->getOwnMenuItem();
+
+        // Reading the state first lets the model fill it from the request before it is overridden here.
+        $model->getState();
+
+        $perPage = $menu === null ? 0 : (int) $menu->getParams()->get('list_limit', 0);
+
+        if ($perPage > 0) {
+            $perPage = min($perPage, 100);
+
+            $model->setState('list.limit', $perPage);
+
+            // The model rounded the requested offset down to a multiple of the limit it knew then.
+            $app = Factory::getApplication();
+            $start = $app->getInput()->getUint('limitstart', 0);
+
+            $model->setState('list.start', (int) (floor($start / $perPage) * $perPage));
+        }
+
+        $this->showPagination = $menu === null || (bool) $menu->getParams()->get('show_pagination', 1);
+
+        if (!$this->showPagination) {
+            $model->setState('list.start', 0);
+        }
     }
 
     /**

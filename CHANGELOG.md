@@ -3,6 +3,13 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.2.0 - 2026-10-11
+
+- Added two options to the event list menu items (both types): **Events per page** (1-100, 0 = the system's list
+  length from the Global Configuration, which used to be the only way to set it) and **Show page links**. Switched
+  off, the list shows only its first page whatever the URL says - for a home page that shows the next ten events.
+  Page links keep working with the chosen length (the offset is rounded to it). No schema change.
+
 ## 1.1.1 - 2026-10-11
 
 - Redirects for the old iCagenda URLs, tested with the real empulsiv data (404 events, 2188 rows, all answered

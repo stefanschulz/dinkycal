@@ -85,6 +85,8 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
             </section>
         <?php endforeach; ?>
 
-        <?php echo $this->pagination->getListFooter(); ?>
+        <?php if ($this->showPagination) : ?>
+            <?php echo $this->pagination->getListFooter(); ?>
+        <?php endif; ?>
     <?php endif; ?>
 </div>

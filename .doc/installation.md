@@ -102,6 +102,13 @@ Termin); wird ein Termin umbenannt, ändert sich also seine Adresse. Die Smart-S
 Neuindizierung auf die neuen Adressen. Ob die Adressen ohne `index.php` erscheinen, bestimmen wie bei jeder
 Joomla-Komponente die globalen Einstellungen „URL-Rewrite“ und „Suchmaschinenfreundliche URLs“.
 
+## Anzahl der Termine und Seitenblätterung
+
+Die Terminliste (beide Menüpunkttypen) hat die Optionen **Termine pro Seite** (1–100; 0 übernimmt die Listenlänge
+des Systems aus der Globalen Konfiguration) und **Seitenblätterung anzeigen**. Ausgeschaltet zeigt die Liste nur
+die ersten Termine, auch wenn die Adresse `?start=…` enthält – z. B. für eine Startseite mit den nächsten zehn
+Terminen. Das Modul hat dafür sein Feld „Anzahl“.
+
 ## Vorschaubild und Datumsbox für Templates
 
 Der Menüpunkt der Terminliste (beide Typen) und das Modul haben die Option **Bild anzeigen** (standardmäßig aus): Sie
