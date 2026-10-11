@@ -90,6 +90,16 @@ Im Frontend steht auf der Seite eines Tour-Termins der Abschnitt **Weitere Termi
 übrigen veröffentlichten Termine mit Datum, Uhrzeit und Ort, vergangene gedämpft. In der Terminliste des
 Backends zeigt ein Badge **Tour (n)** die Größe der Tour.
 
+## Adressen (SEF-URLs)
+
+Ein Termin hat eine sprechende Adresse: `<Menüpunkt>/<ID>-<Alias>`, z. B. `/termine/2656-madis-live-tour-2026`.
+Die ID bleibt bewusst in der Adresse (Aliase sind nicht eindeutig, die Termine einer Tour tragen alle denselben).
+Gibt es keinen Menüpunkt für die Terminliste, lautet die Adresse `/component/dinkycal/event/<ID>-<Alias>`.
+Die alten Adressen (`index.php?option=com_dinkycal&view=event&id=…`) funktionieren weiter; die Terminseite
+setzt einen Canonical-Link auf die schöne Adresse. Die Smart-Search-Treffer zeigen nach einer
+Neuindizierung auf die neuen Adressen. Ob die Adressen ohne `index.php` erscheinen, bestimmen wie bei jeder
+Joomla-Komponente die globalen Einstellungen „URL-Rewrite“ und „Suchmaschinenfreundliche URLs“.
+
 ## Suchformular
 
 Über der Terminliste (beide Menüpunkttypen) steht ein Suchformular: **Suche** (Titel, Ort oder

@@ -176,7 +176,7 @@ final class Dinkycal extends Adapter implements SubscriberInterface
             // that here instead breaks index rebuilds run from the CLI (no active site router
             // to resolve against, so Route::_() throws and the column is left out of the INSERT).
             $item->url   = $this->getUrl($item->id, $this->extension, $this->layout);
-            $item->route = 'index.php?option=com_dinkycal&view=event&id=' . (int) $item->id;
+            $item->route = 'index.php?option=com_dinkycal&view=event&id=' . (int) $item->id . ((string) $item->alias !== '' ? ':' . $item->alias : '');
 
             // A venue's own name supersedes the event's free-text location - the same rule
             // applied everywhere else this component renders location data.

@@ -9,6 +9,7 @@ use Dinkycal\Component\Dinkycal\Administrator\Transfer\Exporter;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\IcalExporter;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\Importer;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\TransferStorage;
+use Dinkycal\Component\Dinkycal\Site\Helper\RouteHelper;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -76,7 +77,7 @@ class TransferController extends BaseController
                     (string) $this->app->get('sitename'),
                     Uri::getInstance()->getHost(),
                     $version,
-                    static fn (int $id): string => Route::link('site', 'index.php?option=com_dinkycal&view=event&id=' . $id, false, Route::TLS_IGNORE, true)
+                    static fn (int $id, string $alias): string => Route::link('site', RouteHelper::event($id, $alias), false, Route::TLS_IGNORE, true)
                 ))->export($path, $this->input->getCmd('ics_scope', 'upcoming') !== 'all', $this->input->getInt('ics_category', 0));
             } else {
                 $path    = $storage->newFilePath($withImages ? 'zip' : 'json');

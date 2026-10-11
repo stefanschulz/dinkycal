@@ -21,7 +21,7 @@ final class IcalExporter
     private const EOL = "\r\n";
 
     /**
-     * @param \Closure(int): string $eventUrl builds the public (absolute) URL of an event page
+     * @param \Closure(int, string): string $eventUrl builds the public (absolute) URL of an event page from its id and alias
      */
     public function __construct(
         private readonly DatabaseInterface $db,
@@ -81,7 +81,7 @@ final class IcalExporter
         $db    = $this->db;
         $query = $db->createQuery()
             ->select($db->quoteName([
-                'a.id', 'a.title', 'a.date_from', 'a.date_to', 'a.time_from', 'a.time_to', 'a.description', 'a.location',
+                'a.id', 'a.alias', 'a.title', 'a.date_from', 'a.date_to', 'a.time_from', 'a.time_to', 'a.description', 'a.location',
                 'a.address', 'a.link', 'a.notice', 'a.notice_text', 'a.created', 'a.modified',
             ]))
             ->select($db->quoteName('c.title', 'category_title'))
@@ -166,7 +166,7 @@ final class IcalExporter
             $lines[] = 'DESCRIPTION:' . $this->text($description);
         }
 
-        $lines[] = 'URL:' . ($this->eventUrl)($id);
+        $lines[] = 'URL:' . ($this->eventUrl)($id, (string) $row['alias']);
 
         if ((string) $row['category_title'] !== '') {
             $lines[] = 'CATEGORIES:' . $this->text((string) $row['category_title']);

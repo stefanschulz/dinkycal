@@ -88,7 +88,7 @@ class EventModel extends BaseDatabaseModel
         $id    = (int) $item->id;
         $db    = $this->getDatabase();
         $query = $db->createQuery()
-            ->select($db->quoteName(['a.id', 'a.title', 'a.date_from', 'a.date_to', 'a.time_from', 'a.location', 'a.notice', 'a.notice_text']))
+            ->select($db->quoteName(['a.id', 'a.alias', 'a.title', 'a.date_from', 'a.date_to', 'a.time_from', 'a.location', 'a.notice', 'a.notice_text']))
             ->select($db->quoteName('v.title', 'venue_title'))
             ->select('(' . $db->quoteName('a.date_to') . ' < CURRENT_DATE()) AS ' . $db->quoteName('is_past'))
             ->from($db->quoteName('#__dinkycal_events', 'a'))

@@ -3,6 +3,20 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.1.0 - 2026-10-11
+
+- Added search-engine friendly URLs: the component now has a Joomla router. An event is
+  `<menu item>/<id>-<alias>` (e.g. `/termine/2656-madis-live-tour-2026`); without a menu item for the list
+  the URL is `/component/dinkycal/event/<id>-<alias>`. The id stays in the URL on purpose: aliases are not
+  unique (the dates of a tour are copies with one alias), and the URL survives a renamed event. The old
+  `index.php?option=com_dinkycal&view=event&id=...` links keep working, an unknown id answers 404, and the
+  event page sets a canonical link so both forms count as one page.
+- Every link to an event is built in one place (`RouteHelper::event()`) and carries the alias, so the list,
+  the tour dates, the module, the content plugin, Smart Search and the iCalendar export (`URL:` lines,
+  absolute) produce the new URLs without a database lookup per link. Smart Search items indexed before
+  the update still point to the old form (it keeps working); a reindex refreshes them.
+- No schema change (still 0.13.0).
+
 ## 1.0.0 - 2026-10-11
 
 First release. Everything below this heading is new since the development builds; the earlier

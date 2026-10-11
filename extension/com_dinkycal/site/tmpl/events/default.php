@@ -3,6 +3,7 @@
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\Helper\NoticeHelper;
+use Dinkycal\Component\Dinkycal\Site\Helper\RouteHelper;
 use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
 use Dinkycal\Component\Dinkycal\Site\View\Events\HtmlView;
 use Joomla\CMS\Component\ComponentHelper;
@@ -55,7 +56,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
                                 <?php endif; ?>
                             </div>
                             <div class="dinkycal-event-title">
-                                <a href="<?php echo Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $item->id); ?>">
+                                <a href="<?php echo Route::_(RouteHelper::event((int) $item->id, (string) $item->alias)); ?>">
                                     <?php echo $this->escape($item->title); ?>
                                 </a>
                             </div>

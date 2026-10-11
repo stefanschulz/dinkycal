@@ -3,6 +3,7 @@
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\Helper\NoticeHelper;
+use Dinkycal\Component\Dinkycal\Site\Helper\RouteHelper;
 use Dinkycal\Component\Dinkycal\Site\View\Event\HtmlView;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -69,7 +70,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
                 <?php foreach ($this->tourDates as $date) : ?>
                     <?php $dateNotice = NoticeHelper::get($date); ?>
                     <li class="dinkycal-tour-date<?php echo $date->is_past ? ' dinkycal-tour-past' : ''; ?>">
-                        <a href="<?php echo Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $date->id); ?>">
+                        <a href="<?php echo Route::_(RouteHelper::event((int) $date->id, (string) $date->alias)); ?>">
                             <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
                             <?php echo HTMLHelper::_('date', $date->date_from, $dateFormat, false); ?>
                             <?php if ($date->date_to && $date->date_to !== $date->date_from) : ?>

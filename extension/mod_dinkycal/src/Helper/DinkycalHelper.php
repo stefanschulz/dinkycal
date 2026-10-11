@@ -4,6 +4,7 @@ namespace Dinkycal\Module\Dinkycal\Site\Helper;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Site\Helper\RouteHelper;
 use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
@@ -39,7 +40,7 @@ class DinkycalHelper
         $items = $model->getItems();
 
         foreach ($items as &$item) {
-            $item->link = Route::_('index.php?option=com_dinkycal&view=event&id=' . (int) $item->id);
+            $item->link = Route::_(RouteHelper::event((int) $item->id, (string) $item->alias));
         }
 
         return $items;
