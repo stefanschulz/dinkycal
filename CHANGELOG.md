@@ -15,6 +15,16 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
   the tour dates, the module, the content plugin, Smart Search and the iCalendar export (`URL:` lines,
   absolute) produce the new URLs without a database lookup per link. Smart Search items indexed before
   the update still point to the old form (it keeps working); a reindex refreshes them.
+- The event URL has to carry the right alias: `/<menu>/<id>-<alias>` with an id whose event has another alias
+  answers 404 instead of showing an unrelated event. This is what keeps old URLs of other extensions (iCagenda
+  ids live in the same number range) from landing on the wrong event.
+- Added the migration step "Redirects for the old iCagenda URLs" (tab iCagenda migration): it writes 301
+  entries into Joomla's Redirects component for every old iCagenda event URL (`[<menu path>/]<id>-<alias>`, also
+  with the `/<YYYY-MM-DD-HH-MM>` date), pointing to the DinkyCal event that replaced it (via
+  `#__dinkycal_migration_map`; the undated URL of a tour goes to its next date). The menu paths are detected from the
+  iCagenda menu items and can be edited; the targets are built by the site router, so they follow the DinkyCal
+  menu items whatever they are called. With a dry run, repeatable (own entries are updated, hand-made ones kept),
+  and a warning when the "System - Redirect" plugin is off.
 - No schema change (still 0.13.0).
 
 ## 1.0.0 - 2026-10-11

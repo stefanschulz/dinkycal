@@ -72,8 +72,10 @@ class Router extends RouterView
     }
 
     /**
-     * The event id of a URL segment ("2656-madis-live-tour-2026" -> 2656). Only the number counts; whether
-     * the event exists (and is published) is decided by the page, which answers 404 otherwise.
+     * The event id of a URL segment ("2656-madis-live-tour-2026" -> 2656). The alias has to be the one the
+     * event has: an old URL of another extension (iCagenda's `/kalender/407-stromspiesser-xxi`) carries ids
+     * of its own, and taking just the number would show an unrelated event under it. A segment that does
+     * not fit answers 404 - which is also what lets Joomla's redirect component forward such old URLs.
      *
      * @param   string  $segment  Segment to retrieve the ID for
      * @param   array   $query    The request that is parsed right now
@@ -82,9 +84,14 @@ class Router extends RouterView
      */
     public function getEventId($segment, $query)
     {
-        $id = (int) $segment;
+        // Joomla hands the segment over with the first hyphen turned back into a colon.
+        if (!preg_match('/^(\d+)(?:[:-](.*))?$/s', (string) $segment, $m)) {
+            return false;
+        }
 
-        return $id > 0 ? $id : false;
+        $id = (int) $m[1];
+
+        return $id > 0 && $this->getAlias($id) === ($m[2] ?? '') ? $id : false;
     }
 
     private function getAlias(int $id): string

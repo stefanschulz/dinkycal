@@ -349,6 +349,29 @@ final class IcagendaPlanner
         return [$runs, $extras];
     }
 
+    /**
+     * The occurrences iCagenda gives an own URL (`<id>-<alias>/<YYYY-MM-DD-HH-MM>`): every entry of `period`
+     * and `dates`, stamped with the entry's own time. Used to forward the old URLs, see IcagendaRedirects.
+     *
+     * @return list<array{date: string, stamp: string}>
+     */
+    public function urlDates(array $row): array
+    {
+        $found = [];
+
+        foreach ([(string) ($row['period'] ?? ''), (string) ($row['dates'] ?? '')] as $raw) {
+            foreach ($this->parseDateList($raw) as $day) {
+                $stamp = $day['date'] . '-' . str_replace(':', '-', $day['time'] ?? '00:00');
+
+                $found[$stamp] = ['date' => $day['date'], 'stamp' => $stamp];
+            }
+        }
+
+        ksort($found);
+
+        return array_values($found);
+    }
+
     /** @return list<array{date: string, time: ?string}> unique per date, ascending */
     private function parseDateList(string $raw): array
     {

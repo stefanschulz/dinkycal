@@ -96,7 +96,9 @@ Ein Termin hat eine sprechende Adresse: `<Menüpunkt>/<ID>-<Alias>`, z. B. `/ter
 Die ID bleibt bewusst in der Adresse (Aliase sind nicht eindeutig, die Termine einer Tour tragen alle denselben).
 Gibt es keinen Menüpunkt für die Terminliste, lautet die Adresse `/component/dinkycal/event/<ID>-<Alias>`.
 Die alten Adressen (`index.php?option=com_dinkycal&view=event&id=…`) funktionieren weiter; die Terminseite
-setzt einen Canonical-Link auf die schöne Adresse. Die Smart-Search-Treffer zeigen nach einer
+setzt einen Canonical-Link auf die schöne Adresse. In der schönen Adresse müssen ID **und** Alias zum Termin
+passen, sonst antwortet die Seite mit 404 (so zeigt eine alte Adresse einer anderen Erweiterung nie einen fremden
+Termin); wird ein Termin umbenannt, ändert sich also seine Adresse. Die Smart-Search-Treffer zeigen nach einer
 Neuindizierung auf die neuen Adressen. Ob die Adressen ohne `index.php` erscheinen, bestimmen wie bei jeder
 Joomla-Komponente die globalen Einstellungen „URL-Rewrite“ und „Suchmaschinenfreundliche URLs“.
 
@@ -262,6 +264,26 @@ Die Seite bietet **Analysieren** (Trockenlauf, schreibt nichts, zeigt Zahlen und
 Der Import ist wiederholbar: Was schon übernommen wurde, merkt sich DinkyCal in der Tabelle
 `#__dinkycal_migration_map` und überspringt es beim nächsten Lauf. Kategorien mit gleichem
 Alias bzw. Orte mit gleichem Namen und gleicher Adresse werden wiederverwendet.
+
+### Weiterleitungen der alten Adressen
+
+Unter dem Bericht legt der Abschnitt **Weiterleitungen der alten iCagenda-Adressen** Einträge in der
+Joomla-Komponente „Weiterleitungen“ an, die die alten Termin-Adressen mit **301** auf die neuen leiten:
+
+- iCagenda-Adressen sind `[<Menüpfad>/]<ID>-<Alias>` und mit Datum `…/<JJJJ-MM-TT-HH-MM>`. Die neue Adresse wird
+  aus dem importierten Termin gebildet (über `#__dinkycal_migration_map`); die Zeile mit Datum landet auf dem
+  Termin, der diesen Tag enthält, die ohne Datum auf dem nächsten anstehenden Termin der Tour (sonst dem letzten).
+- Die **Menüpfade** der alten Adressen (z. B. `kalender`, `/` für Adressen direkt hinter der Domain) sind mit
+  den Menüpunkten von iCagenda vorbelegt und lassen sich ergänzen. Die neuen Adressen richten sich nach den
+  DinkyCal-Menüpunkten, wie sie heißen, ist egal – deshalb den Schritt erst ausführen, wenn die Menüpunkte
+  angelegt sind. Ist URL-Rewrite aus, stehen die Einträge mit `/index.php/…` (so waren die alten Adressen auch).
+- Optional leitet ein alter Menüpfad selbst (`/kalender`) auf einen DinkyCal-Listenmenüpunkt, sofern DinkyCal ihn
+  nicht schon bedient (z. B. weil der Menüpunkt auf DinkyCal umgestellt wurde).
+- Das Plugin **System – Weiterleitung** muss aktiviert sein (der Abschnitt warnt sonst); die Einträge greifen
+  nur, wenn die alte Adresse 404 liefert. Parameter der alten Listenansicht (`filter_category`, `filter_from`) werden
+  nicht umgeleitet.
+- Wiederholbar: eigene Einträge werden aktualisiert (z. B. nach geänderten Menüpunkten), von Hand angelegte oder
+  geänderte bleiben unberührt, eine vom Plugin gesammelte, noch leere Adresse wird ergänzt.
 
 ## Datumsformat
 
