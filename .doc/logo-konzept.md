@@ -11,7 +11,9 @@ Status: Entschieden (Variante A), eingebunden
 | [`.design/mark.svg`](../.design/mark.svg) | Marke: nur die Silhouette (Kalenderblatt mit Kopfschlitz und zwei Ringen), einfarbig `currentColor`, für kleine Kontexte |
 
 Die Master liegen in `.design/`; in die Extension kopiert (`extension/com_dinkycal/media/images/`):
-Änderungen immer in `.design/` machen und von dort in `media/images/` übernehmen.
+Änderungen immer in `.design/` machen und von dort in `media/images/` übernehmen. Das Logo ist in Affinity
+Designer nachgearbeitet ([`.design/logo.af`](../.design/logo.af) ist die Quelle, `logo.svg` der Export im
+1080er-Raster mit 5 % Rand wie bei den Geschwister-Extensions); die Marke blieb unverändert so, wie sie hier gebaut wurde.
 
 Das Logo folgt dem Stil der übrigen Dinky-Erweiterungen (Graphit `#1b232c` als Fläche, Amber `#e0a13d` als
 einzige Akzentfarbe, abgerundetes Quadrat, durchgehend runde Linienenden, ein einziges Piktogramm ohne
