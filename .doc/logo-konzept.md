@@ -37,18 +37,22 @@ Von den neuen Entwürfen gewann A (Ringbuch mit Tagen und Ereignisbalken) wegen 
 
 ## Vergleich mit anderen Joomla-Kalender-/Event-Erweiterungen (aktuelles Logo, Variante A)
 
-Am 2026-10-11 in der Joomla! Extensions Directory (Kategorie „Events") per Screenshot der Erweiterungsseiten
-verglichen (die Bilder wurden nur angesehen, nicht heruntergeladen). Das aktuelle Logo ist der flache,
+Am 2026-10-11 in der Joomla! Extensions Directory (Kategorie „Events") und auf den Herstellerseiten per
+Screenshot verglichen (die Bilder wurden nur angesehen, nicht heruntergeladen). Wo die JED-Seite kein richtiges
+Logo zeigt, gilt das Bild der Herstellerseite: [jevents.net](https://www.jevents.net/),
+[joomla.digital-peak.com](https://joomla.digital-peak.com/extensions),
+[joomlaeventmanager.net](https://www.joomlaeventmanager.net/). Das aktuelle Logo ist der flache,
 zweifarbige Ringbuch-Kalender in Graphit und Amber mit Titelbalken, sechs Tage-Kästchen und einem
 Ereignisbalken.
 
 | Extension | Was die Erweiterungsseite als Bild zeigt | Nähe zum aktuellen Logo |
 |---|---|---|
 | [EventBooking](https://extensions.joomla.org/extension/event-booking/) | Türkises Banner; weißer Kreis mit flachem Monolinien-Kalender (zwei Ringösen, Kopfband, Punktraster) und weißer Wortmarke | **Hoch im Motiv** – gleiche Bausteine (Ringe, Kopfband, Raster), aber Linienzeichnung, Kreis und Türkis statt gefüllter Fläche, Quadrat und Graphit/Amber |
-| [JEvents](https://extensions.joomla.org/extension/jevents/) | Illustrierter Stapel aus drei Kalenderblättern (blau mit Raster und weißem Haken, dahinter rot und grün) mit Ringen, dazu große Wortmarke | **Mittel bis hoch** – Ringe und Raster, zusätzlich Blätterstapel und Haken; bunt-illustrativ statt flach |
+| [JEvents](https://extensions.joomla.org/extension/jevents/) | Kein einheitliches Logo. JED-Seite: illustrierter Stapel aus drei Kalenderblättern (blau mit Raster und weißem Haken, dahinter rot und grün) mit Ringen und großer Wortmarke. jevents.net: im Kopf dasselbe Motiv klein neben der Wortmarke; die Karte „JEvents Component" zeigt stattdessen ein graues Monolinien-Symbol (Rechteck, zwei Ringe, Kopflinie) | **Mittel bis hoch** – das nächstliegende Bild, das graue Karten-Symbol, ist das nackte Ringbuch-Motiv; die Illustration ist bunt und mit Stapel/Haken |
 | [VJ Calendar](https://extensions.joomla.org/extension/vj-calendar/) | Fotorealistischer 3D-Abreißkalender („12", Ringe, Raster) aus einer Kiste | **Mittel** – gleiches Grundmotiv, ganz andere Ausführung (glänzend, 3D) |
 | [iCagenda](https://extensions.joomla.org/extension/icagenda/) | Rotes „!C" mit Kalender-Uhr-Symbol auf dunklem Smartphone-Rahmen, schwarz-rot gepunktet | **Gering im Motiv**, aber beide Marken sitzen auf dunklem Grund; Akzent Rot gegen Amber, Lettermark gegen Piktogramm |
-| [DPCalendar](https://extensions.joomla.org/extension/dpcalendar/), [JEM](https://extensions.joomla.org/extension/jem/) | Kein Icon, nur Screenshot-Montagen (Geräte, Karte, Kalender) | Nicht vergleichbar |
+| [DPCalendar](https://extensions.joomla.org/extension/dpcalendar/) | JED: nur Geräte-Screenshots. Herstellerseite: cyanblaues Linien-Symbol – Rahmen mit Kopfband und Gitter aus Zellen, **ohne Ringe**, wirkt eher wie Tabelle/Taschenrechner als Kalender | **Mittel in der Struktur** (Kopfband plus Zellraster wie das aktuelle Logo), aber Linie/Cyan/ohne Ringe gegen Fläche/Amber/mit Ringen |
+| [JEM](https://extensions.joomla.org/extension/jem/) | JED: nur Screenshot. Herstellerseite: orange Wortmarke „JEM" in gesperrten, punktierten Buchstaben mit Zusatz „An Event Manager for Joomla!" – **keine Bildmarke** | Keine in der Form; **Orange** wie bei Calendar Planner |
 | [JomEvents / OneCore](https://extensions.joomla.org/extension/jomevents/) | Mehrfarbiger Wirbel aus Figuren („OneCore Events"), daneben ein kleines rotes Icon | Keine |
 | [Calendar Planner](https://extensions.joomla.org/extension/calendar-planner/) | Orangefarbene isometrische Blöcke zu einer abstrakten Form, kleingeschriebene Wortmarke | Keine in der Form; **ähnlicher Farbton** (Orange gegen Amber), aber kein Kalendermotiv |
 
@@ -58,7 +62,11 @@ Ereignisbalken.
   JEvents und VJ Calendar nutzen es, nur illustrativ, linienhaft oder in 3D. Das ändert sich mit dem aktuellen
   Entwurf nicht – er ist motivisch kein Alleinstellungsmerkmal.
 - Was **abgrenzt**: die Ausführung. Gefüllte Fläche in Amber auf Graphit mit abgerundetem Quadrat findet sich bei
-  keinem der geprüften Produkte; Calendar Planners Orange liegt farblich am nächsten, hat aber kein Kalendermotiv.
+  keinem der geprüften Produkte; Orange nutzen JEM (nur als Wortmarke) und Calendar Planner (abstrakte Blöcke,
+  kein Kalendermotiv) – Amber auf Graphit liegt davon klar abgesetzt.
+- **Die Ringe sind wichtig:** Das Symbol von DPCalendar (Kopfband plus Zellraster, ohne Ringe) liest sich laut Urteil
+  als Tabelle bzw. Taschenrechner. Das aktuelle Logo hat denselben Bauplan aus Kopfband und Zellen, bleibt aber durch
+  die zwei Ringe und den Ereignisbalken als Kalender erkennbar. Die Marke ist davon nicht berührt (keine Zellen).
   Zusätzlich unterscheiden der Ereignisbalken und die einzelnen Tage-Kästchen das Logo vom Punktraster von
   EventBooking (die Marke dagegen, ohne Tage und Balken, ist der nackte Standard-Kalender mit Kopfschlitz).
 - **Verwechslungsgefahr** besteht mit keinem Produkt: Am nächsten kommt EventBooking im Aufbau, aber Kreis/Türkis/
