@@ -12,7 +12,6 @@ use Joomla\CMS\MVC\Model\State;
 use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
-use Joomla\CMS\Toolbar\ToolbarHelper;
 
 /**
  * Shared single-item edit view for a simple (title/alias/published, no versioning or
@@ -20,6 +19,8 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
  */
 abstract class AbstractItemFormView extends BaseHtmlView
 {
+    use BrandTitleTrait;
+
     protected ?Form $form = null;
 
     protected ?object $item = null;
@@ -27,8 +28,6 @@ abstract class AbstractItemFormView extends BaseHtmlView
     protected ?State $state = null;
 
     abstract protected function getItemTask(): string;
-
-    abstract protected function getToolbarIcon(): string;
 
     abstract protected function getNewTitleKey(): string;
 
@@ -82,10 +81,7 @@ abstract class AbstractItemFormView extends BaseHtmlView
         $canDo      = ContentHelper::getActions('com_dinkycal');
         $toolbar    = $this->getDocument()->getToolbar();
 
-        ToolbarHelper::title(
-            $isNew ? Text::_($this->getNewTitleKey()) : Text::_($this->getEditTitleKey()),
-            $this->getToolbarIcon()
-        );
+        $this->brandTitle($isNew ? Text::_($this->getNewTitleKey()) : Text::_($this->getEditTitleKey()));
 
         if (!$checkedOut && ($canDo->get('core.edit') || $canDo->get('core.create'))) {
             $toolbar->apply($task . '.apply');

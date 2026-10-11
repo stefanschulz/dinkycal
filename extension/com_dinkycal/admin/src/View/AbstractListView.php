@@ -13,7 +13,6 @@ use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Toolbar\Toolbar;
-use Joomla\CMS\Toolbar\ToolbarHelper;
 
 /**
  * Shared list view for a simple (search/status filter, publish/unpublish/checkin/trash
@@ -22,6 +21,8 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
  */
 abstract class AbstractListView extends BaseHtmlView
 {
+    use BrandTitleTrait;
+
     use AdminListViewTrait;
 
     public ?Form $filterForm = null;
@@ -35,8 +36,6 @@ abstract class AbstractListView extends BaseHtmlView
     protected ?State $state = null;
 
     abstract protected function getManagerTitleKey(): string;
-
-    abstract protected function getToolbarIcon(): string;
 
     /** Singular task prefix used for the "Add new" button, e.g. 'category'. */
     abstract protected function getItemTaskPrefix(): string;
@@ -96,7 +95,7 @@ abstract class AbstractListView extends BaseHtmlView
         $toolbar = $this->getDocument()->getToolbar();
         $task    = $this->getListTaskPrefix();
 
-        ToolbarHelper::title(Text::_($this->getManagerTitleKey()), $this->getToolbarIcon());
+        $this->brandTitle(Text::_($this->getManagerTitleKey()));
 
         if ($canDo->get('core.create')) {
             $toolbar->addNew($this->getItemTaskPrefix() . '.add');

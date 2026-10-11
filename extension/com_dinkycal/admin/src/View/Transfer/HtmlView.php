@@ -9,12 +9,12 @@ use Dinkycal\Component\Dinkycal\Administrator\Controller\TransferController;
 use Dinkycal\Component\Dinkycal\Administrator\Migration\IcagendaPlanner;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\Exporter;
 use Dinkycal\Component\Dinkycal\Administrator\Transfer\TransferStorage;
+use Dinkycal\Component\Dinkycal\Administrator\View\BrandTitleTrait;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Exception\RouteNotFoundException;
-use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Database\DatabaseInterface;
 
 /**
@@ -23,6 +23,8 @@ use Joomla\Database\DatabaseInterface;
  */
 class HtmlView extends BaseHtmlView
 {
+    use BrandTitleTrait;
+
     /** True while iCagenda's tables exist, i.e. the migration tab is offered. */
     public bool $available = false;
 
@@ -95,7 +97,7 @@ class HtmlView extends BaseHtmlView
             $this->storageError = Text::sprintf('COM_DINKYCAL_TRANSFER_STORAGE_NOT_WRITABLE', $this->storage->directory());
         }
 
-        ToolbarHelper::title(Text::_('COM_DINKYCAL_TRANSFER_TITLE'), 'download');
+        $this->brandTitle(Text::_('COM_DINKYCAL_TRANSFER_TITLE'));
         $this->getDocument()->getToolbar()->preferences('com_dinkycal');
 
         parent::display($tpl);

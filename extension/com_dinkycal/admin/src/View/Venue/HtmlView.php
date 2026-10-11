@@ -24,11 +24,6 @@ class HtmlView extends AbstractItemFormView
         return 'venue';
     }
 
-    protected function getToolbarIcon(): string
-    {
-        return 'map-signs';
-    }
-
     protected function getNewTitleKey(): string
     {
         return 'COM_DINKYCAL_MANAGER_VENUE_NEW';

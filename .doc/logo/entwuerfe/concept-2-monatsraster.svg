@@ -1,0 +1,12 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="stroke-linecap:round;stroke-linejoin:round">
+  <title>DinkyCal Logokonzept 2 – Mini-Monatsraster</title>
+  <rect x="0" y="0" width="100" height="100" rx="3.15" fill="#1b232c"/>
+  <rect x="25" y="27" width="50" height="46" rx="4" fill="#e0a13d"/>
+  <rect x="26" y="28" width="48" height="9" rx="2" fill="#1b232c"/>
+  <line x1="41.7" y1="36" x2="41.7" y2="73" stroke="#1b232c" stroke-width="1.6"/>
+  <line x1="58.3" y1="36" x2="58.3" y2="73" stroke="#1b232c" stroke-width="1.6"/>
+  <line x1="25" y1="48.7" x2="75" y2="48.7" stroke="#1b232c" stroke-width="1.6"/>
+  <line x1="25" y1="60.3" x2="75" y2="60.3" stroke="#1b232c" stroke-width="1.6"/>
+  <rect x="43" y="50" width="14.6" height="12.3" rx="2" fill="#1b232c"/>
+  <circle cx="50.3" cy="56.15" r="2.7" fill="#e0a13d"/>
+</svg>

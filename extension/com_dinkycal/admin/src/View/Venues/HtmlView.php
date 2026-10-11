@@ -24,11 +24,6 @@ class HtmlView extends AbstractListView
         return 'COM_DINKYCAL_MANAGER_VENUES';
     }
 
-    protected function getToolbarIcon(): string
-    {
-        return 'map-signs';
-    }
-
     protected function getItemTaskPrefix(): string
     {
         return 'venue';

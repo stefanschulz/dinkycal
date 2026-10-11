@@ -24,11 +24,6 @@ class HtmlView extends AbstractListView
         return 'COM_DINKYCAL_MANAGER_CATEGORIES';
     }
 
-    protected function getToolbarIcon(): string
-    {
-        return 'folder';
-    }
-
     protected function getItemTaskPrefix(): string
     {
         return 'category';

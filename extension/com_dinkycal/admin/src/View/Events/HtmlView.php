@@ -30,11 +30,6 @@ class HtmlView extends AbstractListView
         return 'COM_DINKYCAL_MANAGER_EVENTS';
     }
 
-    protected function getToolbarIcon(): string
-    {
-        return 'calendar';
-    }
-
     protected function getItemTaskPrefix(): string
     {
         return 'event';

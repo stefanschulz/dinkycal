@@ -24,11 +24,6 @@ class HtmlView extends AbstractItemFormView
         return 'category';
     }
 
-    protected function getToolbarIcon(): string
-    {
-        return 'folder';
-    }
-
     protected function getNewTitleKey(): string
     {
         return 'COM_DINKYCAL_MANAGER_CATEGORY_NEW';

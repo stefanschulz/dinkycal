@@ -6,6 +6,10 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
 
 ## Unreleased
 
+- Added the DinkyCal logo and mark (`.design/logo.svg`, `.design/mark.svg`, shipped in
+  `media/com_dinkycal/images/`): the mark titles every backend page (single-colour mask that follows
+  Atum's light/dark mode), the logo is the extension icon (`<icon>` in the manifest), the sidebar entry
+  uses a Font Awesome calendar icon. See `.doc/logo-konzept.md`.
 - Added tours (schema 0.13.0, new column `tour`): events of one tour share a key and nothing else
   (each date keeps its own venue, place and text). A new "Save as Tour Copy" button makes the copy
   another date of the original's tour (plain "Save as Copy" stays an independent event); Batch - Tour groups selected events or removes them from their tours; the

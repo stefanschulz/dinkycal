@@ -14,8 +14,6 @@ use Joomla\CMS\Router\Route;
 ['user' => $user, 'userId' => $userId, 'listOrder' => $listOrder, 'listDirn' => $listDirn] = $this->prepareListDisplayVars();
 
 $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
-
-$this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.admin', 'com_dinkycal/admin.css');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_dinkycal&view=events'); ?>" method="post" name="adminForm" id="adminForm">
     <div class="row">

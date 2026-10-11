@@ -86,11 +86,6 @@ class HtmlView extends AbstractItemFormView
         return 'event';
     }
 
-    protected function getToolbarIcon(): string
-    {
-        return 'calendar';
-    }
-
     protected function getNewTitleKey(): string
     {
         return 'COM_DINKYCAL_MANAGER_EVENT_NEW';
