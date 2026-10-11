@@ -35,9 +35,34 @@ C Abreißblatt, D Blätterstapel) liegen als SVG in [`logo/entwuerfe/`](logo/ent
 Konzept 1 war nicht verständlich, das Raster von 2 wirkte wie Tic-Tac-Toe, der Termin-Pin (3) überzeugte nicht.
 Von den neuen Entwürfen gewann A (Ringbuch mit Tagen und Ereignisbalken) wegen Eindeutigkeit und Skalierbarkeit.
 
-## Vergleich mit anderen Joomla-Kalender-Erweiterungen
+## Vergleich mit anderen Joomla-Kalender-/Event-Erweiterungen (aktuelles Logo, Variante A)
 
-Am 2026-09-17 in der Joomla! Extensions Directory geprüft: JEvents, EventBooking und VJ Calendar nutzen
-ebenfalls das Ringbuch-Motiv (zwei Ringösen, Monatsband, Raster), allerdings bunt-illustrativ bzw. 3D. Das
-flache, zweifarbige Graphit-Amber-Logo hebt sich davon ab; iCagenda nutzt ein „!C"-Lettermark, DPCalendar und
-JEM haben kein eigenes Icon.
+Am 2026-10-11 in der Joomla! Extensions Directory (Kategorie „Events") per Screenshot der Erweiterungsseiten
+verglichen (die Bilder wurden nur angesehen, nicht heruntergeladen). Das aktuelle Logo ist der flache,
+zweifarbige Ringbuch-Kalender in Graphit und Amber mit Titelbalken, sechs Tage-Kästchen und einem
+Ereignisbalken.
+
+| Extension | Was die Erweiterungsseite als Bild zeigt | Nähe zum aktuellen Logo |
+|---|---|---|
+| [EventBooking](https://extensions.joomla.org/extension/event-booking/) | Türkises Banner; weißer Kreis mit flachem Monolinien-Kalender (zwei Ringösen, Kopfband, Punktraster) und weißer Wortmarke | **Hoch im Motiv** – gleiche Bausteine (Ringe, Kopfband, Raster), aber Linienzeichnung, Kreis und Türkis statt gefüllter Fläche, Quadrat und Graphit/Amber |
+| [JEvents](https://extensions.joomla.org/extension/jevents/) | Illustrierter Stapel aus drei Kalenderblättern (blau mit Raster und weißem Haken, dahinter rot und grün) mit Ringen, dazu große Wortmarke | **Mittel bis hoch** – Ringe und Raster, zusätzlich Blätterstapel und Haken; bunt-illustrativ statt flach |
+| [VJ Calendar](https://extensions.joomla.org/extension/vj-calendar/) | Fotorealistischer 3D-Abreißkalender („12", Ringe, Raster) aus einer Kiste | **Mittel** – gleiches Grundmotiv, ganz andere Ausführung (glänzend, 3D) |
+| [iCagenda](https://extensions.joomla.org/extension/icagenda/) | Rotes „!C" mit Kalender-Uhr-Symbol auf dunklem Smartphone-Rahmen, schwarz-rot gepunktet | **Gering im Motiv**, aber beide Marken sitzen auf dunklem Grund; Akzent Rot gegen Amber, Lettermark gegen Piktogramm |
+| [DPCalendar](https://extensions.joomla.org/extension/dpcalendar/), [JEM](https://extensions.joomla.org/extension/jem/) | Kein Icon, nur Screenshot-Montagen (Geräte, Karte, Kalender) | Nicht vergleichbar |
+| [JomEvents / OneCore](https://extensions.joomla.org/extension/jomevents/) | Mehrfarbiger Wirbel aus Figuren („OneCore Events"), daneben ein kleines rotes Icon | Keine |
+| [Calendar Planner](https://extensions.joomla.org/extension/calendar-planner/) | Orangefarbene isometrische Blöcke zu einer abstrakten Form, kleingeschriebene Wortmarke | Keine in der Form; **ähnlicher Farbton** (Orange gegen Amber), aber kein Kalendermotiv |
+
+**Einordnung des aktuellen Logos:**
+
+- Das Ringbuch-Motiv (zwei Ringe, Kopfband, Raster) ist in dieser Kategorie der **Standardgriff**: EventBooking,
+  JEvents und VJ Calendar nutzen es, nur illustrativ, linienhaft oder in 3D. Das ändert sich mit dem aktuellen
+  Entwurf nicht – er ist motivisch kein Alleinstellungsmerkmal.
+- Was **abgrenzt**: die Ausführung. Gefüllte Fläche in Amber auf Graphit mit abgerundetem Quadrat findet sich bei
+  keinem der geprüften Produkte; Calendar Planners Orange liegt farblich am nächsten, hat aber kein Kalendermotiv.
+  Zusätzlich unterscheiden der Ereignisbalken und die einzelnen Tage-Kästchen das Logo vom Punktraster von
+  EventBooking (die Marke dagegen, ohne Tage und Balken, ist der nackte Standard-Kalender mit Kopfschlitz).
+- **Verwechslungsgefahr** besteht mit keinem Produkt: Am nächsten kommt EventBooking im Aufbau, aber Kreis/Türkis/
+  Linien gegen Quadrat/Graphit/Fläche sind auf den ersten Blick verschieden; iCagenda – das Produkt, das DinkyCal
+  ablöst – bleibt durch Lettermark und Rot klar getrennt.
+- Zu den verworfenen Entwürfen: Der Blätterstapel (D) ist weniger eigenständig als gedacht, denn JEvents zeigt
+  ebenfalls einen Kalenderblätter-Stapel. Das D-Kalenderblatt (B) hat in keinem geprüften Produkt eine Entsprechung.
