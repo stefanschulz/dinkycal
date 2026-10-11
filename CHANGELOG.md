@@ -3,6 +3,14 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.1.1 - 2026-10-11
+
+- Redirects for the old iCagenda URLs, tested with the real empulsiv data (404 events, 2188 rows, all answered
+  with 301 to a page that exists): a row is no longer written when the old URL is also the new one (the same id
+  and alias by chance - the page is served as it is), and the report counts old events whose URL already shows
+  another DinkyCal event (same id and alias, so the redirect cannot fire; usually another date of the same
+  tour). No schema change.
+
 ## 1.1.0 - 2026-10-11
 
 - Added search-engine friendly URLs: the component now has a Joomla router. An event is

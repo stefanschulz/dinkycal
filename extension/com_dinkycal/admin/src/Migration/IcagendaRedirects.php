@@ -140,10 +140,22 @@ final class IcagendaRedirects
      */
     public function plan(array $prefixes, \Closure $eventUrl, ?string $listUrl, string $today, string $oldBase = ''): array
     {
-        $stats = ['source_events' => 0, 'unmapped_events' => 0, 'events' => 0, 'dates' => 0, 'lists' => 0];
+        $stats = ['source_events' => 0, 'unmapped_events' => 0, 'events' => 0, 'dates' => 0, 'lists' => 0, 'same' => 0, 'shadowed' => 0];
         $rows  = [];
 
-        $mapped   = $this->mappedEvents();
+        // An old URL that is also the new one (same id and alias by chance) is served as it is - no row.
+        $add = static function (string $kind, string $old, string $new, string $statKey) use (&$rows, &$stats): void {
+            if (rtrim((string) parse_url($new, PHP_URL_PATH), '/') === $old) {
+                ++$stats['same'];
+
+                return;
+            }
+
+            $rows[] = ['kind' => $kind, 'old' => $old, 'new' => $new];
+            ++$stats[$statKey];
+        };
+
+        $mapped  = $this->mappedEvents();
         $planner  = new IcagendaPlanner($this->db);
         $urls     = [];
         $segments = static fn (int $id, string $alias): string => $id . ($alias !== '' ? '-' . $alias : '');
@@ -167,8 +179,16 @@ final class IcagendaRedirects
                 continue;
             }
 
-            $default = $this->pickDefault($targets, $today);
-            $segment = $segments($sourceId, trim((string) $row['alias']));
+            $default  = $this->pickDefault($targets, $today);
+            $oldAlias = trim((string) $row['alias']);
+            $segment  = $segments($sourceId, $oldAlias);
+
+            // The DinkyCal event with the old id and the very same alias answers the old URL itself, so the
+            // redirect can never fire: only a hint (typically another date of the same tour).
+            if (isset($aliases[$sourceId]) && $aliases[$sourceId] === $oldAlias && !\in_array($sourceId, array_column($targets, 'id'), true)) {
+                ++$stats['shadowed'];
+            }
+
             $dates   = [];
 
             foreach ($planner->urlDates($row) as $day) {
@@ -178,12 +198,10 @@ final class IcagendaRedirects
             foreach ($prefixes as $prefix) {
                 $base = $oldBase . ($prefix === '' ? '' : '/' . $prefix) . '/' . $segment;
 
-                $rows[] = ['kind' => 'event', 'old' => $base, 'new' => $urls[$default['id']] ??= $eventUrl($default['id'], $default['alias'])];
-                ++$stats['events'];
+                $add('event', $base, $urls[$default['id']] ??= $eventUrl($default['id'], $default['alias']), 'events');
 
                 foreach ($dates as $stamp => $target) {
-                    $rows[] = ['kind' => 'date', 'old' => $base . '/' . $stamp, 'new' => $urls[$target['id']] ??= $eventUrl($target['id'], $target['alias'])];
-                    ++$stats['dates'];
+                    $add('date', $base . '/' . $stamp, $urls[$target['id']] ??= $eventUrl($target['id'], $target['alias']), 'dates');
                 }
             }
         }
@@ -197,8 +215,7 @@ final class IcagendaRedirects
                     continue;
                 }
 
-                $rows[] = ['kind' => 'list', 'old' => $oldBase . '/' . $prefix, 'new' => $listUrl];
-                ++$stats['lists'];
+                $add('list', $oldBase . '/' . $prefix, $listUrl, 'lists');
             }
         }
 
@@ -316,6 +333,24 @@ final class IcagendaRedirects
         }
 
         return $mapped;
+    }
+
+    /** @return array<int, string> alias of every DinkyCal event by id */
+    private function eventAliases(): array
+    {
+        $this->db->setQuery(
+            $this->db->createQuery()
+                ->select($this->db->quoteName(['id', 'alias']))
+                ->from($this->db->quoteName('#__dinkycal_events'))
+        );
+
+        $aliases = [];
+
+        foreach ($this->db->loadAssocList() ?: [] as $row) {
+            $aliases[(int) $row['id']] = (string) $row['alias'];
+        }
+
+        return $aliases;
     }
 
     /** The URL without a date shows the next date of a tour (the last one when all are over). */

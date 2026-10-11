@@ -293,6 +293,10 @@ Joomla-Komponente „Weiterleitungen“ an, die die alten Termin-Adressen mit **
 - Das Plugin **System – Weiterleitung** muss aktiviert sein (der Abschnitt warnt sonst); die Einträge greifen
   nur, wenn die alte Adresse 404 liefert. Parameter der alten Listenansicht (`filter_category`, `filter_from`) werden
   nicht umgeleitet.
+- Stimmen alte und neue Adresse zufällig überein (gleiche ID und gleicher Alias), entsteht keine Zeile, die
+  Seite wird ja ausgeliefert. Der Bericht zählt außerdem alte Termine, deren Adresse schon einen anderen
+  DinkyCal-Termin zeigt (gleiche ID und gleicher Alias, meist ein anderes Datum derselben Tour): dort kann keine
+  Weiterleitung greifen.
 - Wiederholbar: eigene Einträge werden aktualisiert (z. B. nach geänderten Menüpunkten), von Hand angelegte oder
   geänderte bleiben unberührt, eine vom Plugin gesammelte, noch leere Adresse wird ergänzt.
 
