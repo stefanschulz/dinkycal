@@ -11,6 +11,13 @@ venues) are in [.doc/entwicklungsplan.md](.doc/entwicklungsplan.md). Database ch
 stay in `admin/sql/updates/mysql/` for installations that ran them; a new installation uses
 `install.mysql.sql`. `mod_dinkycal`, `plg_content_dinkycal` and `plg_finder_dinkycal` are 1.0.0 as well.
 
+- Release packaging: one package `pkg_dinkycal-<version>.zip` (component, module, both plugins and
+  `LICENSE.txt`) built by `build/release.php`, with SHA-256/384/512 files and the `update.xml` for the update
+  server `https://www.the-loom.de/extensions/dinkycal/` (the placeholder URLs in the four manifests are
+  gone: the package carries the update server). Author, copyright and licence in the manifests now read
+  "The Loom / Stefan Schulz" and GPL version 3 or later, matching the `LICENSE` text and the sibling extensions;
+  the package ships the licence as `LICENSE.txt`.
+
 - Added the DinkyCal logo and mark (`.design/logo.svg`, `.design/mark.svg`, shipped in
   `media/com_dinkycal/images/`): the mark titles every backend page (single-colour mask that follows
   Atum's light/dark mode), the logo is the extension icon (`<icon>` in the manifest), the sidebar entry

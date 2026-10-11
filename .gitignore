@@ -706,5 +706,6 @@
 
 # DinkyCal project-specific
 /dist/
+/.releases/
 /.docker/.env
 /.idea/

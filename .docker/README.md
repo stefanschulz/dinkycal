@@ -43,6 +43,7 @@ into Windows paths).
    ```
 
    → one zip per extension, e.g. `dist/com_dinkycal.zip`, `dist/mod_dinkycal.zip`
+   (the release package with all four is built by `php build/release.php`, see the top-level README)
 
 2. Install each into the running instance (`com_dinkycal` first - `mod_dinkycal`
    depends on it):

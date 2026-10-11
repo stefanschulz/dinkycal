@@ -1,14 +1,16 @@
 <?php
 
 /**
- * Zips each extension/<name> directory into dist/<name>.zip, ready for
- * `php cli/joomla.php extension:install --path=...` or upload via the
- * Joomla Extension Manager.
+ * Development build: zips each extension/<name> directory into dist/<name>.zip, ready for
+ * `php cli/joomla.php extension:install --path=...` or upload via the Joomla Extension Manager.
+ * The release (one package with all four extensions) is built by release.php.
  */
 
-$root       = dirname(__DIR__);
-$extRoot    = $root . '/extension';
-$distDir    = $root . '/dist';
+require __DIR__ . '/zip.php';
+
+$root    = dirname(__DIR__);
+$extRoot = $root . '/extension';
+$distDir = $root . '/dist';
 
 if (!is_dir($extRoot)) {
     fwrite(STDERR, "Extension source directory not found: {$extRoot}\n");
@@ -28,41 +30,9 @@ if (!$extensions) {
 }
 
 foreach ($extensions as $source) {
-    $name    = basename($source);
-    $zipPath = $distDir . '/' . $name . '.zip';
-
-    if (file_exists($zipPath)) {
-        unlink($zipPath);
-    }
-
-    $zip = new ZipArchive();
-
-    if ($zip->open($zipPath, ZipArchive::CREATE) !== true) {
-        fwrite(STDERR, "Could not create zip: {$zipPath}\n");
-        exit(1);
-    }
-
-    $iterator = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
-        RecursiveIteratorIterator::SELF_FIRST
-    );
-
-    $fileCount = 0;
-
-    foreach ($iterator as $item) {
-        $localPath = substr($item->getPathname(), strlen($source) + 1);
-        $localPath = str_replace('\\', '/', $localPath);
-
-        if ($item->isDir()) {
-            $zip->addEmptyDir($localPath);
-            continue;
-        }
-
-        $zip->addFile($item->getPathname(), $localPath);
-        $fileCount++;
-    }
-
-    $zip->close();
+    $name      = basename($source);
+    $zipPath   = $distDir . '/' . $name . '.zip';
+    $fileCount = dinkycalZipDirectory($source, $zipPath);
 
     echo "Packaged {$fileCount} files into {$zipPath}\n";
 }

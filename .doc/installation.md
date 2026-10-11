@@ -10,20 +10,20 @@ dafür siehe [../.docker/README.md](../.docker/README.md)).
 - MySQL/MariaDB (die einzige aktuell unterstützte Datenbank, siehe
   `sql/install.mysql.sql`)
 
-## Installationsreihenfolge
+## Installation
 
-`mod_dinkycal` und `plg_content_dinkycal` greifen auf Modelle von
-`com_dinkycal` zurück, daher zuerst die Komponente installieren:
+Ein einziges ZIP enthält alles: **`pkg_dinkycal-<Version>.zip`** – Erweiterungen → Verwalten →
+Hochladen & installieren. Das Paket installiert in der richtigen Reihenfolge
 
-1. **`com_dinkycal.zip`** – Erweiterungen → Verwalten → Hochladen & installieren.
-   Legt die Datenbanktabellen an und richtet die Backend-Menüpunkte
-   "Termine"/"Kategorien" ein.
-2. **`mod_dinkycal.zip`** (optional) – nur nötig, wenn Terminlisten in
-   Modulpositionen angezeigt werden sollen.
-3. **`plg_content_dinkycal.zip`** (optional) – nur nötig, wenn
-   `{dinkycal ...}`-Tags in Artikeln/Custom Fields verwendet werden sollen.
-4. **`plg_finder_dinkycal.zip`** (optional) – nur nötig, wenn Termine über
-   Joomlas Smart Search (com_finder) durchsuchbar sein sollen.
+1. die Komponente **`com_dinkycal`** (legt die Datenbanktabellen an und richtet die Backend-Menüpunkte ein),
+2. das Modul **`mod_dinkycal`** (Terminlisten in Modulpositionen),
+3. das Content-Plugin **`plg_content_dinkycal`** (`{dinkycal ...}`-Tags in Artikeln/Custom Fields),
+4. das Smart-Search-Plugin **`plg_finder_dinkycal`** (Termine über Joomlas Suche).
+
+Modul und Plugins muss man nicht benutzen – ein nicht angelegtes Modul und ein deaktiviertes Plugin
+kosten nichts. Die einzelnen ZIPs gibt es nur für die Entwicklung (`php build/package.php`, siehe
+[../.docker/README.md](../.docker/README.md)); `mod_dinkycal` und `plg_content_dinkycal` greifen auf Modelle von
+`com_dinkycal` zurück, deshalb dort zuerst die Komponente.
 
 ## Nach der Installation
 
@@ -277,10 +277,8 @@ der Website erforderlich sein.
 
 ## Updates
 
-Alle drei Erweiterungen deklarieren bereits einen `<updateservers>`-Eintrag
-für die automatische Update-Prüfung im Erweiterungsmanager, dieser zeigt
-aber aktuell auf eine Platzhalter-URL (noch kein Update-Feed gehostet) –
-"Auf Updates prüfen" meldet daher vorerst nur einen Abruffehler, das
-Ergebnis kann ignoriert werden. Siehe
-[update-feed-template.xml](update-feed-template.xml) für das Feed-Format,
-das später unter der echten URL bereitgestellt werden muss.
+Das Paket meldet sich beim Update-Server `https://www.the-loom.de/extensions/dinkycal/update.xml` an.
+„Erweiterungen → Aktualisieren → Auf Updates prüfen" findet neue Versionen und installiert sie als Ganzes
+(Komponente, Modul und beide Plugins). Die Datenbank wird dabei über die Update-Skripte in
+`admin/sql/updates/mysql/` mitgezogen. Der Feed prüft Joomla-6 und PHP 8.3 als Mindestvoraussetzung und
+liefert Prüfsummen (SHA-256/384/512) für den Download mit.

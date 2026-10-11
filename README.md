@@ -5,3 +5,21 @@ Slim Joomla 6 component to manage and display calendar / event entries (version 
 with OpenStreetMap map, event list with search and month grouping, notice badges, tours, module, content
 plugin, Smart Search plugin, JSON/ZIP and iCalendar export, import and an iCagenda migration.
 See [.doc/installation.md](.doc/installation.md) and [CHANGELOG.md](CHANGELOG.md).
+
+## Build and release
+
+```
+php build/package.php   # development: one zip per extension in dist/
+php build/release.php   # release: .releases/pkg_dinkycal-<version>.zip + .sha256/.sha384/.sha512 + update.xml
+```
+
+`release.php` zips the component, module and both plugins, wraps them with `pkg_dinkycal.xml` (and the licence as `LICENSE.txt`)
+into one Joomla package and writes the update feed. `.releases/` is not versioned. To release a version:
+
+1. Set the same `<version>` in `extension/com_dinkycal/dinkycal.xml` and `pkg_dinkycal.xml` (and in the module/plugin
+   manifests if they changed); add the version to `CHANGELOG.md`.
+2. Run `php build/release.php` (it stops when the two versions differ) and install the package on a test site.
+3. Upload `pkg_dinkycal-<version>.zip`, its three hash files and `update.xml` to
+   `https://www.the-loom.de/extensions/dinkycal/`. `update.xml` always describes the newest release only; older zips stay on the server.
+4. Commit and tag: `git tag -a v<version> -m "DinkyCal <version>"`.
+

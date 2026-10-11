@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>DinkyCal</name>
+    <packagename>dinkycal</packagename>
+    <version>1.0.0</version>
+    <author>The Loom / Stefan Schulz</author>
+    <authorEmail>schulz@the-loom.de</authorEmail>
+    <authorUrl>https://www.the-loom.de</authorUrl>
+    <creationDate>2026-10</creationDate>
+    <copyright>Copyright (C) 2026 The Loom / Stefan Schulz. All rights reserved.</copyright>
+    <license>GNU General Public License version 3 or later; see LICENSE.txt</license>
+    <description>A slim event calendar for Joomla 6: events with categories, venues and an OpenStreetMap map, an event list with search, a module, a content plugin, Smart Search, JSON/ZIP and iCalendar export, import and a migration from iCagenda.</description>
+
+    <files>
+        <file type="component" id="com_dinkycal">com_dinkycal.zip</file>
+        <file type="module" id="mod_dinkycal" client="site">mod_dinkycal.zip</file>
+        <file type="plugin" id="dinkycal" group="content">plg_content_dinkycal.zip</file>
+        <file type="plugin" id="dinkycal" group="finder">plg_finder_dinkycal.zip</file>
+    </files>
+
+    <updateservers>
+        <server type="extension" priority="1" name="DinkyCal">https://www.the-loom.de/extensions/dinkycal/update.xml</server>
+    </updateservers>
+</extension>
