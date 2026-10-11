@@ -1,7 +1,7 @@
 # DinkyCal – Entwicklungsplan
 
-Stand: 2026-09-15
-Status: Planung, Entwicklung noch nicht begonnen
+Stand: 2026-10-11
+Status: Version 1.0.0 umgesetzt (Meilensteine M0–M9 und die Ausbauten unten); noch nicht live
 
 ## Ausgangslage
 

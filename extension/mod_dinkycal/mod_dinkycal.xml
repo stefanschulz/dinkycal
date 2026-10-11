@@ -2,7 +2,7 @@
 <extension type="module" client="site" method="upgrade">
     <name>mod_dinkycal</name>
     <author>Stefan Schulz</author>
-    <creationDate>2026-09</creationDate>
+    <creationDate>2026-10</creationDate>
     <copyright>(C) 2026 Stefan Schulz</copyright>
     <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
     <version>1.0.0</version>

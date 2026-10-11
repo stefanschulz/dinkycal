@@ -1,10 +1,15 @@
 # Changelog
 
 Versions follow the `com_dinkycal` manifest and its schema update scripts
-(`extension/com_dinkycal/admin/sql/updates/mysql/`). Milestones M0–M9 (component
-skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwicklungsplan.md).
+(`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
-## Unreleased
+## 1.0.0 - 2026-10-11
+
+First release. Everything below this heading is new since the development builds; the earlier
+development versions (0.x) are listed further down, the milestones M0-M9 (component skeleton up to
+venues) are in [.doc/entwicklungsplan.md](.doc/entwicklungsplan.md). Database changes of the 0.x builds
+stay in `admin/sql/updates/mysql/` for installations that ran them; a new installation uses
+`install.mysql.sql`. `mod_dinkycal`, `plg_content_dinkycal` and `plg_finder_dinkycal` are 1.0.0 as well.
 
 - Added the DinkyCal logo and mark (`.design/logo.svg`, `.design/mark.svg`, shipped in
   `media/com_dinkycal/images/`): the mark titles every backend page (single-colour mask that follows
@@ -80,7 +85,9 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
   Event cards in the list, the module and the content plugin carry a `data-date` attribute
   (`YYYY-MM-DD`, the start date) for scripting.
 
-## 0.9.0
+## Development versions before 1.0.0
+
+### 0.9.0
 
 - Added a composite index `(published, date_to)` on `#__dinkycal_events`. The frontend
   list, the module and the shortcode filter on exactly these columns; on 518 events this
@@ -89,12 +96,12 @@ skeleton up to venues) are described in [.doc/entwicklungsplan.md](.doc/entwickl
   wildcards and matched every row. They are now matched literally (spaces still act as
   wildcards between words).
 
-## 0.8.0
+### 0.8.0
 
 - Added the iCagenda migration (`view=migration`): dry run and repeatable import of
   events, categories and places straight from the iCagenda tables. Progress is tracked in
   the new table `#__dinkycal_migration_map`. See `.doc/installation.md`.
 
-## 0.7.0
+### 0.7.0
 
 - Added an optional `link` field (website/ticket link) to events.
