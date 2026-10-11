@@ -45,6 +45,9 @@ class HtmlView extends BaseHtmlView
     /** Whether each event shows its picture as a thumbnail (menu item option, default off). */
     protected bool $showImage = false;
 
+    /** Whether each event gets a "Details" link of its own (menu item option, default off). */
+    protected bool $showDetails = false;
+
     /** Whether the page links below the list are shown (menu item option, default on). */
     protected bool $showPagination = true;
 
@@ -137,6 +140,7 @@ class HtmlView extends BaseHtmlView
 
         $this->groupByMonth = $menu === null || (bool) $menu->getParams()->get('group_by_month', 1);
         $this->showImage    = $menu !== null && (bool) $menu->getParams()->get('show_image', 0);
+        $this->showDetails  = $menu !== null && (bool) $menu->getParams()->get('show_details', 0);
         $this->groups       = [];
 
         foreach ($this->items as $item) {

@@ -26,6 +26,7 @@ $showDate       = (bool) $params->get('show_date', 1);
 $showCategory   = (bool) $params->get('show_category', 1);
 $showLocation   = (bool) $params->get('show_location', 1);
 $showImage      = (bool) $params->get('show_image', 0);
+$showDetails    = (bool) $params->get('show_details', 0);
 $dateFormat     = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
 
 // getDocument() is only on the narrower CMSWebApplicationInterface, not the broad
@@ -75,6 +76,12 @@ if ($app instanceof CMSWebApplicationInterface) {
             <?php endif; ?>
             <?php if ($showLocation && $item->location) : ?>
                 <div class="dinkycal-event-location"><?php echo htmlspecialchars($item->location, ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php endif; ?>
+            <?php if ($showDetails) : ?>
+                <div class="dinkycal-event-more">
+                    <a class="dinkycal-event-details" href="<?php echo $item->link; ?>"
+                        aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_DINKYCAL_EVENT_DETAILS_OF', $item->title), ENT_QUOTES, 'UTF-8'); ?>"><?php echo Text::_('COM_DINKYCAL_EVENT_DETAILS'); ?></a>
+                </div>
             <?php endif; ?>
         </li>
     <?php endforeach; ?>

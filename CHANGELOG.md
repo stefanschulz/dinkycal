@@ -3,6 +3,13 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.3.0 - 2026-10-11
+
+- Added the option **Show details link** (event list menu items, both types, and the module; off by default): a "Details"
+  link below each event that leads to the event page (`.dinkycal-event-more > a.dinkycal-event-details`, with an
+  `aria-label` naming the event), for templates and sites that had a details button in the iCagenda list. The
+  title stays a link in any case.
+
 ## 1.2.1 - 2026-10-11
 
 - Fixed: the event list ignored the menu item's "Show Page Heading" and "Page Heading" options and always showed the

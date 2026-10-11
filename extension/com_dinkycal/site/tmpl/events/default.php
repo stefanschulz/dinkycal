@@ -81,6 +81,12 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
                             <?php if ($item->location) : ?>
                                 <div class="dinkycal-event-location"><?php echo $this->escape($item->location); ?></div>
                             <?php endif; ?>
+                            <?php if ($this->showDetails) : ?>
+                                <div class="dinkycal-event-more">
+                                    <a class="dinkycal-event-details" href="<?php echo Route::_(RouteHelper::event((int) $item->id, (string) $item->alias)); ?>"
+                                        aria-label="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_EVENT_DETAILS_OF', $item->title)); ?>"><?php echo Text::_('COM_DINKYCAL_EVENT_DETAILS'); ?></a>
+                                </div>
+                            <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>
