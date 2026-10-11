@@ -25,6 +25,7 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
   iCagenda menu items and can be edited; the targets are built by the site router, so they follow the DinkyCal
   menu items whatever they are called. With a dry run, repeatable (own entries are updated, hand-made ones kept),
   and a warning when the "System - Redirect" plugin is off.
+- Added the checklist for the switch from iCagenda (`.doc/umstieg-icagenda.md`).
 - No schema change (still 0.13.0).
 
 ## 1.0.0 - 2026-10-11

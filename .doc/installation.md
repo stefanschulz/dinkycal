@@ -238,6 +238,8 @@ und Kategorien direkt aus der Datenbank (iCagenda hat keine Exportfunktion). Auf
 Seite **Export / Import** erscheint dafür die Registerkarte **iCagenda-Migration** (nur für
 Super User / `core.admin`, nur solange die iCagenda-Tabellen existieren). **Wichtig:** zuerst migrieren,
 dann iCagenda deinstallieren – die Deinstallation löscht dessen Tabellen.
+Den ganzen Umstieg (Vorbereitung, Menüpunkte, Suche, Weiterleitungen, Go-live) beschreibt die
+[Umstiegs-Checkliste](umstieg-icagenda.md).
 
 Die Seite bietet **Analysieren** (Trockenlauf, schreibt nichts, zeigt Zahlen und Hinweise) und
 **Jetzt importieren**. Umwandlung:
