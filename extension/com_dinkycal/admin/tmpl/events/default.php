@@ -26,7 +26,8 @@ $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_form
                         <?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?>
                     </div>
                 <?php else : ?>
-                    <table class="table" id="eventList">
+                    <table class="table" id="eventList"
+                        data-venue-confirm="<?php echo $this->escape(Text::_('COM_DINKYCAL_BATCH_VENUE_CONFIRM')); ?>">
                         <caption class="visually-hidden">
                             <?php echo Text::_('COM_DINKYCAL_EVENTS_TABLE_CAPTION'); ?>,
                             <span id="orderedBy"><?php echo Text::_('JGLOBAL_SORTED_BY'); ?> </span>,
@@ -46,6 +47,9 @@ $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_form
                                 <th scope="col" class="w-15 d-none d-md-table-cell">
                                     <?php echo Text::_('COM_DINKYCAL_FIELD_CATEGORY_LABEL'); ?>
                                 </th>
+                                <th scope="col" class="w-15 d-none d-lg-table-cell">
+                                    <?php echo Text::_('COM_DINKYCAL_EVENTS_COL_VENUE'); ?>
+                                </th>
                                 <th scope="col" class="w-15 d-none d-md-table-cell">
                                     <?php echo HTMLHelper::_('searchtools.sort', 'COM_DINKYCAL_FIELD_DATE_FROM_LABEL', 'a.date_from', $listDirn, $listOrder); ?>
                                 </th>
@@ -60,7 +64,8 @@ $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_form
                                 $canCheckin = $user->authorise('core.manage', 'com_checkin') || $item->checked_out == $userId || is_null($item->checked_out);
                                 $canChange  = $user->authorise('core.edit.state', 'com_dinkycal') && $canCheckin;
                                 ?>
-                                <tr class="row<?php echo $i % 2; ?>">
+                                <?php // The free-text place a batch "set venue" would replace (see admin-events.js). ?>
+                                <tr class="row<?php echo $i % 2; ?>"<?php echo !$item->venue_id && ($item->location !== '' || $item->address !== '') ? ' data-freetext="1"' : ''; ?>>
                                     <td class="text-center">
                                         <?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $item->title); ?>
                                     </td>
@@ -90,6 +95,13 @@ $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_form
                                     </th>
                                     <td class="small d-none d-md-table-cell">
                                         <?php echo $item->category_title ? $this->escape($item->category_title) : Text::_('COM_DINKYCAL_FIELD_CATEGORY_NONE'); ?>
+                                    </td>
+                                    <td class="small d-none d-lg-table-cell">
+                                        <?php if ($item->venue_title) : ?>
+                                            <?php echo $this->escape($item->venue_title); ?>
+                                        <?php elseif ($item->location !== '') : ?>
+                                            <span class="fst-italic text-muted" title="<?php echo $this->escape(Text::_('COM_DINKYCAL_EVENTS_FREE_TEXT_VENUE')); ?>"><?php echo $this->escape($item->location); ?></span>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="small d-none d-md-table-cell">
                                         <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>

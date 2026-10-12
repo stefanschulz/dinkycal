@@ -15,6 +15,12 @@ class HtmlView extends AbstractListView
     /** Published categories keyed by id, for the batch "set category" dropdown. */
     public array $categories = [];
 
+    /** @var array<int, string> Venues keyed by id, for the batch "set venue" list */
+    public array $venues = [];
+
+    /** @var array<string, string> Existing tours (key => label), for the batch "add to a tour" list */
+    public array $tours = [];
+
     /** @return EventsModel */
     public function getModel($name = null)
     {
@@ -44,6 +50,11 @@ class HtmlView extends AbstractListView
     {
         /** @var EventsModel $model */
         $this->categories = $model->getCategoryOptions();
+        $this->venues     = $model->getVenueOptions();
+        $this->tours      = $model->getTourOptions();
+
+        $this->getDocument()->getWebAssetManager()
+            ->registerAndUseScript('com_dinkycal.admin-events', 'com_dinkycal/admin-events.js', [], ['defer' => true]);
     }
 
     protected function addExtraStatusGroupButtons(Toolbar $childBar, object $canDo): void

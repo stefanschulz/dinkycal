@@ -26,7 +26,29 @@ use Joomla\CMS\Language\Text;
                 <option value=""><?php echo Text::_('COM_DINKYCAL_BATCH_TOUR_NONE'); ?></option>
                 <option value="group"><?php echo Text::_('COM_DINKYCAL_BATCH_TOUR_GROUP'); ?></option>
                 <option value="ungroup"><?php echo Text::_('COM_DINKYCAL_BATCH_TOUR_UNGROUP'); ?></option>
+                <?php if ($this->tours) : ?>
+                    <optgroup label="<?php echo $this->escape(Text::_('COM_DINKYCAL_BATCH_TOUR_JOIN_GROUP')); ?>">
+                        <?php foreach ($this->tours as $key => $label) : ?>
+                            <option value="<?php echo $this->escape($key); ?>"><?php echo $this->escape($label); ?></option>
+                        <?php endforeach; ?>
+                    </optgroup>
+                <?php endif; ?>
             </select>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="form-group col-md-12">
+            <label for="batch-venue-search"><?php echo Text::_('COM_DINKYCAL_BATCH_VENUE_LABEL'); ?></label>
+            <input type="search" class="form-control mb-1" id="batch-venue-search" autocomplete="off"
+                placeholder="<?php echo $this->escape(Text::_('COM_DINKYCAL_BATCH_VENUE_SEARCH')); ?>">
+            <select class="form-select" name="batch[venue_id]" id="batch-venue-id" size="7">
+                <option value="" selected><?php echo Text::_('COM_DINKYCAL_BATCH_VENUE_NONE'); ?></option>
+                <option value="remove"><?php echo Text::_('COM_DINKYCAL_BATCH_VENUE_REMOVE'); ?></option>
+                <?php foreach ($this->venues as $id => $label) : ?>
+                    <option value="<?php echo (int) $id; ?>"><?php echo $this->escape($label); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <div class="form-text"><?php echo Text::_('COM_DINKYCAL_BATCH_VENUE_HELP'); ?></div>
         </div>
     </div>
 </div>

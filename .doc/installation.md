@@ -82,7 +82,13 @@ Datensatz). So entsteht eine Tour:
 - **Stapel → Tour** in der Terminliste: die ausgewählten Termine zu einer Tour machen (gehört einer
   von ihnen schon zu einer, treten die anderen ihr bei) oder aus ihren Touren entfernen.
 - Im Termin-Formular zeigt das Register **Tour** die übrigen Termine der Tour (Links zum Bearbeiten);
-  **Aus der Tour entfernen** nimmt diesen Termin beim Speichern heraus.
+  **Aus der Tour entfernen** nimmt diesen Termin beim Speichern heraus. **Zu einer Tour hinzufügen**
+  macht ihn zu einem weiteren Datum einer **vorhandenen** Tour (Auswahl mit Suche durch Tippen, beschriftet
+  mit Titel, Anzahl und Zeitraum); er behält dabei alle eigenen Daten.
+- **Stapel → Tour → „Zu bestehender Tour hinzufügen“** macht dasselbe für mehrere markierte Termine.
+  Bleibt von einer Tour nur ein Termin übrig, ist es keine Tour mehr und er wird freigegeben.
+- In der Terminliste findet **Filter → Tour → „Ohne Tour“** die losen Termine; die Sortierung „Tour“
+  stellt die Termine einer Tour nebeneinander.
 - Die **iCagenda-Migration** macht aus den Kopien eines iCagenda-Termins mit mehreren Daten eine Tour.
   Der Export als Archiv nimmt den Schlüssel mit, der Import übernimmt ihn.
 
@@ -152,6 +158,20 @@ der Terminliste des Backends steht das Badge neben dem Titel. Das Feld **Eigener
 (erscheint, sobald ein Hinweis gewählt ist) ersetzt den Standardtext, z. B. „Abgesagt wegen
 Krankheit“. Soll ein Termin gar nicht mehr erscheinen, wie gewohnt depublizieren. Die Suche
 (Smart Search) behandelt Termine mit Hinweis wie alle anderen.
+
+## Terminliste im Backend: Ort, Filter und Stapel
+
+Die Terminliste zeigt eine Spalte **Ort** (der Veranstaltungsort, sonst der Freitext-Ort kursiv). Die **Suche**
+findet Titel, Freitext-Ort und Namen des Veranstaltungsortes (`id:12` findet einen Termin). **Filter → Ort** (mit
+Suche durch Tippen) wählt einen Ort, „Mit Veranstaltungsort“ oder „Ohne Veranstaltungsort (nur Freitext)“.
+
+In der Stapelverarbeitung setzt **Veranstaltungsort** (Suchfeld und Liste) den Ort der markierten Termine; ihr Freitext-Ort
+und ihre Adresse werden dabei ersetzt, die Rückfrage nennt vorher, wie viele Termine das betrifft. **Veranstaltungsort
+entfernen** löst den Ort, übernimmt aber seinen Namen und seine Adresse als Freitext. Wie bei der Kategorie und der Tour
+gilt: Der Suchindex wird bei Stapelaktionen nicht sofort nachgeführt (siehe „Smart Search“).
+
+Im Termin-Formular ist die Auswahl des Veranstaltungsortes eine Auswahl mit Suche durch Tippen (Name und Anfang
+der Adresse); die Schaltfläche „Als Veranstaltungsort übernehmen“ legt aus dem Freitext einen neuen Ort an und wählt ihn.
 
 ## Termin-Archiv (vergangene Termine)
 

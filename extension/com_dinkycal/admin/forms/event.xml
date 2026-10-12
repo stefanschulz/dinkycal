@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<form>
+<form addfieldprefix="Dinkycal\Component\Dinkycal\Administrator\Field">
     <fieldset name="details">
         <field
             name="id"
@@ -70,6 +70,17 @@
         />
 
         <field
+            name="join_tour"
+            type="tour"
+            label="COM_DINKYCAL_FIELD_JOIN_TOUR_LABEL"
+            description="COM_DINKYCAL_FIELD_JOIN_TOUR_DESC"
+            layout="joomla.form.field.list-fancy-select"
+            filter="string"
+        >
+            <option value="">COM_DINKYCAL_FIELD_JOIN_TOUR_NONE</option>
+        </field>
+
+        <field
             name="date_from"
             type="calendar"
             label="COM_DINKYCAL_FIELD_DATE_FROM_LABEL"
@@ -107,10 +118,11 @@
             type="sql"
             label="COM_DINKYCAL_FIELD_VENUE_LABEL"
             description="COM_DINKYCAL_FIELD_VENUE_DESC"
-            sql_select="id AS value, title AS venue_id"
+            sql_select="id AS value, CONCAT_WS(' - ', title, NULLIF(LEFT(address, 60), '')) AS venue_id"
             sql_from="#__dinkycal_venues"
             sql_where="published = 1"
             sql_order="title ASC"
+            layout="joomla.form.field.list-fancy-select"
         >
             <option value="">COM_DINKYCAL_FIELD_VENUE_NONE</option>
         </field>

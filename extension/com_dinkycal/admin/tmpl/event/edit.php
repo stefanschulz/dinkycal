@@ -137,6 +137,7 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
                     <p><?php echo Text::_('COM_DINKYCAL_TOUR_NONE'); ?></p>
                     <p class="text-muted"><?php echo Text::_('COM_DINKYCAL_TOUR_HOWTO'); ?></p>
                 <?php endif; ?>
+                <?php echo $this->form->renderField('join_tour'); ?>
             </div>
         </div>
         <?php echo HTMLHelper::_('uitab.endTab'); ?>

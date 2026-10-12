@@ -3,6 +3,21 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.4.0 - 2026-10-12
+
+Backend usability, from notes taken while switching empulsiv.de over (plan: `.doc/ux-verbesserungen-plan.md`). No
+schema change, nothing changes on the front end.
+
+- **Tours:** an event can be added to an **existing** tour - in the event form (Tour tab, "Add to a tour": a searchable
+  list of the tours with title, number of dates and date span) and in the batch ("Add to an existing tour"). The event
+  keeps all its own data. A tour with a single date left is released automatically. New list filter **Tour**
+  (in a tour / without a tour) and sort option "Tour".
+- **Venues:** the venue list of the event form is a searchable select (name and start of the address); "Save as venue"
+  works with it. Event list: new **Venue** column, **Venue** filter (one venue, with a venue, without a venue), the search
+  also looks in the free-text place and the venue's name. Batch: **Venue** sets the venue of the selected events (their
+  free text is replaced; the confirmation says how many events that affects) or removes it while keeping name and address as
+  free text.
+
 ## 1.3.0 - 2026-10-11
 
 - Added the option **Show details link** (event list menu items, both types, and the module; off by default): a "Details"

@@ -4,6 +4,8 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Model;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\Helper\TourHelper;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\ParameterType;
@@ -20,16 +22,66 @@ class EventModel extends AdminModel
     protected $batch_commands = [
         'category_id' => 'batchCategory',
         'tour'        => 'batchTour',
+        'venue_id'    => 'batchVenue',
     ];
 
     public function save($data)
     {
-        // "Leave the tour" is a form-only switch (there is no column of that name).
+        // "Leave the tour" and "Add to a tour" are form-only fields (there are no columns of these names).
+        $join = (string) ($data['join_tour'] ?? '');
+
+        unset($data['join_tour']);
+
         if (!empty($data['leave_tour'])) {
             $data['tour'] = '';
+        } elseif ($join !== '' && $this->tourExists($join)) {
+            // Only an existing tour can be joined: a made-up key would start a tour of one.
+            $data['tour'] = $join;
         }
 
-        return parent::save($data);
+        $saved = parent::save($data);
+
+        if ($saved) {
+            $this->dissolveSingleTours();
+        }
+
+        return $saved;
+    }
+
+    private function tourExists(string $tour): bool
+    {
+        if (preg_match(TourHelper::KEY_PATTERN, $tour) !== 1) {
+            return false;
+        }
+
+        $db = $this->getDatabase();
+
+        $db->setQuery(
+            $db->createQuery()
+                ->select('1')
+                ->from($db->quoteName('#__dinkycal_events'))
+                ->where($db->quoteName('tour') . ' = :tour')
+                ->bind(':tour', $tour)
+                ->setLimit(1)
+        );
+
+        return (bool) $db->loadResult();
+    }
+
+    /** A tour of one date is none: whoever stayed behind when the others left it is released too. */
+    private function dissolveSingleTours(): void
+    {
+        $db = $this->getDatabase();
+        $t  = $db->quoteName('tour');
+        $e  = $db->quoteName('#__dinkycal_events');
+
+        $db->setQuery(
+            'UPDATE ' . $e . ' SET ' . $t . ' = ' . $db->quote('')
+            . ' WHERE ' . $t . ' <> ' . $db->quote('') . ' AND ' . $t . ' IN ('
+            . 'SELECT ' . $t . ' FROM (SELECT ' . $t . ' FROM ' . $e . ' WHERE ' . $t . ' <> ' . $db->quote('')
+            . ' GROUP BY ' . $t . ' HAVING COUNT(*) = 1) AS ' . $db->quoteName('single_tours') . ')'
+        );
+        $db->execute();
     }
 
     /**
@@ -111,6 +163,22 @@ class EventModel extends AdminModel
 
         if ($value === 'ungroup') {
             $this->setTour($pks, '');
+            $this->dissolveSingleTours();
+            $this->cleanCache();
+
+            return true;
+        }
+
+        // An existing tour picked from the list: the selected events become further dates of it.
+        if (preg_match(TourHelper::KEY_PATTERN, (string) $value) === 1) {
+            if (!$this->tourExists((string) $value)) {
+                $this->setError(Text::_('COM_DINKYCAL_BATCH_TOUR_INVALID'));
+
+                return false;
+            }
+
+            $this->setTour($pks, (string) $value);
+            $this->dissolveSingleTours();
             $this->cleanCache();
 
             return true;
@@ -131,6 +199,85 @@ class EventModel extends AdminModel
         );
 
         $this->setTour($pks, (string) ($db->loadResult() ?: self::newTourKey()));
+        $this->dissolveSingleTours();
+        $this->cleanCache();
+
+        return true;
+    }
+
+    /**
+     * Batch: a number sets that venue on the selected events (their free-text place and address are
+     * cleared - the venue replaces them), "remove" detaches the venue but keeps its name and address
+     * as the event's free text, so nothing is lost.
+     */
+    protected function batchVenue($value, $pks, $contexts): bool
+    {
+        if (!$this->user->authorise('core.edit', 'com_dinkycal')) {
+            // setError() is deprecated (removed in 7.0, without replacement) - see batchCategory().
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+
+            return false;
+        }
+
+        $pks = array_values(array_filter(array_map('intval', (array) $pks)));
+
+        if ($pks === []) {
+            return true;
+        }
+
+        $db   = $this->getDatabase();
+        $now  = Factory::getDate()->toSql();
+        $user = (int) $this->user->id;
+
+        if ($value === 'remove') {
+            $db->setQuery(
+                'UPDATE ' . $db->quoteName('#__dinkycal_events') . ' AS ' . $db->quoteName('a')
+                . ' INNER JOIN ' . $db->quoteName('#__dinkycal_venues') . ' AS ' . $db->quoteName('v')
+                . ' ON ' . $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id')
+                . ' SET ' . $db->quoteName('a.location') . ' = ' . $db->quoteName('v.title') . ', '
+                . $db->quoteName('a.address') . ' = ' . $db->quoteName('v.address') . ', '
+                . $db->quoteName('a.venue_id') . ' = NULL, '
+                . $db->quoteName('a.modified') . ' = ' . $db->quote($now) . ', '
+                . $db->quoteName('a.modified_by') . ' = ' . $user
+                . ' WHERE ' . $db->quoteName('a.id') . ' IN (' . implode(',', $pks) . ')'
+            );
+            $db->execute();
+            $this->cleanCache();
+
+            return true;
+        }
+
+        $venueId = (int) $value;
+
+        $db->setQuery(
+            $db->createQuery()
+                ->select('1')
+                ->from($db->quoteName('#__dinkycal_venues'))
+                ->where($db->quoteName('id') . ' = :id')
+                ->where($db->quoteName('published') . ' <> -2')
+                ->bind(':id', $venueId, ParameterType::INTEGER)
+        );
+
+        if ($venueId <= 0 || !$db->loadResult()) {
+            $this->setError(Text::_('COM_DINKYCAL_BATCH_VENUE_INVALID'));
+
+            return false;
+        }
+
+        $db->setQuery(
+            $db->createQuery()
+                ->update($db->quoteName('#__dinkycal_events'))
+                ->set($db->quoteName('venue_id') . ' = :venue')
+                ->set($db->quoteName('location') . ' = ' . $db->quote(''))
+                ->set($db->quoteName('address') . ' = ' . $db->quote(''))
+                ->set($db->quoteName('modified') . ' = :now')
+                ->set($db->quoteName('modified_by') . ' = :user')
+                ->whereIn($db->quoteName('id'), $pks)
+                ->bind(':venue', $venueId, ParameterType::INTEGER)
+                ->bind(':now', $now)
+                ->bind(':user', $user, ParameterType::INTEGER)
+        );
+        $db->execute();
         $this->cleanCache();
 
         return true;

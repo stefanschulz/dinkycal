@@ -31,6 +31,34 @@
         </field>
 
         <field
+            name="venue_id"
+            type="sql"
+            label="COM_DINKYCAL_EVENTS_FILTER_VENUE_LABEL"
+            sql_select="id AS value, title AS venue_id"
+            sql_from="#__dinkycal_venues"
+            sql_where="published &lt;&gt; -2"
+            sql_order="title ASC"
+            layout="joomla.form.field.list-fancy-select"
+            class="js-select-submit-on-change"
+        >
+            <option value="">COM_DINKYCAL_EVENTS_FILTER_VENUE_ALL</option>
+            <option value="any">COM_DINKYCAL_EVENTS_FILTER_VENUE_ANY</option>
+            <option value="none">COM_DINKYCAL_EVENTS_FILTER_VENUE_NONE</option>
+        </field>
+
+        <field
+            name="tour"
+            type="list"
+            label="COM_DINKYCAL_EVENTS_FILTER_TOUR_LABEL"
+            class="js-select-submit-on-change"
+            validate="options"
+        >
+            <option value="">COM_DINKYCAL_EVENTS_FILTER_TOUR_ALL</option>
+            <option value="in">COM_DINKYCAL_EVENTS_FILTER_TOUR_IN</option>
+            <option value="none">COM_DINKYCAL_EVENTS_FILTER_TOUR_NONE</option>
+        </field>
+
+        <field
             name="datefrom"
             type="calendar"
             label="COM_DINKYCAL_EVENTS_FILTER_DATE_FROM_LABEL"
@@ -63,6 +91,8 @@
             <option value="a.title DESC">JGLOBAL_TITLE_DESC</option>
             <option value="a.date_from ASC">COM_DINKYCAL_FIELD_DATE_FROM_LABEL_ASC</option>
             <option value="a.date_from DESC">COM_DINKYCAL_FIELD_DATE_FROM_LABEL_DESC</option>
+            <option value="a.tour ASC">COM_DINKYCAL_EVENTS_SORT_TOUR_ASC</option>
+            <option value="a.tour DESC">COM_DINKYCAL_EVENTS_SORT_TOUR_DESC</option>
             <option value="a.id ASC">JGRID_HEADING_ID_ASC</option>
             <option value="a.id DESC">JGRID_HEADING_ID_DESC</option>
         </field>

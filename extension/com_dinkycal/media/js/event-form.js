@@ -199,10 +199,21 @@
                             return;
                         }
 
-                        const option = document.createElement('option');
-                        option.value = String(result.id);
-                        option.textContent = result.title;
-                        venueId.appendChild(option);
+                        // The dropdown is a searchable "fancy select": its list lives in the Choices
+                        // instance, a plain <option> added to the <select> would not show up there.
+                        const fancy = venueId.closest('joomla-field-fancy-select');
+                        const choices = fancy ? fancy.choicesInstance : null;
+
+                        if (choices) {
+                            choices.setChoices([{value: String(result.id), label: result.title, selected: true}], 'value', 'label', false);
+                            choices.setChoiceByValue(String(result.id));
+                        } else {
+                            const option = document.createElement('option');
+                            option.value = String(result.id);
+                            option.textContent = result.title;
+                            venueId.appendChild(option);
+                        }
+
                         venueId.value = String(result.id);
                         // Also drives showon.js, hiding location/address/this button - the
                         // venue dropdown now shows what was just typed in free text.

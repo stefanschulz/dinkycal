@@ -4,7 +4,9 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Model;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\Helper\TourHelper;
 use Joomla\CMS\MVC\Model\ListModel;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 
@@ -21,6 +23,8 @@ class EventsModel extends ListModel
                 'category_id', 'a.category_id',
                 'date_from', 'a.date_from',
                 'published', 'a.published',
+                'venue_id', 'a.venue_id',
+                'tour', 'a.tour',
             ];
         }
 
@@ -37,6 +41,8 @@ class EventsModel extends ListModel
         $id .= ':' . $this->getState('filter.search');
         $id .= ':' . $this->getState('filter.published');
         $id .= ':' . $this->getState('filter.category_id');
+        $id .= ':' . $this->getState('filter.venue_id');
+        $id .= ':' . $this->getState('filter.tour');
         $id .= ':' . $this->getState('filter.datefrom');
         $id .= ':' . $this->getState('filter.dateto');
 
@@ -50,16 +56,40 @@ class EventsModel extends ListModel
             ->select($this->getState('list.select', 'a.*'))
             ->select($db->quoteName('c.title', 'category_title'))
             ->select($db->quoteName('uc.name', 'editor'))
+            ->select($db->quoteName('v.title', 'venue_title'))
             // Size of the event's tour (0 = not part of one), for the badge in the list.
             ->select('(CASE WHEN ' . $db->quoteName('a.tour') . ' = ' . $db->quote('') . ' THEN 0 ELSE (SELECT COUNT(*) FROM '
                 . $db->quoteName('#__dinkycal_events', 't') . ' WHERE ' . $db->quoteName('t.tour') . ' = ' . $db->quoteName('a.tour') . ') END) AS '
                 . $db->quoteName('tour_size'))
             ->from($db->quoteName('#__dinkycal_events', 'a'))
             ->join('LEFT', $db->quoteName('#__dinkycal_categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.category_id'))
+            ->join('LEFT', $db->quoteName('#__dinkycal_venues', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id'))
             ->join('LEFT', $db->quoteName('#__users', 'uc'), $db->quoteName('uc.id') . ' = ' . $db->quoteName('a.checked_out'));
 
-        $this->applySearchFilter($query, $db, (string) $this->getState('filter.search'));
+        $this->applyEventSearch($query, $db, (string) $this->getState('filter.search'));
         $this->applyPublishedFilter($query, $db, (string) $this->getState('filter.published'));
+
+        // Venue: one venue, "any" (has a venue) or "none" (only a free-text place).
+        $venue = (string) $this->getState('filter.venue_id');
+
+        if ($venue === 'none') {
+            $query->where($db->quoteName('a.venue_id') . ' IS NULL');
+        } elseif ($venue === 'any') {
+            $query->where($db->quoteName('a.venue_id') . ' IS NOT NULL');
+        } elseif (ctype_digit($venue) && (int) $venue > 0) {
+            $venueId = (int) $venue;
+            $query->where($db->quoteName('a.venue_id') . ' = :venueId')
+                ->bind(':venueId', $venueId, ParameterType::INTEGER);
+        }
+
+        // Tour: "in" a tour or "none" (a loose event).
+        $tour = (string) $this->getState('filter.tour');
+
+        if ($tour === 'in') {
+            $query->where($db->quoteName('a.tour') . ' <> ' . $db->quote(''));
+        } elseif ($tour === 'none') {
+            $query->where($db->quoteName('a.tour') . ' = ' . $db->quote(''));
+        }
 
         $categoryId = (string) $this->getState('filter.category_id');
 
@@ -88,9 +118,75 @@ class EventsModel extends ListModel
 
         if ($orderCol) {
             $query->order($db->escape($orderCol) . ' ' . $db->escape($orderDirn));
+
+            // The dates of one tour then stand together in date order.
+            if ($orderCol === 'a.tour') {
+                $query->order($db->quoteName('a.date_from') . ' ASC');
+            }
         }
 
         return $query;
+    }
+
+    /**
+     * The search box looks in the title, the free-text place and the venue's name; "id:12" finds one event.
+     */
+    private function applyEventSearch(QueryInterface $query, DatabaseInterface $db, string $search): void
+    {
+        if ($search === '') {
+            return;
+        }
+
+        if (stripos($search, 'id:') === 0) {
+            $this->applySearchFilter($query, $db, $search);
+
+            return;
+        }
+
+        // Escape LIKE wildcards; spaces stay wildcards on purpose (see ListFilterTrait).
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($search));
+        $like    = '%' . str_replace(' ', '%', $escaped) . '%';
+
+        $query->where('(' . implode(' OR ', [
+            $db->quoteName('a.title') . ' LIKE :searchTitle',
+            $db->quoteName('a.location') . ' LIKE :searchLocation',
+            $db->quoteName('v.title') . ' LIKE :searchVenue',
+        ]) . ')')
+            ->bind(':searchTitle', $like)
+            ->bind(':searchLocation', $like)
+            ->bind(':searchVenue', $like);
+    }
+
+    /**
+     * @return array<int, string> Venues keyed by id ("Name - address"), for the batch "set venue" list.
+     */
+    public function getVenueOptions(): array
+    {
+        $db = $this->getDatabase();
+
+        $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['id', 'title', 'address']))
+                ->from($db->quoteName('#__dinkycal_venues'))
+                ->where($db->quoteName('published') . ' <> -2')
+                ->order($db->quoteName('title') . ' ASC')
+        );
+
+        $options = [];
+
+        foreach ($db->loadAssocList() ?: [] as $row) {
+            $address = trim((string) $row['address']);
+
+            $options[(int) $row['id']] = $row['title'] . ($address !== '' ? ' - ' . mb_substr($address, 0, 60) : '');
+        }
+
+        return $options;
+    }
+
+    /** @return array<string, string> Existing tours (key => label), for the batch "add to a tour" list. */
+    public function getTourOptions(): array
+    {
+        return TourHelper::options($this->getDatabase());
     }
 
     /**
