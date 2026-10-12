@@ -129,9 +129,9 @@ Was bewusst offen blieb:
   optional aus Listen/Modul ausblenden (Opt-in); zweiter Index `(published, date_from)` nur, wenn `EXPLAIN`
   ihn für das Modul-Zeitraumfeld (`days_ahead`) rechtfertigt.
 
-- **Bedienung im Backend (Touren, Orte, Terminliste):** geplant, siehe [ux-verbesserungen-plan.md](ux-verbesserungen-plan.md)
-  (Tour einer bestehenden Tour zuordnen, durchsuchbare Ortsauswahl mit Abgleich, Ortsfilter und Stapel „Ort setzen“,
-  Dubletten zusammenführen).
+- **Bedienung im Backend (Touren, Orte, Terminliste):** umgesetzt in 1.4.0 (Tour einer bestehenden Tour zuordnen, durchsuchbare
+  Ortsauswahl, Ortsfilter und Stapel „Ort setzen“) und 1.5.0 (Dubletten finden und zusammenführen); offen bleiben das Ortsfeld
+  mit Vorschlägen und die Tour-Vorschläge, siehe [ux-verbesserungen-plan.md](ux-verbesserungen-plan.md) (Abschnitt „Umsetzungsstand“).
 
 Im Review geprüft und **bewusst so gelassen** (nicht erneut als Mangel melden): die `getStoreId()`-Overrides
 der `ListModel`-Klassen, die durchgängige `bind`/`ParameterType`-Nutzung, die Basisklassen `AbstractSimpleTable`/
@@ -190,3 +190,8 @@ sinnvolle Trennung von `event-map.js`/`address-map.js`).
   (Veranstaltungen sind ohnehin öffentlich sichtbar, Entwürfe dürfen nie auftauchen), Caching/ETag
   gegen häufiges Abrufen, wie weit zurück/voraus der Feed reicht, Ausgabe im Frontend-Controller
   statt im Backend (kein Login, kein CSRF-Token).
+- **Backend: Ortsfeld mit Vorschlägen („Meinten Sie …“) und Tour-Vorschläge** – zurückgestellt, bis 1.4.0/1.5.0 im Alltag
+  erprobt sind; Auslöser und Eckpunkte in [ux-verbesserungen-plan.md](ux-verbesserungen-plan.md).
+- **Smart-Search-Index nach Stapelaktionen** – Stapel (Kategorie, Tour, Ort) und Zusammenführen führen den Index nicht sofort nach
+  (gilt für Joomlas eigene Inhaltstypen ebenso). Mögliche Verbesserung: den Index für die betroffenen Termine gleich mit
+  aktualisieren; bisher reicht ein neues Indizieren.

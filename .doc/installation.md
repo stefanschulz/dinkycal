@@ -220,6 +220,12 @@ Search (com_finder) durchsuchbar (Titel, Beschreibung, Ort/Venue, Typ
    automatisch live nachgeführt (Speichern eines Termins reindexiert ihn
    sofort, Löschen entfernt ihn sofort aus dem Index).
 
+**Zeitlimit des Hosters (HTTP 504):** Das Indizieren im Backend läuft in vielen kleinen Anfragen; setzt der Hoster
+(oder ein Proxy davor) ein knappes Zeitlimit je Anfrage, bricht es mit „HTTP-Statuscode 504“ ab. Dann entweder die
+Stapelgröße in den Smart-Search-Optionen verkleinern und erneut indizieren (bereits Indiziertes wird übersprungen) oder
+den Index über SSH aufbauen: `php cli/joomla.php finder:index` läuft ohne Zeitlimit des Webservers (so geschehen beim Umstieg
+von empulsiv.de).
+
 **Bekannte Einschränkung**: Publizieren/Depublizieren/Papierkorb über die
 **Listenansicht** (Mehrfachauswahl + Sammelaktion) aktualisiert den
 Suchindex in der Praxis nicht sofort – das betrifft nachweislich auch

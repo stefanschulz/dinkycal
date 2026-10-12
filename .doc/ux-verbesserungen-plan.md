@@ -1,8 +1,45 @@
 # DinkyCal – Plan: Bedienung im Backend (Touren, Orte, Terminliste)
 
 Stand: 2026-10-12. Anlass: Notizen aus der Umstellung von empulsiv.de (iCagenda → DinkyCal). Dies ist ein Plan mit
-Optionen und einer Empfehlung, noch nichts umgesetzt. Alle Punkte brauchen **keine Schema-Änderung**, sind also
-ohne Update-Skript auslieferbar.
+Optionen und einer Empfehlung. Alle Punkte brauchen **keine Schema-Änderung**, sind also ohne Update-Skript auslieferbar.
+
+## Umsetzungsstand (2026-10-12)
+
+| Punkt | Stand | Version |
+|---|---|---|
+| **1 A/B/C** Tour-Auswahl im Termin und im Stapel, Filter „Tour“, Sortierung „Tour“ | umgesetzt | 1.4.0 |
+| **1 D** Vorschläge „Passt zu Tour …“ | **offen**, bewusst zurückgestellt | – |
+| **2 A** durchsuchbare Ortsauswahl im Termin-Formular | umgesetzt | 1.4.0 |
+| **2 D** Zähler, Filter „Ohne Termine“ / „Mögliche Dubletten“, Zusammenführen, Warnung beim Speichern, „Als Veranstaltungsort übernehmen“ verwendet gleiche Orte wieder | umgesetzt | 1.5.0 |
+| **2 B** ein Feld für Ort mit Vorschlägen und „Meinten Sie …“ | **offen**, bewusst zurückgestellt | – |
+| **2 C** Dialog zur Ortswahl (Modal Select) | **verworfen**, solange 2 A reicht | – |
+| **3** Ort-Spalte, Filter „Ort“, Suche über Freitext-Ort und Ortsnamen, Stapel „Ort setzen“ / „Ort entfernen“ mit Rückfrage | umgesetzt | 1.4.0 |
+
+Entschieden wurde (Nutzer, 2026-10-12): Das Zuordnen zu einer Tour **ordnet nur zu** (übernimmt keine Daten der Tour); der Stapel
+„Ort setzen“ nennt vor dem Ersetzen die **Zahl der betroffenen Termine**.
+
+### Offen, und wann es wieder aufgegriffen wird
+
+Der Nutzer probiert 1.4.0 und 1.5.0 erst im Alltag aus („ob das so schon reicht“). Danach neu entscheiden:
+
+- **2 B – Ortsfeld mit Vorschlägen.** Aufgreifen, wenn trotz der durchsuchbaren Auswahl, der Warnung und des
+  Wiederverwendens bei „Als Veranstaltungsort übernehmen“ weiter Dubletten entstehen oder das Wechseln zwischen Auswahl und Freitext im
+  Formular stört. Eckpunkte: eigenes Formularfeld, JSON-Aufgabe `venue.suggest` (Token, nur mit Bearbeitungsrecht), Treffer
+  nach Name oder Adresse, bei ähnlichem Freitext „Meinten Sie …?“ mit „Übernehmen“. Der Import bleibt streng (Name **und** Adresse).
+- **1 D – Tour-Vorschläge.** Aufgreifen, wenn nach dem Aufräumen weiter viele lose Termine übrig sind (Filter „Ohne Tour“ zeigt
+  das). Eckpunkte: Titel ohne Zusätze wie „#5“ vergleichen, „Zuordnen“ je Treffer.
+
+### Bekannte Grenzen (kein Fehler, nur festgehalten)
+
+- **Suchindex:** Stapelaktionen und das Zusammenführen führen den Smart-Search-Index nicht sofort nach (gilt schon für Kategorie und
+  Tour). Danach neu indizieren (siehe `.doc/installation.md`, „Smart Search“).
+- **Zusammenführen löscht** die übrigen Orte endgültig (kein Papierkorb, kein Rückgängig); die Bestätigungsseite warnt, die
+  Meldung danach nennt Namen und Adressen der gelöschten Orte.
+- **Dubletten** erkennt die Liste nur über gleichen Namen (ohne Groß-/Kleinschreibung und ohne angehängtes Länderkürzel „(NL)“)
+  oder gleiche Adresse. Anders geschriebene Namen derselben Spielstätte findet sie nicht; das sieht man beim Durchsehen.
+- **Touren haben keinen eigenen Namen:** Die Auswahl nennt eine Tour nach dem alphabetisch ersten Titel ihrer Termine, mit Zahl und Zeitraum.
+- **Tour mit einem Termin gibt es nicht:** bleibt nur einer übrig, wird er freigegeben (nach Stapelaktion und Speichern).
+- Die Orte-Liste lässt sich nicht nach der Zahl der Termine sortieren (nur filtern); die Terminliste nicht nach Ort.
 
 ## Wo wir stehen
 

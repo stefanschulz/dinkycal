@@ -103,6 +103,11 @@ Adressen richten sich nach den DinkyCal-Menüpunkten, die Weiterleitungen werden
 
 ## Konkreter Ablauf für empulsiv.de (Probe vom 2026-10-11)
 
+**Stand 2026-10-12:** Umstieg auf der Live-Seite durchgeführt (DinkyCal 1.3.0: 530 Termine importiert, 2.199 Weiterleitungen,
+Suche neu indiziert; beim Indizieren im Backend gab der Hoster ein 504, gelöst per SSH `finder:index`). Offen: **iCagenda
+deinstallieren** (Nutzer, nach ein paar Tagen Beobachtung; vorher DinkyCal-Archiv exportieren, Akeeba-Backup, gesammelte 404 unter
+Komponenten → Weiterleitungen ansehen) und das Aufräumen der alten iCagenda-Reste im Template.
+
 Aus der Probe mit einer wiederhergestellten Kopie der Live-Seite (Akeeba-Backup vom 10.10.2026, Joomla 6.1.4,
 DinkyCal 1.3.0; Aufbau siehe [../.docker/rehearsal/README.md](../.docker/rehearsal/README.md)). Zahlen und
 Menüpunkt-Nummern ändern sich mit dem Stand der Live-Seite; sie stehen hier zum Abgleich, nicht zum Abtippen.
