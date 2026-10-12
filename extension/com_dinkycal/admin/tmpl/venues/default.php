@@ -53,6 +53,9 @@ if ($saveOrder && !empty($this->items)) {
                                 <th scope="col" class="w-20 d-none d-md-table-cell">
                                     <?php echo Text::_('COM_DINKYCAL_FIELD_ADDRESS_LABEL'); ?>
                                 </th>
+                                <th scope="col" class="w-10 text-end d-none d-md-table-cell">
+                                    <?php echo Text::_('COM_DINKYCAL_VENUES_COL_EVENTS'); ?>
+                                </th>
                                 <th scope="col" class="w-5 d-none d-md-table-cell">
                                     <?php echo HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'a.id', $listDirn, $listOrder); ?>
                                 </th>
@@ -100,6 +103,14 @@ if ($saveOrder && !empty($this->items)) {
                                     </th>
                                     <td class="small d-none d-md-table-cell">
                                         <?php echo $this->escape($item->address); ?>
+                                    </td>
+                                    <td class="text-end d-none d-md-table-cell">
+                                        <?php if ((int) $item->event_count > 0) : ?>
+                                            <a href="<?php echo Route::_('index.php?option=com_dinkycal&view=events&filter[venue_id]=' . (int) $item->id . '&filter[search]=&filter[published]=*'); ?>"
+                                                title="<?php echo $this->escape(Text::_('COM_DINKYCAL_VENUES_SHOW_EVENTS')); ?>"><?php echo (int) $item->event_count; ?></a>
+                                        <?php else : ?>
+                                            <span class="text-muted">0</span>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="d-none d-md-table-cell">
                                         <?php echo (int) $item->id; ?>

@@ -89,6 +89,11 @@ abstract class AbstractListView extends BaseHtmlView
     {
     }
 
+    /** Hook for buttons of their own in the toolbar, before "Options" - e.g. the venues' "Merge". */
+    protected function addExtraToolbarButtons(Toolbar $toolbar, object $canDo): void
+    {
+    }
+
     protected function addToolbar(): void
     {
         $canDo   = ContentHelper::getActions('com_dinkycal');
@@ -131,6 +136,8 @@ abstract class AbstractListView extends BaseHtmlView
                 ->message('JGLOBAL_CONFIRM_DELETE')
                 ->listCheck(true);
         }
+
+        $this->addExtraToolbarButtons($toolbar, $canDo);
 
         if ($canDo->get('core.admin')) {
             $toolbar->preferences('com_dinkycal');

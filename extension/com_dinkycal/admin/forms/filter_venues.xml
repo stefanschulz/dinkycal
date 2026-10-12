@@ -17,6 +17,18 @@
         >
             <option value="">JOPTION_SELECT_PUBLISHED</option>
         </field>
+
+        <field
+            name="check"
+            type="list"
+            label="COM_DINKYCAL_VENUES_FILTER_CHECK_LABEL"
+            class="js-select-submit-on-change"
+            validate="options"
+        >
+            <option value="">COM_DINKYCAL_VENUES_FILTER_CHECK_ALL</option>
+            <option value="unused">COM_DINKYCAL_VENUES_FILTER_CHECK_UNUSED</option>
+            <option value="duplicates">COM_DINKYCAL_VENUES_FILTER_CHECK_DUPLICATES</option>
+        </field>
     </fields>
 
     <fields name="list">

@@ -173,6 +173,22 @@ gilt: Der Suchindex wird bei Stapelaktionen nicht sofort nachgeführt (siehe „
 Im Termin-Formular ist die Auswahl des Veranstaltungsortes eine Auswahl mit Suche durch Tippen (Name und Anfang
 der Adresse); die Schaltfläche „Als Veranstaltungsort übernehmen“ legt aus dem Freitext einen neuen Ort an und wählt ihn.
 
+## Orte aufräumen: Zähler, Dubletten, Zusammenführen
+
+Der Import legt nur dann einen gemeinsamen Ort an, wenn Name **und** Adresse gleich sind; dieselbe Spielstätte kann deshalb
+mehrfach vorkommen (andere Schreibweise, andere geokodierte Adresse). Die Orte-Liste hilft beim Aufräumen:
+
+- Die Spalte **Termine** zeigt, wie viele Termine einen Ort verwenden (die Zahl führt zu diesen Terminen).
+- **Filter → Prüfen → „Ohne Termine“** zeigt Orte, die kein Termin mehr braucht (zum Löschen); **„Mögliche Dubletten“** zeigt Orte
+  mit gleichem Namen (Groß-/Kleinschreibung und ein angehängtes Länderkürzel wie „(NL)“ zählen nicht) oder gleicher Adresse, nach
+  Namen sortiert, sodass die Paare nebeneinander stehen.
+- **Zusammenführen:** zwei oder mehr Orte markieren und „Zusammenführen“ wählen. Auf der Bestätigungsseite wählen Sie den Ort, der
+  bleibt (vorgeschlagen: der mit den meisten Terminen); die Termine der anderen Orte werden ihm zugeordnet, die anderen Orte werden
+  **gelöscht**, ihre Namen und Adressen stehen danach in der Meldung. Der bleibende Ort ändert sich nicht.
+- Wer einen Ort speichert, den es dem Namen oder der Adresse nach schon gibt, bekommt einen Hinweis (gespeichert wird trotzdem).
+  **Als Veranstaltungsort übernehmen** im Termin-Formular verwendet einen Ort mit gleichem Namen **und** gleicher Adresse wieder,
+  statt einen zweiten anzulegen, und weist auf Orte mit gleichem Namen oder gleicher Adresse hin.
+
 ## Termin-Archiv (vergangene Termine)
 
 Standardmäßig zeigen Terminliste, Modul und Shortcode nur *anstehende*

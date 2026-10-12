@@ -219,12 +219,27 @@
                         // venue dropdown now shows what was just typed in free text.
                         venueId.dispatchEvent(new Event('change', {bubbles: true}));
 
-                        Joomla.renderMessages(
-                            {success: [Joomla.Text._('COM_DINKYCAL_EVENT_SAVE_AS_VENUE_SUCCESS', 'Venue created and selected.')]},
-                            undefined,
-                            true,
-                            5000
-                        );
+                        const messages = {
+                            success: [Joomla.Text._(
+                                result.existing ? 'COM_DINKYCAL_EVENT_SAVE_AS_VENUE_EXISTING' : 'COM_DINKYCAL_EVENT_SAVE_AS_VENUE_SUCCESS',
+                                result.existing ? 'This venue already exists and was selected.' : 'Venue created and selected.'
+                            )]
+                        };
+
+                        // Venues with the same name or address that were not reused: a hint, nothing was merged.
+                        if (Array.isArray(result.similar) && result.similar.length > 0) {
+                            const names = result.similar.map(function (name) {
+                                const span = document.createElement('span');
+                                span.textContent = name;
+                                return span.innerHTML;
+                            }).join(', ');
+
+                            messages.warning = [
+                                Joomla.Text._('COM_DINKYCAL_EVENT_SAVE_AS_VENUE_SIMILAR', 'There are venues with the same name or address:').concat(' ', names)
+                            ];
+                        }
+
+                        Joomla.renderMessages(messages, undefined, true, 9000);
                     })
                     .catch(function () {
                         Joomla.renderMessages({danger: [Joomla.Text._('JERROR_AN_ERROR_HAS_OCCURRED', 'An error has occurred.')]});

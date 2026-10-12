@@ -3,6 +3,18 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.5.0 - 2026-10-12
+
+Cleaning up venues (plan: `.doc/ux-verbesserungen-plan.md`). No schema change, nothing changes on the front end.
+
+- Venue list: column **Events** (links to the events of the venue), filter **Check** with "Without events" and "Possible
+  doubles" (same name - ignoring case and a trailing country code like "(NL)" - or the same address, sorted so that the
+  doubles stand together).
+- **Merge** (marked venues -> confirmation page -> choose the venue to keep): the events of the others move to it, the others
+  are deleted, the message lists their names and addresses.
+- Saving a venue that exists already (same name or address) shows a warning; "Save as venue" in the event form reuses a venue
+  with the same name **and** address instead of creating a second one, and mentions venues with the same name or address.
+
 ## 1.4.0 - 2026-10-12
 
 Backend usability, from notes taken while switching empulsiv.de over (plan: `.doc/ux-verbesserungen-plan.md`). No

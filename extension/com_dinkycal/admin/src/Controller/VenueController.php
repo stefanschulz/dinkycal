@@ -4,6 +4,8 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Controller;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\Helper\VenueHelper;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\Session\Session;
@@ -42,6 +44,13 @@ class VenueController extends FormController
             $this->respondJson(['success' => false, 'message' => Text::_('COM_DINKYCAL_WARNING_PROVIDE_VALID_TITLE')]);
         }
 
+        // The same name and address again: use that venue instead of making a second one.
+        $found = VenueHelper::findSimilar(Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class), $title, $address);
+
+        if ($found['exact'] !== null) {
+            $this->respondJson(['success' => true, 'id' => $found['exact']['id'], 'title' => $found['exact']['title'], 'existing' => true]);
+        }
+
         $table = $this->getModel('Venue', '', [])->getTable();
 
         if (
@@ -52,7 +61,13 @@ class VenueController extends FormController
             $this->respondJson(['success' => false, 'message' => $table->getError()]);
         }
 
-        $this->respondJson(['success' => true, 'id' => (int) $table->id, 'title' => $table->title]);
+        // Venues with the same name (another address) or the same address (another name) are only reported.
+        $this->respondJson([
+            'success' => true,
+            'id'      => (int) $table->id,
+            'title'   => $table->title,
+            'similar' => array_map(static fn (array $v): string => $v['title'], \array_slice($found['similar'], 0, 5)),
+        ]);
     }
 
     private function respondJson(array $payload): void
