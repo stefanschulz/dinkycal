@@ -129,6 +129,10 @@ Was bewusst offen blieb:
   optional aus Listen/Modul ausblenden (Opt-in); zweiter Index `(published, date_from)` nur, wenn `EXPLAIN`
   ihn für das Modul-Zeitraumfeld (`days_ahead`) rechtfertigt.
 
+- **Bedienung im Backend (Touren, Orte, Terminliste):** geplant, siehe [ux-verbesserungen-plan.md](ux-verbesserungen-plan.md)
+  (Tour einer bestehenden Tour zuordnen, durchsuchbare Ortsauswahl mit Abgleich, Ortsfilter und Stapel „Ort setzen“,
+  Dubletten zusammenführen).
+
 Im Review geprüft und **bewusst so gelassen** (nicht erneut als Mangel melden): die `getStoreId()`-Overrides
 der `ListModel`-Klassen, die durchgängige `bind`/`ParameterType`-Nutzung, die Basisklassen `AbstractSimpleTable`/
 `AbstractListView`/`AbstractItemFormView`/`ListFilterTrait` (nicht weiter eindampfen), die an zwei Stellen
