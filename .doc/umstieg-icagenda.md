@@ -1,4 +1,4 @@
-# Umstieg von iCagenda auf DinkyCal – Checkliste
+# Umstieg von iCagenda auf DinkyCal J! – Checkliste
 
 Für eine Website, auf der iCagenda läuft und durch DinkyCal ersetzt wird. Die Schritte stehen in der
 Reihenfolge, in der sie sich bewährt haben; die Details zu Migration und Weiterleitungen stehen in

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DinkyCal release build.
+ * DinkyCal J! release build.
  *
  * Zips the component, the module and both plugins, wraps them with pkg_dinkycal.xml (and
  * LICENSE.txt) into .releases/pkg_dinkycal-<version>.zip and writes the sha256/384/512 files and
@@ -114,13 +114,13 @@ $updateXml = <<<XML
 <?xml version="1.0" ?>
 <updates>
     <update>
-        <name>DinkyCal</name>
-        <description>DinkyCal {$version}</description>
+        <name>DinkyCal J!</name>
+        <description>DinkyCal J! {$version}</description>
         <element>pkg_dinkycal</element>
         <type>package</type>
         <client>site</client>
         <version>{$version}</version>
-        <infourl title="DinkyCal">{$infoUrl}</infourl>
+        <infourl title="DinkyCal J!">{$infoUrl}</infourl>
         <downloads>
             <downloadurl type="full" format="zip">{$baseUrl}/{$archive}</downloadurl>
         </downloads>

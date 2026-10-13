@@ -3,6 +3,15 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.5.2 - 2026-10-13
+
+- The product is now called **DinkyCal J!** (a sister project for WordPress is called DinkyCal WP). Only the display name
+  changed: the component's name in the extension list, the backend menu and the page title, the package name, the update
+  server's name and the titles of the documentation. Module and plugins keep their names. Nothing that identifies the
+  extension changed (element names `com_dinkycal`, `mod_dinkycal`, `pkg_dinkycal` and the plugins, namespace, tables,
+  the `{dinkycal ...}` tags, the `dinkycal-...` CSS classes, the export format, the update server address), so an update
+  installs over the old version as usual.
+
 ## 1.5.1 - 2026-10-13
 
 - **Save as Copy** and **Save as Tour Copy** of an event now save the copy as **unpublished** (a copy nearly always needs changes

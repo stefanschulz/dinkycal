@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="package" method="upgrade">
-    <name>DinkyCal</name>
+    <name>DinkyCal J!</name>
     <packagename>dinkycal</packagename>
-    <version>1.5.1</version>
+    <version>1.5.2</version>
     <author>The Loom / Stefan Schulz</author>
     <authorEmail>schulz@the-loom.de</authorEmail>
     <authorUrl>https://www.the-loom.de</authorUrl>
@@ -19,6 +19,6 @@
     </files>
 
     <updateservers>
-        <server type="extension" priority="1" name="DinkyCal">https://www.the-loom.de/extensions/dinkycal/update.xml</server>
+        <server type="extension" priority="1" name="DinkyCal J!">https://www.the-loom.de/extensions/dinkycal/update.xml</server>
     </updateservers>
 </extension>

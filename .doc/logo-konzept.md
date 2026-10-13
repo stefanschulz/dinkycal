@@ -1,4 +1,4 @@
-# DinkyCal – Logo und Marke
+# DinkyCal J! – Logo und Marke
 
 Stand: 2026-10-11
 Status: Entschieden (Variante A), eingebunden

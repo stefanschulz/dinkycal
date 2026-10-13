@@ -1,4 +1,4 @@
-# DinkyCal – Installation
+# DinkyCal J! – Installation
 
 Richtet sich an Admins, die die fertig gebauten Erweiterungs-ZIPs auf einer
 echten Joomla-6-Site installieren (nicht an die Docker-Entwicklungsumgebung –

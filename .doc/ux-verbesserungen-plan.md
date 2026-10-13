@@ -1,4 +1,4 @@
-# DinkyCal – Plan: Bedienung im Backend (Touren, Orte, Terminliste)
+# DinkyCal J! – Plan: Bedienung im Backend (Touren, Orte, Terminliste)
 
 Stand: 2026-10-12. Anlass: Notizen aus der Umstellung von empulsiv.de (iCagenda → DinkyCal). Dies ist ein Plan mit
 Optionen und einer Empfehlung. Alle Punkte brauchen **keine Schema-Änderung**, sind also ohne Update-Skript auslieferbar.
