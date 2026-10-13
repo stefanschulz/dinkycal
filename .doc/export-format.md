@@ -1,0 +1,147 @@
+# DinkyCal – Austauschformat (`dinkycal-export`)
+
+Stand: 2026-10-13, Formatversion **1**. Dieses Format wird von **DinkyCal J!** (Joomla) und **DinkyCal WP** (WordPress)
+gemeinsam genutzt: Was die eine Seite exportiert, kann die andere importieren. Dieses Dokument beschreibt den Vertrag;
+maßgeblich für die Joomla-Seite sind `admin/src/Transfer/Exporter.php`, `Importer.php`, `ArchiveReader.php` und `MediaPath.php`.
+
+## 1. Dateien
+
+- **`*.json`**: ein UTF-8-JSON-Dokument (ohne Bilder).
+- **`*.zip`**: ein ZIP-Archiv mit **`dinkycal.json`** auf oberster Ebene und den Bildern unter **`media/<Pfad>`** (Bilder unkomprimiert
+  gespeichert). Der `<Pfad>` ist der portable Bildpfad aus Abschnitt 5.
+- Der Dateiname ist frei; J! schreibt `dinkycal-export-<JJJJMMTT>-<HHMMSS>-<8 Hex>.json|zip`.
+- Grenzen beim Lesen (J!): JSON höchstens 64 MiB, jedes Bild höchstens 64 MiB, höchstens 50.000 Einträge im ZIP.
+
+## 2. Kopf
+
+```json
+{
+  "format": "dinkycal-export",
+  "format_version": 1,
+  "component_version": "1.5.2",
+  "exported_at": "2026-10-13T08:37:49Z",
+  "categories": [ … ],
+  "venues": [ … ],
+  "events": [ … ],
+  "media": [ … ],
+  "media_missing": [ … ]
+}
+```
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `format` | ja | Immer `"dinkycal-export"`. Alles andere wird abgelehnt. |
+| `format_version` | ja | Ganze Zahl ≥ 1. Ein Leser lehnt eine **höhere** Version als die ihm bekannte ab. |
+| `component_version` | nein | Version des schreibenden Programms; nur Information. |
+| `exported_at` | nein | UTC, `YYYY-MM-DDTHH:MM:SSZ`. |
+| `categories`, `venues`, `events` | ja | Listen (dürfen leer sein). |
+| `media`, `media_missing` | nur im ZIP | Siehe Abschnitt 5. |
+
+## 3. Einträge
+
+Beziehungen laufen über die `id`s **innerhalb der Datei**; der Import ordnet sie neu zu. Ganze Zahlen sind JSON-Zahlen, `null` ist erlaubt,
+wo angegeben. Zeichenketten sind UTF-8.
+
+### Kategorie (`categories[]`)
+
+| Feld | Typ | Hinweis |
+|---|---|---|
+| `id` | int | Nur für Verweise innerhalb der Datei. |
+| `title` | string ≤ 255 | Pflicht. |
+| `alias` | string ≤ 255 | URL-tauglicher Name; leer → aus dem Titel. Gleicher Alias = dieselbe Kategorie (wird beim Import wiederverwendet). |
+| `description` | string | HTML. |
+| `published` | int | Status (Abschnitt 4). |
+| `ordering` | int | Sortierreihenfolge. |
+| `created`, `modified` | string \| null | UTC, `YYYY-MM-DD HH:MM:SS`; `null` = unbekannt. |
+
+### Veranstaltungsort (`venues[]`)
+
+`id`, `title` (≤ 255, Pflicht), `alias`, `address` (≤ 255, Freitext, wie ihn eine Karte/Geokodierung versteht), `description` (HTML, nur intern),
+`published`, `ordering`, `created`, `modified` wie bei der Kategorie. Gleicher Name **und** gleiche Adresse = derselbe Ort (wird beim Import wiederverwendet).
+
+### Termin (`events[]`)
+
+| Feld | Typ | Hinweis |
+|---|---|---|
+| `id` | int | Nur für Verweise/Meldungen. |
+| `title` | string ≤ 255 | Pflicht. |
+| `alias` | string ≤ 255 | URL-Name; kann bei Terminen einer Tour gleich sein. |
+| `category_id` | int \| null | Verweis auf `categories[].id`; unbekannt → ohne Kategorie (Warnung). |
+| `venue_id` | int \| null | Verweis auf `venues[].id`; unbekannt → ohne Ort (Warnung). |
+| `date_from` | string | **Pflicht**, `YYYY-MM-DD`, Kalenderdatum ohne Zeitzone. |
+| `date_to` | string | `YYYY-MM-DD`, nicht vor `date_from`; fehlt es, gilt `date_from` (eintägig). |
+| `time_from`, `time_to` | string \| null | `HH:MM` oder `HH:MM:SS`, **Ortszeit ohne Zeitzone** (die Uhrzeit, die dort angezeigt wird). `null` = keine Uhrzeit. |
+| `description` | string | HTML. |
+| `image` | string | Bildpfad (Abschnitt 5) oder leer. |
+| `location` | string ≤ 255 | Freitext-Ort; wird nur beachtet, wenn kein `venue_id` gesetzt ist. |
+| `address` | string ≤ 255 | Freitext-Adresse, ebenso. |
+| `link` | string ≤ 500 | Nur `http://`/`https://`-Adressen; anderes wird verworfen (Warnung). |
+| `notice` | string | `""`, `"cancelled"`, `"soldout"` oder `"changed"`; anderes wird verworfen (Warnung). |
+| `notice_text` | string ≤ 100 | Eigener Text des Hinweis-Badges, nur mit `notice`; ohne Tags. |
+| `tour` | string | Tour-Schlüssel (siehe unten) oder `""`. |
+| `published` | int | Status (Abschnitt 4). |
+| `ordering` | int | |
+| `created`, `modified` | string \| null | wie oben. |
+
+**Touren:** Termine mit demselben nicht-leeren `tour` gehören zusammen (derselbe Termin an mehreren Daten). Es gibt keinen Tour-Datensatz,
+der Schlüssel ist nur ein gemeinsamer Wert aus 1–32 Zeichen `A-Z a-z 0-9` (J! erzeugt 16 Hexzeichen). Beim Import bleibt er erhalten,
+wenn er so aussieht, sonst wird er leer. Jeder Termin behält seinen **eigenen** Ort und seine eigene Beschreibung.
+
+## 4. Status (`published`)
+
+| Wert | Bedeutung | Entsprechung in WordPress (Vorschlag) |
+|---|---|---|
+| `1` | veröffentlicht | `publish` |
+| `0` | unveröffentlicht | `draft` |
+| `-2` | Papierkorb | `trash` |
+
+Jeder andere Wert wird beim Import zu `0`.
+
+## 5. Bilder und Medien
+
+- Ein Bild ist **ein Pfad relativ zur Website** der Form `images/<Ordner…>/<Datei>`: nur Buchstaben, Ziffern, `_`, Leerzeichen und
+  `. , ( ) + @ = -` in den Segmenten, kein führender Punkt, kein `..`, keine Backslashes; erlaubte Endungen `jpg jpeg png gif webp avif`
+  (**kein SVG**). Alles andere gilt als „nicht portabel“ und wird beim Import verworfen (Warnung).
+- J! schreibt im Feld `image` den Joomla-Medienwert, der hinter dem Pfad ein Anhängsel haben darf:
+  `images/events/a.jpg#joomlaImage://local-images/events/a.jpg?width=1920&height=600`. **Maßgeblich ist nur der Teil vor `#`.** Andere
+  Programme dürfen das Anhängsel weglassen und ignorieren es beim Lesen.
+- Im ZIP steht die Datei unter `media/<Pfad>`. `media[]` listet jede Datei: `{ "path", "size", "sha256" }` (Prüfsumme der Bytes);
+  `media_missing[]` die Pfade, deren Datei beim Export fehlte. **Nur Dateien, die in `media[]` mit gültigem Pfad und `sha256` (64 Hexzeichen)
+  stehen, werden übernommen.** Beim Import bildet J! die Prüfsumme der entpackten Datei und vergleicht sie mit dem Eintrag
+  (Abweichung: das Bild wird verworfen, Warnung). Eine vorhandene gleichnamige Datei mit anderem Inhalt wird nicht überschrieben, das
+  Bild bekommt einen neuen Namen (`<Name>-<8 Hex der Prüfsumme>.<Endung>`); eine identische Datei wird wiederverwendet.
+
+## 6. Verhalten des Imports (J!)
+
+- Der Import **fügt nur hinzu**, er ändert und löscht nichts. Kategorien (gleicher Alias) und Orte (gleicher Name + Adresse) werden
+  wiederverwendet. Ein Termin, den es mit gleichem Titel, Datum (von/bis), Beginn und Ort schon gibt, wird übersprungen
+  (Mehrfachimport ist also gefahrlos).
+- Ein einzelner fehlerhafter Termin (kein Titel, ungültiges Datum, Ende vor Beginn) wird gemeldet und übersprungen, der Rest läuft weiter.
+- Es gibt einen **Trockenlauf**, der alles prüft und nichts schreibt.
+- **Unbekannte Felder und unbekannte zusätzliche Abschnitte werden ignoriert.**
+
+## 7. Regeln für die gemeinsame Weiterentwicklung
+
+1. **Innerhalb von `format_version` 1** dürfen nur **optionale, zusätzliche** Felder und Abschnitte dazukommen. Jeder Leser muss unbekannte
+   ignorieren; jeder Schreiber muss damit rechnen, dass ein Leser sie nicht kennt.
+2. Alles, was bestehende Felder in Bedeutung, Typ oder Pflicht ändert, **erhöht `format_version`**. Ein Leser lehnt eine höhere Version ab.
+3. Die Kennung **`dinkycal-export`**, der Name **`dinkycal.json`** im ZIP und das Muster **`media/<Pfad>`** ändern sich nie.
+4. Plattformabhängiges gehört nicht in die festen Felder: Joomla-Medienwerte (`#joomlaImage…`) und WordPress-Anhänge werden vom jeweiligen
+   Programm auf den portablen Pfad aus Abschnitt 5 abgebildet.
+5. Änderungen des Formats werden hier und in `CHANGELOG.md` festgehalten und mit der WP-Seite abgestimmt.
+
+## 8. Offene Punkte für die Zusammenarbeit mit DinkyCal WP
+
+Beim Schreiben dieses Dokuments aufgefallen, noch nicht entschieden (es ist nichts umgesetzt):
+
+- **Bildpfade aus WordPress.** WordPress legt Dateien unter `wp-content/uploads/…` ab, J! akzeptiert nur Pfade unter `images/`. Eine
+  WP-Ausgabe müsste ihre Bilder als `images/<…>` ins ZIP legen (der Pfad im Archiv ist frei wählbar), oder J! müsste weitere
+  Wurzeln (z. B. `uploads/`) annehmen und auf `images/` umlegen. Vorschlag: die WP-Seite schreibt `images/uploads/<Jahr>/<Monat>/<Datei>`.
+  Für den Gegenweg (J! → WP) ordnet WP `images/…` in seine Mediathek ein.
+- **Herkunftskennung.** Ein optionales Feld `generator` (`"dinkycal-joomla"` / `"dinkycal-wp"`) im Kopf würde bei Meldungen und
+  beim Einordnen von Eigenheiten helfen. Rein additiv (Regel 1), also ohne neue Formatversion machbar.
+- **`alias`** ist in WP der „Slug“ und dort pro Beitragstyp eindeutig; bei Touren tragen mehrere Termine denselben Alias. Die WP-Seite
+  muss beim Import eindeutige Slugs erzeugen und den Alias nur als Vorschlag nehmen.
+- **Beschreibungs-HTML** wird in J! beim Import nach Joomlas Textfilter bereinigt; WP bereinigt nach seinen Regeln (`wp_kses_post`).
+- **Zeitangaben:** `time_from`/`time_to` und `date_*` sind Ortszeit ohne Zeitzone, `created`/`modified`/`exported_at` UTC. Das gilt auf
+  beiden Seiten.

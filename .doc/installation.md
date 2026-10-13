@@ -241,6 +241,8 @@ Anstehend/Vergangen-Zeitraum aus dem Archiv-Abschnitt oben).
 
 ## Export / Import
 
+Das Austauschformat (`dinkycal-export`) wird gemeinsam mit **DinkyCal WP** genutzt und ist in [export-format.md](export-format.md) beschrieben.
+
 Komponenten → DinkyCal → **Export / Import** (nur für Super User / `core.admin`). Registerkarten:
 **Export**, **Import** (Upload und Regeln), **Dateien auf dem Server** (Tabelle der Dateien im
 Server-Ordner, je Datei Analysieren, Importieren, Herunterladen, Löschen; darunter das Ergebnis der
