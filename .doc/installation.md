@@ -77,7 +77,8 @@ die Termine einer Tour sind nur über einen gemeinsamen Schlüssel verbunden (es
 Datensatz). So entsteht eine Tour:
 
 - **Als Tour-Kopie speichern** im Termin-Formular: Die Kopie wird ein weiterer Termin der Tour des
-  Originals (hat es noch keine, entsteht sie jetzt mit beiden). Daneben bleibt **Als Kopie speichern**
+  Originals (hat es noch keine, entsteht sie jetzt mit beiden). Jede Kopie (auch „Als Kopie speichern“) wird
+  **unveröffentlicht** gespeichert, weil sie fast immer noch Änderungen braucht; nach dem Bearbeiten auf „Veröffentlicht“ stellen. Daneben bleibt **Als Kopie speichern**
   unverändert: Es macht einen unabhängigen Termin, der keiner Tour angehört.
 - **Stapel → Tour** in der Terminliste: die ausgewählten Termine zu einer Tour machen (gehört einer
   von ihnen schon zu einer, treten die anderen ihr bei) oder aus ihren Touren entfernen.

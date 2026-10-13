@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 use Dinkycal\Component\Dinkycal\Administrator\Model\EventModel;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Form\FormFactoryInterface;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -38,12 +39,30 @@ class EventController extends FormController
      */
     public function save($key = null, $urlVar = null)
     {
-        if ($this->getTask() === 'save2tour') {
+        $task   = $this->getTask();
+        $isCopy = \in_array($task, ['save2copy', 'save2tour'], true);
+
+        // A copy is saved unpublished: it nearly always needs changes (date, venue, text) before it should show up.
+        // The form's own status is overridden, as the core does for its articles.
+        if ($isCopy) {
+            $form              = $this->input->post->get('jform', [], 'array');
+            $form['published'] = 0;
+
+            $this->input->post->set('jform', $form);
+        }
+
+        if ($task === 'save2tour') {
             $this->copyJoinsTour = true;
             $this->task          = 'save2copy';
         }
 
-        return parent::save($key, $urlVar);
+        $saved = parent::save($key, $urlVar);
+
+        if ($isCopy && $saved) {
+            $this->app->enqueueMessage(Text::sprintf('COM_DINKYCAL_EVENT_COPY_UNPUBLISHED', Text::_('JUNPUBLISHED')), 'notice');
+        }
+
+        return $saved;
     }
 
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])

@@ -3,6 +3,11 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.5.1 - 2026-10-13
+
+- **Save as Copy** and **Save as Tour Copy** of an event now save the copy as **unpublished** (a copy nearly always needs changes
+  first), with a message saying so; set it to Published after editing. The original is not touched.
+
 ## 1.5.0 - 2026-10-12
 
 Cleaning up venues (plan: `.doc/ux-verbesserungen-plan.md`). No schema change, nothing changes on the front end.
