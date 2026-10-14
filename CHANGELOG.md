@@ -3,6 +3,15 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.5.3 - 2026-10-14
+
+- Tested on **Joomla 6.2.0** (PHP 8.4, fresh install, update from 1.0.0, the whole backend and front end with maximum error
+  reporting, batch actions, tours, venue merge, import/export, the iCagenda migration and all 3,480 redirects it created; also
+  uninstall). No incompatibility found.
+- Fixed a PHP deprecation notice ("trim(): Passing null to parameter #1") in the tables' `check()`: "Save as venue" in the event form
+  (`venue.quickCreate`) creates a venue without an alias, and with error display on, the notice was printed in front of
+  the JSON answer. The values are now cast to strings.
+
 ## 1.5.2 - 2026-10-13
 
 - The product is now called **DinkyCal J!** (a sister project for WordPress is called DinkyCal WP). Only the display name

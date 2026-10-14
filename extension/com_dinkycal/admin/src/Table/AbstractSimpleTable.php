@@ -30,7 +30,7 @@ abstract class AbstractSimpleTable extends Table implements CurrentUserInterface
     {
         parent::check();
 
-        if (trim($this->title) === '') {
+        if (trim((string) $this->title) === '') {
             throw new \UnexpectedValueException(Text::_('COM_DINKYCAL_WARNING_PROVIDE_VALID_TITLE'));
         }
 
@@ -62,7 +62,7 @@ abstract class AbstractSimpleTable extends Table implements CurrentUserInterface
 
     protected function generateAlias(): string
     {
-        if (trim($this->alias) === '') {
+        if (trim((string) $this->alias) === '') {
             $this->alias = $this->title;
         }
 
