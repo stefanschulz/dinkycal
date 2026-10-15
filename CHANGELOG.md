@@ -3,6 +3,10 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## Unreleased
+
+- Fixed the event form map preview after **Save as venue**: quick-created and reused venues now return their address, which is added to the live venue-address list before the selection updates the map. Verified in the DinkyCal Docker test instance.
+
 ## 1.5.3 - 2026-10-14
 
 - Tested on **Joomla 6.2.0** (PHP 8.4, fresh install, update from 1.0.0, the whole backend and front end with maximum error

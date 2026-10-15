@@ -215,6 +215,11 @@
                         }
 
                         venueId.value = String(result.id);
+                        // The address map's lookup was embedded when the form loaded, so it
+                        // cannot know about this venue until the quick-create response adds it.
+                        if (window.dinkycalVenueAddresses) {
+                            window.dinkycalVenueAddresses[result.id] = result.address || (address ? address.value.trim() : '');
+                        }
                         // Also drives showon.js, hiding location/address/this button - the
                         // venue dropdown now shows what was just typed in free text.
                         venueId.dispatchEvent(new Event('change', {bubbles: true}));

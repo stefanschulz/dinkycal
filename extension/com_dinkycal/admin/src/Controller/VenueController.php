@@ -48,7 +48,13 @@ class VenueController extends FormController
         $found = VenueHelper::findSimilar(Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class), $title, $address);
 
         if ($found['exact'] !== null) {
-            $this->respondJson(['success' => true, 'id' => $found['exact']['id'], 'title' => $found['exact']['title'], 'existing' => true]);
+            $this->respondJson([
+                'success'  => true,
+                'id'       => $found['exact']['id'],
+                'title'    => $found['exact']['title'],
+                'address'  => $found['exact']['address'],
+                'existing' => true,
+            ]);
         }
 
         $table = $this->getModel('Venue', '', [])->getTable();
@@ -66,6 +72,7 @@ class VenueController extends FormController
             'success' => true,
             'id'      => (int) $table->id,
             'title'   => $table->title,
+            'address' => $table->address,
             'similar' => array_map(static fn (array $v): string => $v['title'], \array_slice($found['similar'], 0, 5)),
         ]);
     }
