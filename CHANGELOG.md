@@ -3,6 +3,10 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.5.5 - 2026-10-15
+
+- A category is required whenever an event is saved as **Published**, including when an existing unpublished event is changed to Published. The event form uses Joomla's standard required-field feedback, and the model enforces the rule when saving.
+
 ## 1.5.4 - 2026-10-15
 
 - Fixed the event form map preview after **Save as venue**: quick-created and reused venues now return their address, which is added to the live venue-address list before the selection updates the map. Verified in the DinkyCal Docker test instance.

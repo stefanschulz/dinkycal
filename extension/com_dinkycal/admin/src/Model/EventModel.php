@@ -27,6 +27,10 @@ class EventModel extends AdminModel
 
     public function save($data)
     {
+        if ((int) ($data['published'] ?? 0) === 1 && empty($data['category_id'])) {
+            throw new \UnexpectedValueException(Text::_('COM_DINKYCAL_WARNING_CATEGORY_REQUIRED'));
+        }
+
         // "Leave the tour" and "Add to a tour" are form-only fields (there are no columns of these names).
         $join = (string) ($data['join_tour'] ?? '');
 

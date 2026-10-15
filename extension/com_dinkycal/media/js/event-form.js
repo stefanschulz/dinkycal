@@ -38,7 +38,8 @@
             // feedback right after the bare input would land it inside that flex row, between
             // the input and the button, pushing the button onto its own line. Anchor on the
             // whole wrapper instead whenever there is one.
-            const anchor = field.closest('.field-calendar') || field.closest('.input-group') || field;
+            const anchor = field.closest('joomla-field-fancy-select') || field.closest('.choices')
+                || field.closest('.field-calendar') || field.closest('.input-group') || field;
             let feedback = anchor.nextElementSibling;
 
             if (!feedback || !feedback.classList.contains('dinkycal-inline-feedback')) {
@@ -130,6 +131,69 @@
 
         if (timeTo) {
             timeTo.addEventListener('change', validate);
+        }
+
+        const categoryId = document.getElementById('jform_category_id');
+        const published = document.getElementById('jform_published');
+        const form = document.getElementById('event-form');
+
+        if (categoryId && published && form) {
+            let categoryValidationAttempted = false;
+
+            function syncCategoryRequirement() {
+                const required = published.value === '1';
+
+                categoryId.classList.toggle('required', required);
+
+                if (required) {
+                    categoryId.setAttribute('required', '');
+                } else {
+                    categoryId.removeAttribute('required');
+
+                    if (document.formvalidator) {
+                        document.formvalidator.removeMarking(categoryId);
+                    }
+                }
+            }
+
+            function validateCategory() {
+                const required = published.value === '1';
+                const missing = required && !categoryId.value;
+
+                setInvalid(categoryId, missing ? Joomla.Text._(
+                    'COM_DINKYCAL_WARNING_CATEGORY_REQUIRED',
+                    'A category is required for published events.'
+                ) : '');
+
+                return !missing;
+            }
+
+            // Joomla's toolbar calls Joomla.submitbutton(), which runs formvalidator.isValid()
+            // before the form's submit event. Mark the category select required up front so
+            // Joomla can show its standard, prominent error summary and field marking.
+            syncCategoryRequirement();
+
+            form.addEventListener('submit', function (event) {
+                categoryValidationAttempted = true;
+
+                if (!validateCategory()) {
+                    event.preventDefault();
+                }
+            });
+
+            categoryId.addEventListener('change', function () {
+                if (categoryValidationAttempted) {
+                    validateCategory();
+                }
+            });
+
+            published.addEventListener('change', function () {
+                syncCategoryRequirement();
+
+                if (categoryValidationAttempted) {
+                    validateCategory();
+                }
+            });
         }
 
         const venueId = document.getElementById('jform_venue_id');
