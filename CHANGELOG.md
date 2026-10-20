@@ -3,6 +3,14 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.6.0 - 2026-10-20
+
+- The backend event list now starts with the **highest ID first** (newest entries on top) instead of the start date ascending.
+- New component option **Default sort order of the event list** (Options → Backend, a new tab): ID, start date, title, status or tour,
+  ascending or descending. The sort selector of a fresh list shows the configured order. A sort order chosen in the list
+  stays in effect for the session until the filters are reset. No update script needed: installations without the saved
+  option use the new default. The front end is unaffected.
+
 ## 1.5.5 - 2026-10-15
 
 - A category is required whenever an event is saved as **Published**, including when an existing unpublished event is changed to Published. The event form uses Joomla's standard required-field feedback, and the model enforces the rule when saving.

@@ -81,7 +81,6 @@
             type="list"
             label="JGLOBAL_SORT_BY"
             class="js-select-submit-on-change"
-            default="a.date_from ASC"
             validate="options"
         >
             <option value="">JGLOBAL_SORT_BY</option>

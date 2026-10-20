@@ -5,6 +5,7 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Model;
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\Helper\TourHelper;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -13,6 +14,17 @@ use Joomla\Database\QueryInterface;
 class EventsModel extends ListModel
 {
     use ListFilterTrait;
+
+    /** The sort orders offered in the list and in the component options ("column direction"). */
+    public const SORT_ORDERS = [
+        'a.published ASC', 'a.published DESC',
+        'a.title ASC', 'a.title DESC',
+        'a.date_from ASC', 'a.date_from DESC',
+        'a.tour ASC', 'a.tour DESC',
+        'a.id ASC', 'a.id DESC',
+    ];
+
+    public const DEFAULT_SORT_ORDER = 'a.id DESC';
 
     public function __construct($config = [])
     {
@@ -31,9 +43,43 @@ class EventsModel extends ListModel
         parent::__construct($config);
     }
 
-    protected function populateState($ordering = 'a.date_from', $direction = 'asc'): void
+    /**
+     * The sort order a fresh list starts with: the component option, or newest first (highest id).
+     *
+     * @return array{0: string, 1: string} column and direction
+     */
+    private function defaultSortOrder(): array
     {
-        parent::populateState($ordering, $direction);
+        $order = (string) ComponentHelper::getParams('com_dinkycal')->get('default_ordering', self::DEFAULT_SORT_ORDER);
+
+        if (!\in_array($order, self::SORT_ORDERS, true)) {
+            $order = self::DEFAULT_SORT_ORDER;
+        }
+
+        return explode(' ', $order, 2);
+    }
+
+    protected function populateState($ordering = null, $direction = null): void
+    {
+        [$defaultOrdering, $defaultDirection] = $this->defaultSortOrder();
+
+        parent::populateState($defaultOrdering, strtolower($defaultDirection));
+    }
+
+    /**
+     * The sort selector of a fresh list shows the default order, not just the first form default.
+     */
+    protected function loadFormData()
+    {
+        $data = parent::loadFormData();
+
+        if (!isset($data->list['fullordering'])) {
+            $list                 = (array) ($data->list ?? []);
+            $list['fullordering'] = implode(' ', $this->defaultSortOrder());
+            $data->list           = $list;
+        }
+
+        return $data;
     }
 
     protected function getStoreId($id = ''): string
@@ -113,8 +159,8 @@ class EventsModel extends ListModel
                 ->bind(':dateTo', $dateTo);
         }
 
-        $orderCol  = $this->state->get('list.ordering', 'a.date_from');
-        $orderDirn = $this->state->get('list.direction', 'ASC');
+        $orderCol  = $this->state->get('list.ordering', 'a.id');
+        $orderDirn = $this->state->get('list.direction', 'DESC');
 
         if ($orderCol) {
             $query->order($db->escape($orderCol) . ' ' . $db->escape($orderDirn));

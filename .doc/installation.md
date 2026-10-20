@@ -208,6 +208,14 @@ Shortcode-Attribut wird weggelassen), greift die globale Option
 Komponenten → DinkyCal → Optionen → "Standard-Zeitraum" (Standard:
 anstehend).
 
+## Sortierung der Terminliste im Backend
+
+Die Terminliste im Backend startet standardmäßig mit der **höchsten ID zuerst** (neu angelegte Termine stehen oben).
+Das lässt sich unter Komponenten → DinkyCal → Optionen → Tab "Backend" → "Standard-Sortierung der Terminliste" ändern (ID, Startdatum,
+Titel, Status oder Tour, jeweils auf- oder absteigend). Eine in der Liste selbst gewählte Sortierung bleibt für die
+Sitzung erhalten, bis die Filter zurückgesetzt werden; danach gilt wieder die Option. Die Sortierung im Frontend ist
+davon unabhängig.
+
 ## Smart Search (Termine durchsuchbar machen)
 
 `plg_finder_dinkycal` macht veröffentlichte Termine über Joomlas Smart

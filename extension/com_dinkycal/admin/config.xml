@@ -27,6 +27,28 @@
         </field>
     </fieldset>
 
+    <fieldset name="backend" label="COM_DINKYCAL_CONFIG_BACKEND_LABEL">
+        <field
+            name="default_ordering"
+            type="list"
+            label="COM_DINKYCAL_CONFIG_DEFAULT_ORDERING_LABEL"
+            description="COM_DINKYCAL_CONFIG_DEFAULT_ORDERING_DESC"
+            default="a.id DESC"
+            validate="options"
+        >
+            <option value="a.id DESC">JGRID_HEADING_ID_DESC</option>
+            <option value="a.id ASC">JGRID_HEADING_ID_ASC</option>
+            <option value="a.date_from DESC">COM_DINKYCAL_FIELD_DATE_FROM_LABEL_DESC</option>
+            <option value="a.date_from ASC">COM_DINKYCAL_FIELD_DATE_FROM_LABEL_ASC</option>
+            <option value="a.title ASC">JGLOBAL_TITLE_ASC</option>
+            <option value="a.title DESC">JGLOBAL_TITLE_DESC</option>
+            <option value="a.published ASC">JSTATUS_ASC</option>
+            <option value="a.published DESC">JSTATUS_DESC</option>
+            <option value="a.tour ASC">COM_DINKYCAL_EVENTS_SORT_TOUR_ASC</option>
+            <option value="a.tour DESC">COM_DINKYCAL_EVENTS_SORT_TOUR_DESC</option>
+        </field>
+    </fieldset>
+
     <fieldset name="transfer" label="COM_DINKYCAL_CONFIG_TRANSFER_LABEL">
         <field
             name="transfer_path"
