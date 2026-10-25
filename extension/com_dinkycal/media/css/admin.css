@@ -8,6 +8,11 @@
     color: #fff;
 }
 
+/* "Use start date": tucked up against the end date field above it. */
+.dinkycal-date-copy {
+    margin-top: -.75rem;
+}
+
 /* Toolbar title icon (ToolbarHelper::title(..., 'dinkycal')). The mark is a single-colour
    currentColor SVG, used as a mask and tinted with the text colour - right in Atum's light and
    dark mode alike. */

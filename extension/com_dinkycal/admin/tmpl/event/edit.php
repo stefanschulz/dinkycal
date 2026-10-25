@@ -60,7 +60,20 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
                         <?php echo $this->form->renderField('date_from'); ?>
                     </div>
                     <div class="col-md-6">
-                        <?php echo $this->form->renderField('date_to'); ?>
+                        <?php // The description follows the button, so the button visibly belongs to the end date. ?>
+                        <?php echo $this->form->renderField('date_to', null, null, ['hiddenDescription' => true]); ?>
+                        <div class="control-group dinkycal-date-copy">
+                            <div class="control-label"></div>
+                            <div class="controls">
+                                <?php // Outside the calendar field on purpose: Joomla's calendar takes the first <button> inside it as its own. ?>
+                                <button type="button" id="dinkycal-copy-start-date" class="btn btn-sm btn-secondary" disabled>
+                                    <?php echo Text::_('COM_DINKYCAL_EVENT_COPY_START_DATE'); ?>
+                                </button>
+                                <div id="jform_date_to-desc">
+                                    <small class="form-text"><?php echo Text::_('COM_DINKYCAL_FIELD_DATE_TO_DESC'); ?></small>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="row">

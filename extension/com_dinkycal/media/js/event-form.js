@@ -1,12 +1,13 @@
 /**
- * Four independent conveniences for the event edit form, two of them mirroring validation
+ * Five independent conveniences for the event edit form, two of them mirroring validation
  * EventTable::check() already enforces server-side on save - this only surfaces it earlier, it
  * does not replace that check:
  *
- * 1. Most events are single-day, so takes over the start date into the end date field the
- *    first time a start date is picked, instead of forcing the admin to enter the same date
- *    twice. Never overwrites an end date the admin already set (typed or picked) - this only
- *    ever fills an empty field.
+ * 1. Most events are single-day, so the end date takes over the start date when a start date is
+ *    picked, instead of forcing the admin to enter the same date twice: while the end date is
+ *    empty, equal to the previous start date (a single-day event) or would end up before the new
+ *    start date. A multi-day end date that is still valid is never overwritten. The "Use start
+ *    date" button below the end date sets it to the start date on demand.
  * 2. Flags an end date before the start date, or (same-day only) an end time before the start
  *    time, inline as the admin edits - instead of only finding out after clicking Save.
  * 3. Adds a visible "Clear" button next to each time field - a native <input type="time">'s
@@ -104,26 +105,58 @@
             ) : '');
         }
 
+        // Joomla's calendar field (media/system/js/fields/calendar.js) tracks the actual submitted
+        // date separately from the visible value, in a "data-alt-value" attribute -
+        // JoomlaCalendar.onSubmit() overwrites .value from it right before the form posts, so
+        // setting .value alone would silently revert on save.
+        function copyStartToEnd() {
+            dateTo.value = dateFrom.value;
+            dateTo.setAttribute('data-alt-value', dateFrom.getAttribute('data-alt-value') || dateFrom.value);
+        }
+
+        // The end date follows the start date while it is empty, equal to the previous start date
+        // (a single-day event) or would end up before the new start date. A multi-day event whose
+        // end date is still after the new start date keeps it.
+        let previousStart = dateFrom.value;
+
         dateFrom.addEventListener('change', function () {
-            if (!dateTo.value) {
-                // Joomla's calendar field (media/system/js/fields/calendar.js) tracks the
-                // actual submitted date separately from the visible value, in a
-                // "data-alt-value" attribute - JoomlaCalendar.onSubmit() overwrites .value
-                // from it right before the form posts, so copying .value alone would
-                // silently revert to empty on save.
-                dateTo.value = dateFrom.value;
+            const start = dateFrom.value;
 
-                const altValue = dateFrom.getAttribute('data-alt-value');
-
-                if (altValue) {
-                    dateTo.setAttribute('data-alt-value', altValue);
-                }
+            if (start && (!dateTo.value || dateTo.value === previousStart || dateTo.value < start)) {
+                copyStartToEnd();
             }
 
+            previousStart = start;
             validate();
+            updateCopyButton();
         });
 
-        dateTo.addEventListener('change', validate);
+        dateTo.addEventListener('change', function () {
+            validate();
+            updateCopyButton();
+        });
+
+        // The button lives outside the calendar field (see tmpl/event/edit.php) - it must never be
+        // moved into it: the calendar widget takes the first <button> inside its field as its own,
+        // reads its format from it and opens on its click. The button is only enabled while the
+        // end date differs from the start date.
+        const copyButton = document.getElementById('dinkycal-copy-start-date');
+
+        function updateCopyButton() {
+            if (copyButton) {
+                copyButton.disabled = !dateFrom.value || dateFrom.value === dateTo.value;
+            }
+        }
+
+        if (copyButton) {
+            copyButton.addEventListener('click', function () {
+                copyStartToEnd();
+                validate();
+                updateCopyButton();
+            });
+
+            updateCopyButton();
+        }
 
         if (timeFrom) {
             timeFrom.addEventListener('change', validate);

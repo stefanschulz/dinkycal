@@ -3,6 +3,11 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.6.1 - 2026-10-25
+
+- New button **Use start date** below the end date in the event form: sets the end date to the start date in one click. It is enabled only while the two dates differ. The button deliberately sits outside the calendar field: Joomla's calendar takes the first button inside its field as its own, so a button placed there breaks the calendar button and turns the date into a date-time.
+- The end date now **follows the start date** when the start date is changed: while the end date is empty, equal to the previous start date (single-day events) or would end up before the new start date. A multi-day end date that is still valid is kept.
+
 ## 1.6.0 - 2026-10-20
 
 - The backend event list now starts with the **highest ID first** (newest entries on top) instead of the start date ascending.
