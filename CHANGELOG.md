@@ -3,6 +3,20 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.7.0 - 2026-11-11
+
+- **Tags for events.** DinkyCal has its own tags (not Joomla's `com_tags`): menu **Tags**, with title, unique alias, description, status
+  and the number of events; deleting a tag takes it off its events. Events get a **Tags** field (search box, and users who may create
+  tags can type a new one), "Save as Copy" keeps the tags. In the event list: tag marks under the title, a **Tag** filter, and the
+  batch actions **Add tags** / **Remove tags**.
+- **Frontend:** tags show under each event in lists (menu item option **Show tags**) and on the event page, as links to the list
+  filtered by the tag. `?tag=<alias>` filters any event list (the search form has a **Tag** selector), the new menu item type
+  **Events List with a Tag** fixes a tag, `{dinkycal tag=alias}` and a new module option **Tag** filter as well. Unpublished tags are
+  never shown. Smart Search indexes the tags as a **Tag** facet and as text.
+- **Export/import:** the shared format got the optional `tags[]` and `events[].tag_ids` (still `format_version` 1). The import finds
+  tags by alias, creates missing ones (published), reports unknown references and tags only the events it adds.
+- Update script `1.7.0.sql` creates the two new tables; existing events start without tags.
+
 ## 1.6.1 - 2026-10-25
 
 - New button **Use start date** below the end date in the event form: sets the end date to the start date in one click. It is enabled only while the two dates differ. The button deliberately sits outside the calendar field: Joomla's calendar takes the first button inside its field as its own, so a button placed there breaks the calendar button and turns the date into a date-time.

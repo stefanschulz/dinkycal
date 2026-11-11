@@ -1,6 +1,6 @@
 # DinkyCal – Austauschformat (`dinkycal-export`)
 
-Stand: 2026-10-13, Formatversion **1**. Dieses Format wird von **DinkyCal J!** (Joomla) und **DinkyCal WP** (WordPress)
+Stand: 2026-11-11, Formatversion **1** (um den optionalen Abschnitt `tags` und je Termin `tag_ids` erweitert, siehe Abschnitt 3). Dieses Format wird von **DinkyCal J!** (Joomla) und **DinkyCal WP** (WordPress)
 gemeinsam genutzt: Was die eine Seite exportiert, kann die andere importieren. Dieses Dokument beschreibt den Vertrag;
 maßgeblich für die Joomla-Seite sind `admin/src/Transfer/Exporter.php`, `Importer.php`, `ArchiveReader.php` und `MediaPath.php`.
 
@@ -22,6 +22,7 @@ maßgeblich für die Joomla-Seite sind `admin/src/Transfer/Exporter.php`, `Impor
   "exported_at": "2026-10-13T08:37:49Z",
   "categories": [ … ],
   "venues": [ … ],
+  "tags": [ … ],
   "events": [ … ],
   "media": [ … ],
   "media_missing": [ … ]
@@ -35,6 +36,7 @@ maßgeblich für die Joomla-Seite sind `admin/src/Transfer/Exporter.php`, `Impor
 | `component_version` | nein | Version des schreibenden Programms; nur Information. |
 | `exported_at` | nein | UTC, `YYYY-MM-DDTHH:MM:SSZ`. |
 | `categories`, `venues`, `events` | ja | Listen (dürfen leer sein). |
+| `tags` | nein | Liste der Tags (Abschnitt 3); fehlt sie, gibt es keine. |
 | `media`, `media_missing` | nur im ZIP | Siehe Abschnitt 5. |
 
 ## 3. Einträge
@@ -59,6 +61,19 @@ wo angegeben. Zeichenketten sind UTF-8.
 `id`, `title` (≤ 255, Pflicht), `alias`, `address` (≤ 255, Freitext, wie ihn eine Karte/Geokodierung versteht), `description` (HTML, nur intern),
 `published`, `ordering`, `created`, `modified` wie bei der Kategorie. Gleicher Name **und** gleiche Adresse = derselbe Ort (wird beim Import wiederverwendet).
 
+### Tag (`tags[]`)
+
+| Feld | Typ | Hinweis |
+|---|---|---|
+| `id` | int | Nur für Verweise aus `events[].tag_ids`. |
+| `title` | string ≤ 255 | Anzeigename. |
+| `alias` | string ≤ 255 | URL-tauglicher Name; **er entscheidet über Wiederverwendung** (gleicher Alias = derselbe Tag). Fehlt er, wird er aus dem Titel gebildet. |
+| `description` | string | Optional, schlichter Text. |
+
+Tags sind flach (keine Hierarchie) und gehören nur zu DinkyCal-Terminen. Der Status eines Tags (veröffentlicht, unveröffentlicht)
+wird **nicht** übertragen: importierte Tags sind veröffentlicht. J! schreibt **alle** Tags, die nicht im Papierkorb liegen, auch
+unbenutzte, sortiert nach Alias.
+
 ### Termin (`events[]`)
 
 | Feld | Typ | Hinweis |
@@ -79,6 +94,7 @@ wo angegeben. Zeichenketten sind UTF-8.
 | `notice` | string | `""`, `"cancelled"`, `"soldout"` oder `"changed"`; anderes wird verworfen (Warnung). |
 | `notice_text` | string ≤ 100 | Eigener Text des Hinweis-Badges, nur mit `notice`; ohne Tags. |
 | `tour` | string | Tour-Schlüssel (siehe unten) oder `""`. |
+| `tag_ids` | int[] | Optional: die `id`s der Tags des Termins (aus `tags[]`); fehlt die Liste oder ist sie leer, hat der Termin keine Tags. J! schreibt sie immer. |
 | `published` | int | Status (Abschnitt 4). |
 | `ordering` | int | |
 | `created`, `modified` | string \| null | wie oben. |
@@ -117,6 +133,9 @@ Jeder andere Wert wird beim Import zu `0`.
   wiederverwendet. Ein Termin, den es mit gleichem Titel, Datum (von/bis), Beginn und Ort schon gibt, wird übersprungen
   (Mehrfachimport ist also gefahrlos).
 - Ein einzelner fehlerhafter Termin (kein Titel, ungültiges Datum, Ende vor Beginn) wird gemeldet und übersprungen, der Rest läuft weiter.
+- Tags werden über den `alias` gesucht (Fallback: der Titel, daraus der Alias) und, wenn es sie nicht gibt, veröffentlicht angelegt;
+  ein vorhandener Tag bleibt unverändert. Die `tag_ids` eines Termins werden nur für Termine ausgewertet, die der Import **neu anlegt**:
+  ein schon vorhandener Termin wird nicht nachträglich getaggt. Unbekannte `tag_ids` werden gemeldet und übersprungen.
 - Es gibt einen **Trockenlauf**, der alles prüft und nichts schreibt.
 - **Unbekannte Felder und unbekannte zusätzliche Abschnitte werden ignoriert.**
 

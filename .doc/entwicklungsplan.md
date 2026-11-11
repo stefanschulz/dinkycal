@@ -133,6 +133,10 @@ Was bewusst offen blieb:
   Ortsauswahl, Ortsfilter und Stapel „Ort setzen“) und 1.5.0 (Dubletten finden und zusammenführen); offen bleiben das Ortsfeld
   mit Vorschlägen und die Tour-Vorschläge, siehe [ux-verbesserungen-plan.md](ux-verbesserungen-plan.md) (Abschnitt „Umsetzungsstand“).
 
+- **Tags für Termine:** umgesetzt in 1.7.0 (eigene Tabellen, Verwaltung, Terminformular, Stapel, Frontend-Filter, Smart Search,
+  Export/Import); Plan und Entscheidungen: [tags-implementierungsplan.md](tags-implementierungsplan.md), Bedienung:
+  [installation.md](installation.md) („Tags“).
+
 Im Review geprüft und **bewusst so gelassen** (nicht erneut als Mangel melden): die `getStoreId()`-Overrides
 der `ListModel`-Klassen, die durchgängige `bind`/`ParameterType`-Nutzung, die Basisklassen `AbstractSimpleTable`/
 `AbstractListView`/`AbstractItemFormView`/`ListFilterTrait` (nicht weiter eindampfen), die an zwei Stellen

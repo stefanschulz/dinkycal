@@ -1,6 +1,6 @@
 # DinkyCal J! – Plan: Tags
 
-Stand: 2026-11-11 (Entscheidungen getroffen, Umsetzung offen). Grundlage: das gemeinsame Austauschformat `dinkycal-export` 0.11.0 aus
+Stand: 2026-11-11 (Entscheidungen getroffen, umgesetzt in 1.7.0). Grundlage: das gemeinsame Austauschformat `dinkycal-export` 0.11.0 aus
 `P:\dev\dinkycal-wp\.doc\AUSTAUSCHFORMAT.md` sowie der Joomla-Stand 1.6.1.
 
 ## Ziel
@@ -83,7 +83,7 @@ Formularauswahl, Frontend-Badges und -Filter, Routen sowie die Finder-Anbindung 
 
 ### Exportformat
 
-- `tags` wird nur dann ausgegeben, wenn es mindestens einen Tag gibt (auch unbenutzte); jede Zeile enthält
+- `tags` wird immer ausgegeben (leer, wenn es keine gibt, wie bei DinkyCal WP); jede Zeile enthält
   `id`, `title`, `alias` und optional `description`. Die IDs gelten nur innerhalb des Exports.
 - Jedes Event erhält `tag_ids`, eine Liste der Export-IDs seiner Tags. Ohne Zuordnung ist die Liste
   leer oder das Feld kann fehlen.

@@ -65,9 +65,44 @@ In einem Artikeltext oder einem Textarea-Custom-Field:
 - `{dinkycal category=5 limit=3 scope=past}` – dieselbe Mini-Liste, aber aus
   dem Termin-Archiv (`scope=upcoming` explizit für anstehend, weglassen =
   globaler Standard, siehe unten).
+- `{dinkycal tag=jazz limit=5}` – Mini-Liste der Termine mit dem Tag, dessen **Alias** `jazz` ist
+  (siehe „Tags“); lässt sich mit `category=` kombinieren. Ein Alias, den es nicht gibt (oder der
+  unveröffentlicht ist), zeigt nichts – nicht etwa alle Termine.
 
 Eine nicht gefundene oder unveröffentlichte ID sowie eine Kategorie ohne
 Termine lassen den Tag stillschweigend verschwinden (kein Fehler).
+
+## Tags
+
+Tags (Komponenten → DinkyCal → **Tags**) schlagen Stichworte wie „Jazz“ oder „Open Air“ vor, die ein Termin
+zusätzlich zur Kategorie tragen kann – mehrere je Termin. Sie gehören nur zu DinkyCal-Terminen und werden nicht mit
+Joomlas Tag-System (`com_tags`) oder anderen Erweiterungen geteilt.
+
+- **Verwaltung:** Titel, Alias (eindeutig; er steckt in Links und im Shortcode), Beschreibung (Text, erscheint über der
+  nach dem Tag gefilterten Liste) und Status. Die Liste zeigt je Tag die **Zahl der Termine**. Ein **unveröffentlichter**
+  Tag bleibt an seinen Terminen, erscheint im Frontend aber nicht (kein Badge, kein Filter) und wird für neue Termine nicht
+  angeboten. **Löschen** (aus dem Papierkorb) ist auch bei benutzten Tags möglich: Die Zuordnungen verschwinden, die Termine
+  bleiben unverändert.
+- **Im Terminformular:** Feld **Tags** (rechts unter der Kategorie), eine Mehrfachauswahl mit Suche. Wer Tags anlegen darf
+  (Recht „Anlegen“ der Komponente), kann dort einen **neuen Tag einfach eintippen** und mit Enter übernehmen; er entsteht
+  beim Speichern, veröffentlicht, und ein vorhandener Tag mit gleichem Alias wird wiederverwendet („Jazz“, „jazz“ und
+  „Jazz!“ sind ein Tag). „Als Kopie speichern“ und „Als Tour-Kopie speichern“ übernehmen die Tags des Originals.
+- **In der Terminliste:** die Tags stehen als kleine Marken unter dem Titel, Filter **Tag** (ein Tag oder „Ohne Tags“),
+  Stapelaktionen **Tags hinzufügen** und **Tags entfernen** (mehrere mit Strg/Cmd wählen; was die Termine sonst tragen, bleibt –
+  ein „Tags ersetzen“ gibt es mit Absicht nicht).
+- **Im Frontend:** In Terminlisten stehen die Tags unter jedem Termin, auf der Terminseite unter der Kategorie, als Links auf die
+  nach dem Tag gefilterte Liste (Menüpunkt-Option **Tags anzeigen**, Modul-Option **Tags anzeigen**). Gefiltert wird so:
+  - `…/termine?tag=jazz` – jede Terminliste (Menüpunkt, auch die Startseite) lässt sich mit `tag=<Alias>` filtern; der Filter im
+    Suchformular der Liste hat dafür ein Auswahlfeld **Tag** (angeboten werden Tags, die mindestens ein veröffentlichter
+    Termin trägt);
+  - Menüpunkttyp **Terminliste mit einem Tag** (Menüs → Neuer Menüpunkt → DinkyCal), der einen Tag fest vorgibt;
+  - Shortcode `{dinkycal tag=alias}` und die Modul-Option **Tag**.
+  Ein Alias, der keinen veröffentlichten Tag trifft, ergibt eine leere Liste. Schöne Adressen der Art `/termine/tag/jazz` gibt es
+  noch nicht; die Links hängen `?tag=` an die Liste.
+- **Smart Search:** Die Tag-Titel stehen als Filter-Facette **Tag** im Index und sind im Volltext findbar. Beim Speichern eines
+  Termins und bei den Stapelaktionen wird der Termin sofort neu indiziert; **nach Änderungen an einem Tag selbst** (Titel,
+  Status, Löschen) gilt wie bei Kategorie und Tour: neu indizieren (`php cli/joomla.php finder:index`).
+- **Export/Import:** siehe „Export / Import“ und [export-format.md](export-format.md).
 
 ## Touren (derselbe Termin an mehreren Terminen)
 
@@ -257,7 +292,7 @@ Server-Ordner, je Datei Analysieren, Importieren, Herunterladen, Löschen; darun
 letzten Analyse bzw. des letzten Imports) und – solange iCagenda installiert ist – **iCagenda-Migration**.
 Der Button **Optionen** in der Werkzeugleiste öffnet die Komponenten-Optionen (u. a. den Server-Ordner).
 
-**Export**: schreibt *alle* Kategorien, Veranstaltungsorte und Termine in eine JSON-Datei
+**Export**: schreibt *alle* Kategorien, Veranstaltungsorte, Tags (auch unbenutzte, nicht die im Papierkorb) und Termine in eine JSON-Datei
 (`dinkycal-export`, Formatversion 1; Beziehungen laufen über die Nummern innerhalb der Datei).
 Mit **Bilder mitnehmen** entsteht stattdessen ein ZIP-Archiv mit derselben `dinkycal.json` und den
 von Terminen genutzten Bildern unter `media/` – jedes Bild einmal, unter seinem
@@ -282,7 +317,7 @@ Server-Ordner speichern, herunterladen und löschen.
 den Server-Ordner (siehe unten) kopiert; beide Wege enden in der Tabelle „Dateien auf dem Server“. **Analysieren** ist ein
 Trockenlauf, der alles prüft (auch jedes Bild), aber nichts schreibt; **Jetzt importieren** führt
 es aus. Als „schon vorhanden“ gelten: eine Kategorie mit gleichem Alias, ein Veranstaltungsort mit
-gleichem Namen und gleicher Adresse, ein Termin mit gleichem Titel, gleichen Daten, gleicher
+gleichem Namen und gleicher Adresse, ein Tag mit gleichem Alias, ein Termin mit gleichem Titel, gleichen Daten, gleicher
 Startzeit, gleichem Ort und Veranstaltungsort. Ein zweiter Import derselben Datei – oder einer Datei
 von derselben Website – legt daher nichts an; ein bestehender Termin wird nie aktualisiert, auch
 nicht sein Bild. Zwei in jeder Hinsicht gleiche Termine in einer Datei werden zu einem. Bilder
@@ -293,6 +328,11 @@ kommt dann ohne Bild). Alles aus der Datei wird erneut geprüft (Datum, Uhrzeit,
 Hinweis-Badge, Bildpfade). Beschreibungen laufen durch den Joomla-Textfilter – **Super User werden
 standardmäßig nicht gefiltert**, also nur Dateien aus vertrauenswürdiger Quelle importieren. Kleine
 Eigenheit: Aliase werden beim Import wie in jedem Formular normalisiert (aus `a---b` wird `a-b`).
+
+**Tags beim Import:** Tags der Datei werden über den Alias gefunden (fehlt er, wird er aus dem Titel gemacht), fehlende werden
+veröffentlicht angelegt, ein vorhandener Tag bleibt unverändert (auch bei anderem Titel). Die Tags eines Termins werden nur an
+Termine gehängt, die dieser Import **neu anlegt**; ein schon vorhandener Termin wird nicht nachträglich getaggt. Verweise auf Tags,
+die die Datei nicht enthält, werden gemeldet und weggelassen. Der Trockenlauf zählt Tags und Zuordnungen mit, schreibt aber nichts.
 
 **Bereitstellung**: Der Export kann im Browser heruntergeladen oder **auf dem Server gespeichert**
 werden – sinnvoll bei großen Archiven. Er landet im Server-Ordner (Standard: `tmp/dinkycal-transfer`
