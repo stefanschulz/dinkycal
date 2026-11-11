@@ -22,6 +22,11 @@ class HtmlView extends AbstractListView
     /** The venue the merge page suggests to keep: the one with the most events. */
     public int $mergeSuggested = 0;
 
+    protected function getDeleteConfirmKey(): string
+    {
+        return 'COM_DINKYCAL_VENUES_CONFIRM_DELETE';
+    }
+
     public function display($tpl = null): void
     {
         if ($this->getLayout() !== 'merge') {

@@ -50,6 +50,81 @@ class VenueModel extends AdminModel
     }
 
     /**
+     * Deleting a venue (from the trash) must not take the place away from the events that use it: they keep its name and
+     * address as their own free text, and are told so. Done only for the venues that really got deleted - a venue that is
+     * not in the trash, or that the user may not delete, stays and so do its events.
+     */
+    public function delete(&$pks)
+    {
+        $db  = $this->getDatabase();
+        $ids = array_values(array_filter(array_map('intval', (array) $pks)));
+
+        if ($ids === []) {
+            return parent::delete($pks);
+        }
+
+        // What the events will need, read while the venues still exist.
+        $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['id', 'title', 'address']))
+                ->from($db->quoteName('#__dinkycal_venues'))
+                ->whereIn($db->quoteName('id'), $ids)
+        );
+
+        $venues = $db->loadAssocList('id') ?: [];
+        $result = parent::delete($pks);
+
+        $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName('#__dinkycal_venues'))
+                ->whereIn($db->quoteName('id'), $ids)
+        );
+
+        $kept     = array_map('intval', $db->loadColumn() ?: []);
+        $affected = 0;
+        $now      = Factory::getDate()->toSql();
+        $userId   = (int) Factory::getApplication()->getIdentity()->id;
+
+        foreach ($venues as $id => $venue) {
+            $id = (int) $id;
+
+            if (\in_array($id, $kept, true)) {
+                continue;
+            }
+
+            $title   = (string) $venue['title'];
+            $address = (string) $venue['address'];
+
+            $db->setQuery(
+                $db->createQuery()
+                    ->update($db->quoteName('#__dinkycal_events'))
+                    ->set($db->quoteName('location') . ' = :title')
+                    ->set($db->quoteName('address') . ' = :address')
+                    ->set($db->quoteName('venue_id') . ' = NULL')
+                    ->set($db->quoteName('modified') . ' = :now')
+                    ->set($db->quoteName('modified_by') . ' = :user')
+                    ->where($db->quoteName('venue_id') . ' = :id')
+                    ->bind(':title', $title)
+                    ->bind(':address', $address)
+                    ->bind(':now', $now)
+                    ->bind(':user', $userId, ParameterType::INTEGER)
+                    ->bind(':id', $id, ParameterType::INTEGER)
+            );
+            $db->execute();
+
+            $affected += (int) $db->getAffectedRows();
+        }
+
+        if ($affected > 0) {
+            Factory::getApplication()->enqueueMessage(Text::plural('COM_DINKYCAL_VENUES_DELETED_EVENTS_KEPT_TEXT', $affected), 'notice');
+            $this->cleanCache();
+        }
+
+        return $result;
+    }
+
+    /**
      * Merges venues into one: the events of the others are moved to the venue to keep, the others are deleted.
      *
      * @param int   $keep the venue that stays

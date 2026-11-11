@@ -221,6 +221,9 @@ mehrfach vorkommen (andere Schreibweise, andere geokodierte Adresse). Die Orte-L
 - **Zusammenführen:** zwei oder mehr Orte markieren und „Zusammenführen“ wählen. Auf der Bestätigungsseite wählen Sie den Ort, der
   bleibt (vorgeschlagen: der mit den meisten Terminen); die Termine der anderen Orte werden ihm zugeordnet, die anderen Orte werden
   **gelöscht**, ihre Namen und Adressen stehen danach in der Meldung. Der bleibende Ort ändert sich nicht.
+- **Löschen** (Papierkorb → „Aus dem Papierkorb löschen“): Auch ein **benutzter** Ort lässt sich löschen. Die Termine, die ihn verwenden,
+  behalten seinen Namen und seine Adresse als eigenen **Freitext** (Ort und Adresse des Termins) und verlieren nur die Verknüpfung; die
+  Meldung danach nennt die Zahl dieser Termine, die Rückfrage vorab weist darauf hin. Das gilt ab 1.7.1; vorher blieb am Termin nichts vom Ort.
 - Wer einen Ort speichert, den es dem Namen oder der Adresse nach schon gibt, bekommt einen Hinweis (gespeichert wird trotzdem).
   **Als Veranstaltungsort übernehmen** im Termin-Formular verwendet einen Ort mit gleichem Namen **und** gleicher Adresse wieder,
   statt einen zweiten anzulegen, und weist auf Orte mit gleichem Namen oder gleicher Adresse hin.

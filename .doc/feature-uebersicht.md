@@ -1,6 +1,6 @@
 # DinkyCal J! – Feature-Übersicht zum Abgleich mit DinkyCal WP
 
-Stand: 2026-11-11, **DinkyCal J! 1.7.0** (Joomla 6, PHP ≥ 8.3). Gegenüber steht **DinkyCal WP 0.11.0**, soweit es aus dessen
+Stand: 2026-11-11, **DinkyCal J! 1.7.1** (Joomla 6, PHP ≥ 8.3). Gegenüber steht **DinkyCal WP 0.11.0**, soweit es aus dessen
 Dokumentation (`P:\dev\dinkycal-wp\.doc\`: `PROJECT_STATUS.md`, `AUSTAUSCHFORMAT.md`, `USER_GUIDE.md`) hervorgeht; die WP-Spalte ist
 keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐** teilweise / anders. Verbindlich für den Datenaustausch ist
 [export-format.md](export-format.md) (Format `dinkycal-export`, `format_version` 1).
@@ -24,7 +24,7 @@ keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐**
 | Terminliste mit Suche (auch `id:`), Filter (Status, Kategorie, Ort, Tour, Tag, Zeitraum), Sortierung (Standard in den Optionen einstellbar) | ✔ | ✔ |
 | Stapelaktionen: Kategorie, Ort setzen/entfernen, Tour bilden/aufnehmen/lösen, **Tags hinzufügen/entfernen** | ✔ | ✔ (Club-Tag statt freier Tags) |
 | „Als Kopie speichern“ (Kopie **unveröffentlicht**), „Als Tour-Kopie“ | ✔ | ✔ (Duplizieren als Entwurf) |
-| Orte: durchsuchbare Auswahl, „Als Ort übernehmen“ (gleicher Name + Adresse wird wiederverwendet), Dubletten-Warnung, Zähler, Filter „Ohne Termine“/„Dubletten“, **Zusammenführen** (löscht die übrigen endgültig) | ✔ | ✔ (zusätzlich: Löschen eines benutzten Ortes mit Rückfrage und Freitext-Übernahme) |
+| Orte: durchsuchbare Auswahl, „Als Ort übernehmen“ (gleicher Name + Adresse wird wiederverwendet), Dubletten-Warnung, Zähler, Filter „Ohne Termine“/„Dubletten“, **Zusammenführen** (löscht die übrigen endgültig) | ✔ (Löschen eines benutzten Ortes ebenso, ab 1.7.1) | ✔ (Löschen eines benutzten Ortes mit Rückfrage und Freitext-Übernahme) |
 | Tags anlegen beim Eintippen im Termin (mit Recht „Anlegen“), Tag-Verwaltung mit Terminzahl | ✔ | ✔ |
 | Kartenvorschau der Adresse (OpenStreetMap/Leaflet, Geokodierung über Nominatim im Browser) | ✔ | ◐ (OSM-Link) |
 | Rechte | Joomla-ACL der Komponente | WordPress-Rollen |
@@ -76,10 +76,8 @@ keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐**
 3. **Felder nur in WP** (`ext`: Mitwirkende, Eintritt/Preis, Tickets, mehrere Links, Originalart des Hinweises) – J! ignoriert sie. Soll J! eines
    davon aufnehmen (zuerst `ticket`/`links`?), wandert es aus `ext` in ein eigenes Feld.
 4. **Nur in J!:** iCagenda-Migration mit Weiterleitungen, Smart Search, ACL der Komponente, Menüpunkt-Typen für Listen nach Kategorie/Tag.
-5. **Ort löschen – Lücke in J!:** Das Zusammenführen ist sicher (die Termine wandern zum bleibenden Ort, Warnung vorab). Wird aber ein
-   **benutzter Ort** aus dem Papierkorb gelöscht, gibt es in J! weder Rückfrage noch Freitext-Übernahme: die Termine verlieren ihren Ort
-   (kein Name, keine Adresse). WP schützt davor (Rückfrage, Name und Adresse bleiben als Freitext). Ein Ausbau in J! wäre klein: beim
-   Löschen Name und Adresse in den Freitext der betroffenen Termine kopieren und vorher die Terminzahl nennen.
+5. **Ort löschen:** seit J! 1.7.1 wie in WP geschützt: Termine, die den gelöschten Ort benutzten, behalten Name und Adresse als Freitext
+   (Meldung mit der Zahl der Termine, Rückfrage vorab). Das Zusammenführen von Orten war schon sicher (die Termine wandern zum bleibenden Ort).
 6. **Bildpfade aus WordPress** (`wp-content/uploads/…`): Vorschlag der WP-Seite, im ZIP `images/uploads/<Jahr>/<Monat>/<Datei>` zu schreiben
    (siehe `export-format.md`, Abschnitt 8).
 7. **Optionale Herkunftskennung** `generator` (`dinkycal-joomla` / `dinkycal-wp`) im Kopf: additiv, hilfreich für Meldungen – noch nicht umgesetzt.

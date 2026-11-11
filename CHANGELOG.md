@@ -3,6 +3,12 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.7.1 - 2026-11-11
+
+- Deleting a **venue that events still use** no longer strips those events of their place: they keep the venue's name and address as their
+  own free text (place and address fields), the message afterwards says how many events were affected and the confirmation question
+  tells in advance. Before, such events silently lost the place altogether.
+
 ## 1.7.0 - 2026-11-11
 
 - **Tags for events.** DinkyCal has its own tags (not Joomla's `com_tags`): menu **Tags**, with title, unique alias, description, status
