@@ -709,3 +709,5 @@
 /.releases/
 /.docker/.env
 /.idea/
+
+.claude/handoff/
