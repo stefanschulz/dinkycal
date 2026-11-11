@@ -178,6 +178,35 @@
     font-size: 0.8em;
 }
 
+/* Tags of an event, in a list and on its page: small links to the list filtered by the tag. */
+.dinkycal-event-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dinkycal-tag {
+    display: inline-block;
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid var(--dinkycal-muted-color);
+    border-radius: 1rem;
+    color: var(--dinkycal-muted-color);
+    font-size: 0.8em;
+    text-decoration: none;
+}
+
+a.dinkycal-tag:hover,
+a.dinkycal-tag:focus {
+    text-decoration: underline;
+}
+
+.dinkycal-tag-intro {
+    margin-block-end: 1rem;
+}
+
 .dinkycal-event-location {
     margin-block-start: 0.25rem;
     color: var(--dinkycal-muted-color);

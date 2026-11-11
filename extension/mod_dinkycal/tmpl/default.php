@@ -3,10 +3,12 @@
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\Helper\NoticeHelper;
+use Dinkycal\Component\Dinkycal\Site\Helper\RouteHelper;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 
@@ -25,6 +27,7 @@ $moduleClassSfx = htmlspecialchars($params->get('moduleclass_sfx', ''), ENT_QUOT
 $showDate       = (bool) $params->get('show_date', 1);
 $showCategory   = (bool) $params->get('show_category', 1);
 $showLocation   = (bool) $params->get('show_location', 1);
+$showTags       = (bool) $params->get('show_tags', 1);
 $showImage      = (bool) $params->get('show_image', 0);
 $showDetails    = (bool) $params->get('show_details', 0);
 $dateFormat     = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_format', 'DATE_FORMAT_LC3'));
@@ -76,6 +79,13 @@ if ($app instanceof CMSWebApplicationInterface) {
             <?php endif; ?>
             <?php if ($showLocation && $item->location) : ?>
                 <div class="dinkycal-event-location"><?php echo htmlspecialchars($item->location, ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php endif; ?>
+            <?php if ($showTags && !empty($item->tags)) : ?>
+                <ul class="dinkycal-event-tags">
+                    <?php foreach ($item->tags as $tag) : ?>
+                        <li><a class="dinkycal-tag" href="<?php echo Route::_(RouteHelper::tag($tag->alias)); ?>"><?php echo htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8'); ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
             <?php endif; ?>
             <?php if ($showDetails) : ?>
                 <div class="dinkycal-event-more">

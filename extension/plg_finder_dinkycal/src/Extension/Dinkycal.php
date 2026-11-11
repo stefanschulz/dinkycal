@@ -200,6 +200,14 @@ final class Dinkycal extends Adapter implements SubscriberInterface
                 $item->addInstruction(Indexer::META_CONTEXT, 'location');
             }
 
+            // The published tags of the event: searchable text, and a "Tag" facet in the search filters.
+            $tags = $this->getTagTitles((int) $item->id);
+
+            if ($tags !== []) {
+                $item->tags = implode(' ', $tags);
+                $item->addInstruction(Indexer::META_CONTEXT, 'tags');
+            }
+
             // No category-level publish gating in this component (a category is just a label
             // here, not a visibility gate - see EventsModel::getListQuery()), so translate the
             // event's own state without a category factor.
@@ -212,10 +220,33 @@ final class Dinkycal extends Adapter implements SubscriberInterface
                 $item->addTaxonomy('Category', $item->category, $item->state);
             }
 
+            foreach ($tags as $tag) {
+                $item->addTaxonomy('Tag', $tag, $item->state);
+            }
+
             $this->indexer->index($item);
         } catch (\Exception $e) {
             $this->logIndexFailure('index event #' . (int) $item->id, $e);
         }
+    }
+
+    /** @return string[] titles of the published tags of an event */
+    private function getTagTitles(int $eventId): array
+    {
+        $db = $this->getDatabase();
+
+        $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('t.title'))
+                ->from($db->quoteName('#__dinkycal_event_tag_map', 'm'))
+                ->join('INNER', $db->quoteName('#__dinkycal_tags', 't'), $db->quoteName('t.id') . ' = ' . $db->quoteName('m.tag_id'))
+                ->where($db->quoteName('m.event_id') . ' = :id')
+                ->where($db->quoteName('t.published') . ' = 1')
+                ->order($db->quoteName('t.title') . ' ASC')
+                ->bind(':id', $eventId, \Joomla\Database\ParameterType::INTEGER)
+        );
+
+        return array_map('strval', $db->loadColumn() ?: []);
     }
 
     /**

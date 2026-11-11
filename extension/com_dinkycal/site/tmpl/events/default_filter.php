@@ -38,6 +38,20 @@ $bounds = ($this->filterBounds['min'] !== '' ? ' min="' . $this->escape($this->f
         </div>
     <?php endif; ?>
 
+    <?php if (!$this->tagFixed && $this->filterTags) : ?>
+        <div class="dinkycal-filter-field">
+            <label for="dinkycal-filter-tag"><?php echo Text::_('COM_DINKYCAL_FILTER_TAG'); ?></label>
+            <select id="dinkycal-filter-tag" name="tag" class="form-select">
+                <option value=""><?php echo Text::_('COM_DINKYCAL_FILTER_TAG_ALL'); ?></option>
+                <?php foreach ($this->filterTags as $alias => $title) : ?>
+                    <option value="<?php echo $this->escape($alias); ?>"<?php echo (string) $alias === $values['tag'] ? ' selected' : ''; ?>>
+                        <?php echo $this->escape($title); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+    <?php endif; ?>
+
     <div class="dinkycal-filter-field">
         <label for="dinkycal-filter-from"><?php echo Text::_('COM_DINKYCAL_FILTER_FROM'); ?></label>
         <input type="date" id="dinkycal-filter-from" name="from" class="form-control"<?php echo $bounds; ?> value="<?php echo $this->escape($values['from']); ?>">

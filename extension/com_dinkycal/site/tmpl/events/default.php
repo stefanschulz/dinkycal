@@ -24,6 +24,15 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
         <h1><?php echo $this->escape($this->pageHeading); ?></h1>
     <?php endif; ?>
 
+    <?php if ($this->tag) : ?>
+        <div class="dinkycal-tag-intro">
+            <p class="dinkycal-tag-current"><?php echo Text::_('COM_DINKYCAL_TAG_CURRENT'); ?> <span class="dinkycal-tag"><?php echo $this->escape($this->tag->title); ?></span></p>
+            <?php if (trim((string) $this->tag->description) !== '') : ?>
+                <p class="dinkycal-tag-description"><?php echo nl2br($this->escape($this->tag->description)); ?></p>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
     <?php if ($this->showFilter) : ?>
         <?php // include, not loadTemplate(): the category layout reuses this file and has no filter partial of its own. ?>
         <?php include __DIR__ . '/default_filter.php'; ?>
@@ -80,6 +89,13 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
                             <?php endif; ?>
                             <?php if ($item->location) : ?>
                                 <div class="dinkycal-event-location"><?php echo $this->escape($item->location); ?></div>
+                            <?php endif; ?>
+                            <?php if ($this->showTags && !empty($item->tags)) : ?>
+                                <ul class="dinkycal-event-tags">
+                                    <?php foreach ($item->tags as $tag) : ?>
+                                        <li><a class="dinkycal-tag" href="<?php echo Route::_(RouteHelper::tag($tag->alias)); ?>"><?php echo $this->escape($tag->title); ?></a></li>
+                                    <?php endforeach; ?>
+                                </ul>
                             <?php endif; ?>
                             <?php if ($this->showDetails) : ?>
                                 <div class="dinkycal-event-more">

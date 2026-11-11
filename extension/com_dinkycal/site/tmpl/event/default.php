@@ -46,6 +46,14 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
         <div class="dinkycal-event-category"><?php echo $this->escape($item->category_title); ?></div>
     <?php endif; ?>
 
+    <?php if (!empty($item->tags)) : ?>
+        <ul class="dinkycal-event-tags" aria-label="<?php echo $this->escape(Text::_('COM_DINKYCAL_EVENT_TAGS')); ?>">
+            <?php foreach ($item->tags as $tag) : ?>
+                <li><a class="dinkycal-tag" href="<?php echo Route::_(RouteHelper::tag($tag->alias)); ?>"><?php echo $this->escape($tag->title); ?></a></li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
     <?php if ($item->location) : ?>
         <div class="dinkycal-event-location"><?php echo $this->escape($item->location); ?></div>
     <?php endif; ?>

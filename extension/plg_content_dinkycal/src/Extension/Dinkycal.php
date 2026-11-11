@@ -20,8 +20,8 @@ use Joomla\CMS\Router\Route;
 use Joomla\Event\SubscriberInterface;
 
 /**
- * Parses {dinkycal id=..} (single event) and {dinkycal category=.. limit=.. scope=..}
- * (mini list) tags in article text, similar in spirit to core's {loadmodule ..} plugin.
+ * Parses {dinkycal id=..} (single event) and {dinkycal category=.. tag=.. limit=.. scope=..}
+ * (mini list; tag is the alias of a tag) tags in article text, similar in spirit to core's {loadmodule ..} plugin.
  * scope is 'upcoming' or 'past' (an archive); omitted/anything else falls back to the
  * component's own global "Default time scope" option.
  */
@@ -110,10 +110,11 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
         }
 
         $categoryId = isset($attributes['category']) ? (int) $attributes['category'] : 0;
+        $tagAlias   = (string) ($attributes['tag'] ?? '');
         $limit      = isset($attributes['limit']) ? max(1, (int) $attributes['limit']) : 5;
         $timeScope  = EventsModel::resolveTimeScope((string) ($attributes['scope'] ?? ''));
 
-        return $this->renderList($factory, $categoryId, $limit, $timeScope);
+        return $this->renderList($factory, $categoryId, $tagAlias, $limit, $timeScope);
     }
 
     private function renderSingle(MVCFactoryInterface $factory, int $id): string
@@ -136,7 +137,7 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
         return '<div class="dinkycal-content dinkycal-content-single">' . $this->renderEvent($item) . '</div>';
     }
 
-    private function renderList(MVCFactoryInterface $factory, int $categoryId, int $limit, string $timeScope): string
+    private function renderList(MVCFactoryInterface $factory, int $categoryId, string $tagAlias, int $limit, string $timeScope): string
     {
         /** @var EventsModel $model */
         $model = $factory->createModel('Events', 'Site', ['ignore_request' => true]);
@@ -145,6 +146,11 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
         $model->setState('list.limit', $limit);
         $model->setState('filter.category_id', $categoryId);
         $model->setState('filter.time_scope', $timeScope);
+
+        // A tag that does not exist (or is unpublished) matches nothing, it must not widen the list to all events.
+        if ($tagAlias !== '') {
+            $model->setState('filter.tag_id', \Dinkycal\Component\Dinkycal\Site\Helper\TagHelper::idByAlias(\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class), $tagAlias) ?: -1);
+        }
 
         $items = $model->getItems();
 
@@ -200,6 +206,18 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
 
         if (!empty($item->location)) {
             $html .= '<div class="dinkycal-event-location">' . htmlspecialchars($item->location, ENT_QUOTES, 'UTF-8') . '</div>';
+        }
+
+        if (!empty($item->tags)) {
+            $html .= '<ul class="dinkycal-event-tags">';
+
+            foreach ($item->tags as $tag) {
+                // Route::_() already returns HTML-escaped output, see the title link above.
+                $html .= '<li><a class="dinkycal-tag" href="' . Route::_(RouteHelper::tag($tag->alias)) . '">'
+                    . htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8') . '</a></li>';
+            }
+
+            $html .= '</ul>';
         }
 
         $html .= '</div>';

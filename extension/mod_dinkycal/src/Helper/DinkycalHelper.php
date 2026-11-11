@@ -34,6 +34,7 @@ class DinkycalHelper
         $model->setState('list.start', 0);
         $model->setState('list.limit', (int) $params->get('count', 5));
         $model->setState('filter.category_id', (int) $params->get('catid', 0));
+        $model->setState('filter.tag_id', (int) $params->get('tag_id', 0));
         $model->setState('filter.time_scope', EventsModel::resolveTimeScope((string) $params->get('time_scope', '')));
         $model->setState('filter.days_ahead', (int) $params->get('days_ahead', 0));
 

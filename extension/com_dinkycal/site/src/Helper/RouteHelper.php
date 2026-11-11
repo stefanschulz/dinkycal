@@ -10,6 +10,12 @@ defined('_JEXEC') or die;
  */
 final class RouteHelper
 {
+    /** The event list filtered by a tag. The router picks the menu item of an event list for it. */
+    public static function tag(string $alias): string
+    {
+        return 'index.php?option=com_dinkycal&view=events&tag=' . rawurlencode($alias);
+    }
+
     public static function event(int $id, string $alias = ''): string
     {
         return 'index.php?option=com_dinkycal&view=event&id=' . $id . ($alias !== '' ? ':' . $alias : '');

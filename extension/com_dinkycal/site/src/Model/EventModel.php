@@ -4,6 +4,7 @@ namespace Dinkycal\Component\Dinkycal\Site\Model;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Site\Helper\TagHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -65,6 +66,8 @@ class EventModel extends BaseDatabaseModel
         if (!empty($item->venue_address)) {
             $item->address = $item->venue_address;
         }
+
+        $item->tags = TagHelper::forEvents($db, [(int) $item->id])[(int) $item->id] ?? [];
 
         $this->item = $item;
 

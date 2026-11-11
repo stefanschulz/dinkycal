@@ -24,6 +24,18 @@ class HtmlView extends BaseHtmlView
 
     protected ?object $category = null;
 
+    /** The tag the list is filtered by (a tag menu item, or ?tag=...), with its description. */
+    protected ?object $tag = null;
+
+    /** Whether each event shows its tags (menu item option, default on). */
+    protected bool $showTags = true;
+
+    /** The tag menu item fixes the tag, so the form offers no tag dropdown there. */
+    protected bool $tagFixed = false;
+
+    /** @var array<string, string> tags (title by alias) for the form's dropdown */
+    protected array $filterTags = [];
+
     protected string $pageHeading = '';
 
     /** Menu item option "Show Page Heading" (the Page Display tab): off hides the <h1>, unset keeps it. */
@@ -57,8 +69,8 @@ class HtmlView extends BaseHtmlView
     /** @var array<int, string> categories for the form's dropdown */
     protected array $filterCategories = [];
 
-    /** @var array{q: string, from: string, to: string, category_id: int} what the visitor chose */
-    protected array $filterValues = ['q' => '', 'from' => '', 'to' => '', 'category_id' => 0];
+    /** @var array{q: string, from: string, to: string, category_id: int, tag: string} what the visitor chose */
+    protected array $filterValues = ['q' => '', 'from' => '', 'to' => '', 'category_id' => 0, 'tag' => ''];
 
     /** @var array{min: string, max: string} range of the date pickers */
     protected array $filterBounds = ['min' => '', 'max' => ''];
@@ -82,6 +94,7 @@ class HtmlView extends BaseHtmlView
         $this->pagination = $model->getPagination();
         $this->state      = $model->getState();
         $this->category   = $model->getCategory();
+        $this->tag        = $model->getTag();
 
         // getErrors() is deprecated (removed in 7.0, without replacement) but is still how
         // ListModel::getItems() itself reports a failed query in Joomla 6.1 - no alternative exists yet.
@@ -141,6 +154,7 @@ class HtmlView extends BaseHtmlView
         $this->groupByMonth = $menu === null || (bool) $menu->getParams()->get('group_by_month', 1);
         $this->showImage    = $menu !== null && (bool) $menu->getParams()->get('show_image', 0);
         $this->showDetails  = $menu !== null && (bool) $menu->getParams()->get('show_details', 0);
+        $this->showTags     = $menu === null || (bool) $menu->getParams()->get('show_tags', 1);
         $this->groups       = [];
 
         foreach ($this->items as $item) {
@@ -162,15 +176,19 @@ class HtmlView extends BaseHtmlView
 
         $this->showFilter    = $menu === null || (bool) $menu->getParams()->get('show_filter', 1);
         $this->categoryFixed = $this->getLayout() === 'category';
+        $this->tagFixed      = $this->getLayout() === 'tag';
 
         $this->filterValues = [
             'q'           => (string) $this->state->get('filter.search'),
             'from'        => (string) $this->state->get('filter.range_from'),
             'to'          => (string) $this->state->get('filter.range_to'),
             'category_id' => $this->categoryFixed ? 0 : (int) $this->state->get('filter.category_id'),
+            // The alias the visitor chose - what the form's dropdown and the page links carry.
+            'tag'         => $this->tagFixed || $this->tag === null ? '' : (string) $this->tag->alias,
         ];
 
-        $this->filterActive = $this->filterValues['q'] !== '' || $this->filterValues['from'] !== '' || $this->filterValues['to'] !== '' || $this->filterValues['category_id'] > 0;
+        $this->filterActive = $this->filterValues['q'] !== '' || $this->filterValues['from'] !== '' || $this->filterValues['to'] !== '' || $this->filterValues['category_id'] > 0
+            || $this->filterValues['tag'] !== '' || (!$this->tagFixed && (int) $this->state->get('filter.tag_id') < 0);
 
         foreach ($this->filterValues as $name => $value) {
             if ($value !== '' && $value !== 0) {
@@ -184,6 +202,10 @@ class HtmlView extends BaseHtmlView
 
         if (!$this->categoryFixed) {
             $this->filterCategories = $model->getCategoryOptions();
+        }
+
+        if (!$this->tagFixed) {
+            $this->filterTags = $model->getTagOptions();
         }
 
         $this->filterBounds = $model->getDateBounds($this->categoryFixed ? (int) $this->state->get('filter.category_id') : 0);
@@ -205,6 +227,11 @@ class HtmlView extends BaseHtmlView
             if ($this->categoryFixed) {
                 $this->filterHidden['layout']      = 'category';
                 $this->filterHidden['category_id'] = (string) (int) $this->state->get('filter.category_id');
+            }
+
+            if ($this->tagFixed) {
+                $this->filterHidden['layout'] = 'tag';
+                $this->filterHidden['tag_id'] = (string) (int) $this->state->get('filter.tag_id');
             }
 
             if ($menu !== null) {
@@ -268,7 +295,7 @@ class HtmlView extends BaseHtmlView
             return;
         }
 
-        $this->pageHeading = $this->category->title ?? Text::_('COM_DINKYCAL_EVENTS_DEFAULT_PAGE_TITLE');
+        $this->pageHeading = $this->category->title ?? $this->tag->title ?? Text::_('COM_DINKYCAL_EVENTS_DEFAULT_PAGE_TITLE');
         $this->getDocument()->setTitle($this->pageHeading);
     }
 }

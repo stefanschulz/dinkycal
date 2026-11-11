@@ -6,9 +6,11 @@ defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\Helper\TagHelper;
 use Dinkycal\Component\Dinkycal\Administrator\Helper\TourHelper;
+use Joomla\CMS\Event\Finder\AfterSaveEvent as FinderAfterSaveEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Database\ParameterType;
 
 class EventModel extends AdminModel
@@ -108,7 +110,18 @@ class EventModel extends AdminModel
             fn () => $this->getTable('Tag')
         );
 
+        $before = TagHelper::idsForEvent($db, $eventId);
+
         TagHelper::replaceForEvent($db, $eventId, $result['ids']);
+
+        $after = TagHelper::idsForEvent($db, $eventId);
+
+        sort($before);
+        sort($after);
+
+        if ($before !== $after) {
+            $this->reindexEvents([$eventId]);
+        }
 
         if ($result['created'] > 0) {
             Factory::getApplication()->enqueueMessage(Text::plural('COM_DINKYCAL_TAGS_CREATED_ON_SAVE', $result['created']), 'message');
@@ -137,6 +150,37 @@ class EventModel extends AdminModel
     protected function batchTagsRemove($value, $pks, $contexts): bool
     {
         return $this->changeTags('remove', (array) $value, (array) $pks);
+    }
+
+    /**
+     * Smart Search indexes an event when it is saved - before its tags are written. Telling the search
+     * adapter again, once they are, puts the tags into the index too (nothing happens without the adapter).
+     *
+     * @param int[] $eventIds
+     */
+    private function reindexEvents(array $eventIds): void
+    {
+        try {
+            PluginHelper::importPlugin('finder');
+
+            $dispatcher = Factory::getApplication()->getDispatcher();
+
+            foreach ($eventIds as $eventId) {
+                $table = $this->getTable();
+
+                if (!$table->load((int) $eventId)) {
+                    continue;
+                }
+
+                $dispatcher->dispatch('onFinderAfterSave', new FinderAfterSaveEvent('onFinderAfterSave', [
+                    'context' => 'com_dinkycal.event',
+                    'subject' => $table,
+                    'isNew'   => false,
+                ]));
+            }
+        } catch (\Throwable) {
+            // The search index is a convenience: it must never get in the way of saving an event.
+        }
     }
 
     private function changeTags(string $mode, array $tagIds, array $pks): bool
@@ -170,6 +214,8 @@ class EventModel extends AdminModel
         } else {
             TagHelper::remove($db, $pks, $tagIds);
         }
+
+        $this->reindexEvents($pks);
 
         $this->cleanCache();
 

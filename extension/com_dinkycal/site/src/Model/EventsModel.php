@@ -4,6 +4,7 @@ namespace Dinkycal\Component\Dinkycal\Site\Model;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Site\Helper\TagHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\ListModel;
@@ -71,6 +72,17 @@ class EventsModel extends ListModel
         $from   = $app === null ? '' : self::validDate($app->getInput()->getString('from', ''));
         $to     = $app === null ? '' : self::validDate($app->getInput()->getString('to', ''));
 
+        // A tag: the menu item of a tag list names it by id (request field), a visitor's link by alias (?tag=jazz).
+        // An alias that names no published tag yields no events - it must not show the whole list.
+        $tagId    = $app?->getInput()->getInt('tag_id', 0) ?? 0;
+        $tagAlias = $app === null ? '' : mb_substr(trim($app->getInput()->getString('tag', '')), 0, 191);
+
+        if ($tagId <= 0 && $tagAlias !== '') {
+            $tagId = TagHelper::idByAlias($this->getDatabase(), $tagAlias) ?: -1;
+        }
+
+        $this->setState('filter.tag_id', $tagId);
+        $this->setState('filter.tag_alias', $tagAlias);
         $this->setState('filter.search', $search);
         $this->setState('filter.range_from', $from);
         $this->setState('filter.range_to', $to);
@@ -85,6 +97,7 @@ class EventsModel extends ListModel
     protected function getStoreId($id = ''): string
     {
         $id .= ':' . $this->getState('filter.category_id');
+        $id .= ':' . $this->getState('filter.tag_id');
         $id .= ':' . $this->getState('filter.time_scope');
         $id .= ':' . $this->getState('filter.days_ahead');
         $id .= ':' . $this->getState('filter.search');
@@ -157,6 +170,19 @@ class EventsModel extends ListModel
                 ->bind(':categoryId', $categoryId, ParameterType::INTEGER);
         }
 
+        // Only events that carry the (published) tag; a tag that does not exist (-1) matches nothing.
+        $tagId = (int) $this->getState('filter.tag_id');
+
+        if ($tagId > 0) {
+            $query->where('EXISTS (SELECT 1 FROM ' . $db->quoteName('#__dinkycal_event_tag_map', 'tm')
+                . ' INNER JOIN ' . $db->quoteName('#__dinkycal_tags', 'tg') . ' ON ' . $db->quoteName('tg.id') . ' = ' . $db->quoteName('tm.tag_id')
+                . ' WHERE ' . $db->quoteName('tm.event_id') . ' = ' . $db->quoteName('a.id')
+                . ' AND ' . $db->quoteName('tm.tag_id') . ' = :tagId AND ' . $db->quoteName('tg.published') . ' = 1)')
+                ->bind(':tagId', $tagId, ParameterType::INTEGER);
+        } elseif ($tagId < 0) {
+            $query->where('1 = 0');
+        }
+
         // Restricts to events starting within the next N days - used by mod_dinkycal's
         // "Zeitraum" option. 0 (the default) means "no limit". Only meaningful for the
         // upcoming list - a past archive is already bounded by "before today".
@@ -185,7 +211,11 @@ class EventsModel extends ListModel
 
         // See EventModel::getItem() for why this fallback lives here rather than in every
         // consumer of these items (frontend list, mod_dinkycal, the content plugin).
+        $tags = TagHelper::forEvents($this->getDatabase(), array_map(static fn ($item) => (int) $item->id, $items));
+
         foreach ($items as $item) {
+            $item->tags = $tags[(int) $item->id] ?? [];
+
             if (!empty($item->venue_title)) {
                 $item->location = $item->venue_title;
             }
@@ -260,6 +290,35 @@ class EventsModel extends ListModel
         }
 
         return ['min' => $min, 'max' => $max];
+    }
+
+    /**
+     * Published tags that at least one published event carries, for the filter form's dropdown.
+     *
+     * @return array<string, string> titles keyed by alias
+     */
+    public function getTagOptions(): array
+    {
+        $db = $this->getDatabase();
+
+        $db->setQuery(
+            $db->createQuery()
+                ->select([$db->quoteName('t.alias'), $db->quoteName('t.title')])
+                ->from($db->quoteName('#__dinkycal_tags', 't'))
+                ->where($db->quoteName('t.published') . ' = 1')
+                ->where('EXISTS (SELECT 1 FROM ' . $db->quoteName('#__dinkycal_event_tag_map', 'm')
+                    . ' INNER JOIN ' . $db->quoteName('#__dinkycal_events', 'e') . ' ON ' . $db->quoteName('e.id') . ' = ' . $db->quoteName('m.event_id')
+                    . ' WHERE ' . $db->quoteName('m.tag_id') . ' = ' . $db->quoteName('t.id') . ' AND ' . $db->quoteName('e.published') . ' = 1)')
+                ->order($db->quoteName('t.title') . ' ASC')
+        );
+
+        return $db->loadAssocList('alias', 'title') ?: [];
+    }
+
+    /** The tag being filtered on, for the heading and its description - null when no (published) tag is. */
+    public function getTag(): ?object
+    {
+        return TagHelper::byId($this->getDatabase(), (int) $this->getState('filter.tag_id'));
     }
 
     /**

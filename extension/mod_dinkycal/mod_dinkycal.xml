@@ -42,6 +42,20 @@
                 </field>
 
                 <field
+                    name="tag_id"
+                    type="sql"
+                    label="MOD_DINKYCAL_FIELD_TAG_LABEL"
+                    description="MOD_DINKYCAL_FIELD_TAG_DESC"
+                    default="0"
+                    sql_select="id AS value, title AS tag_id"
+                    sql_from="#__dinkycal_tags"
+                    sql_where="published = 1"
+                    sql_order="title ASC"
+                >
+                    <option value="0">MOD_DINKYCAL_FIELD_TAG_ALL</option>
+                </field>
+
+                <field
                     name="time_scope"
                     type="list"
                     label="MOD_DINKYCAL_FIELD_TIME_SCOPE_LABEL"
@@ -91,6 +105,18 @@
                     name="show_category"
                     type="radio"
                     label="MOD_DINKYCAL_FIELD_SHOW_CATEGORY_LABEL"
+                    default="1"
+                    filter="integer"
+                    layout="joomla.form.field.radio.switcher"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="show_tags"
+                    type="radio"
+                    label="MOD_DINKYCAL_FIELD_SHOW_TAGS_LABEL"
                     default="1"
                     filter="integer"
                     layout="joomla.form.field.radio.switcher"
