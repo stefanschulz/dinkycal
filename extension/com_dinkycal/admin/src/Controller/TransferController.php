@@ -106,7 +106,8 @@ class TransferController extends BaseController
                     $summary['categories'],
                     $summary['venues'],
                     $summary['images'],
-                    $summary['missing']
+                    $summary['missing'],
+                    $summary['tags']
                 ));
 
             return;

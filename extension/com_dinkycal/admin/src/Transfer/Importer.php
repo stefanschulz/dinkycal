@@ -4,13 +4,14 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Transfer;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\Helper\TagHelper;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 
 /**
- * Applies an export (see Exporter) to this site. It only ever ADDS: a category with the same alias,
+ * Applies an export (see Exporter) to this site. It only ever ADDS: a category or tag with the same alias,
  * a venue with the same name and address, or an event with the same title and dates is taken to be
  * the one already here and is left alone, so importing the same file twice - or a file from this
  * very site - creates nothing new. Everything read from the file is validated and re-filtered as
@@ -49,6 +50,7 @@ final class Importer
                 'exported_at'       => (string) ($data['exported_at'] ?? ''),
                 'categories'        => \count($data['categories']),
                 'venues'            => \count($data['venues']),
+                'tags'              => \count($data['tags'] ?? []),
                 'events'            => \count($data['events']),
                 'has_images'        => $archive->hasImages(),
             ],
@@ -56,6 +58,9 @@ final class Importer
             'categories_reused'  => 0,
             'venues_created'     => 0,
             'venues_reused'      => 0,
+            'tags_created'       => 0,
+            'tags_reused'        => 0,
+            'event_tags_added'   => 0,
             'events_created'     => 0,
             'events_existing'    => 0,
             'images_written'     => 0,
@@ -71,6 +76,7 @@ final class Importer
 
         $categoryIds = $this->importCategories($data['categories'], $dryRun, $result);
         $venueIds    = $this->importVenues($data['venues'], $dryRun, $result);
+        $tagIds      = $this->importTags(\is_array($data['tags'] ?? null) ? $data['tags'] : [], $dryRun, $result);
         $known       = $this->loadEventKeys();
 
         foreach ($data['events'] as $row) {
@@ -82,7 +88,7 @@ final class Importer
                     throw new \RuntimeException('Not an event record.');
                 }
 
-                $this->importEvent($row, $categoryIds, $venueIds, $known, $archive, $dryRun, $result);
+                $this->importEvent($row, $categoryIds, $venueIds, $tagIds, $known, $archive, $dryRun, $result);
             } catch (\Throwable $e) {
                 $result['errors'][] = ['id' => $id, 'title' => $title, 'detail' => $e->getMessage()];
             }
@@ -239,6 +245,83 @@ final class Importer
         return $ids;
     }
 
+    /**
+     * Tags are found by their alias (made from the title when the file has none); the ones this site lacks are
+     * created, published. A tag of the file is never allowed to change one that is here.
+     *
+     * @param array<int, mixed> $rows
+     *
+     * @return array<int, int> export id => local id (negative in a dry run for new records)
+     */
+    private function importTags(array $rows, bool $dryRun, array &$result): array
+    {
+        $this->db->setQuery(
+            $this->db->createQuery()
+                ->select($this->db->quoteName(['id', 'alias']))
+                ->from($this->db->quoteName('#__dinkycal_tags'))
+        );
+
+        $byAlias = [];
+
+        foreach ($this->db->loadAssocList() ?: [] as $existing) {
+            $byAlias[mb_strtolower((string) $existing['alias'])] = (int) $existing['id'];
+        }
+
+        $ids = [];
+
+        foreach ($rows as $row) {
+            if (!\is_array($row)) {
+                continue;
+            }
+
+            $exportId = (int) ($row['id'] ?? 0);
+            $title    = mb_substr(trim((string) ($row['title'] ?? '')), 0, 255);
+            $alias    = trim((string) ($row['alias'] ?? '')) !== '' ? (string) $row['alias'] : $title;
+            $alias    = mb_substr(TagHelper::aliasFor($alias), 0, 255);
+
+            if ($alias === '') {
+                $this->warn($result, 'tag_skipped', $exportId, $title, '');
+
+                continue;
+            }
+
+            $key = mb_strtolower($alias);
+
+            if (isset($byAlias[$key])) {
+                $ids[$exportId] = $byAlias[$key];
+                ++$result['tags_reused'];
+
+                continue;
+            }
+
+            ++$result['tags_created'];
+
+            if ($dryRun) {
+                $ids[$exportId] = $byAlias[$key] = --$this->virtualId;
+
+                continue;
+            }
+
+            try {
+                $table = $this->factory->createTable('Tag', 'Administrator');
+                $table->bind([
+                    'title'       => $title !== '' ? $title : $alias,
+                    'alias'       => $alias,
+                    // Shown as plain text (escaped, line breaks kept) on the tag's page.
+                    'description' => trim(strip_tags((string) ($row['description'] ?? ''))),
+                    'published'   => 1,
+                ]);
+                $this->store($table);
+                $ids[$exportId] = $byAlias[$key] = (int) $table->id;
+            } catch (\Throwable $e) {
+                --$result['tags_created'];
+                $result['errors'][] = ['id' => $exportId, 'title' => $title, 'detail' => $e->getMessage()];
+            }
+        }
+
+        return $ids;
+    }
+
     /** @return array<string, true> */
     private function loadEventKeys(): array
     {
@@ -268,9 +351,10 @@ final class Importer
      * @param array<string, mixed> $row
      * @param array<int, int>      $categoryIds
      * @param array<int, int>      $venueIds
+     * @param array<int, int>      $tagIds
      * @param array<string, true>  $known
      */
-    private function importEvent(array $row, array $categoryIds, array $venueIds, array &$known, ArchiveReader $archive, bool $dryRun, array &$result): void
+    private function importEvent(array $row, array $categoryIds, array $venueIds, array $tagIds, array &$known, ArchiveReader $archive, bool $dryRun, array &$result): void
     {
         $id    = (int) ($row['id'] ?? 0);
         $title = mb_substr(trim((string) ($row['title'] ?? '')), 0, 255);
@@ -311,6 +395,21 @@ final class Importer
             if ($venueId === null) {
                 $this->warn($result, 'venue_unknown', $id, $title, (string) $row['venue_id']);
             }
+        }
+
+        // The tags of the event, by their ids in the file; ones the file does not define are reported and left out.
+        $eventTags = [];
+
+        foreach ((array) ($row['tag_ids'] ?? []) as $tagExportId) {
+            $local = \is_int($tagExportId) || (\is_string($tagExportId) && ctype_digit($tagExportId)) ? ($tagIds[(int) $tagExportId] ?? null) : null;
+
+            if ($local === null) {
+                $this->warn($result, 'tag_unknown', $id, $title, (string) (\is_scalar($tagExportId) ? $tagExportId : ''));
+
+                continue;
+            }
+
+            $eventTags[$local] = $local;
         }
 
         $location = mb_substr(trim((string) ($row['location'] ?? '')), 0, 255);
@@ -375,6 +474,9 @@ final class Importer
                 $table = $this->factory->createTable('Event', 'Administrator');
                 $table->bind($fields);
                 $this->store($table);
+
+                // Tags only ever go onto events this import adds, never onto ones that were already here.
+                TagHelper::add($this->db, [(int) $table->id], array_filter($eventTags, static fn (int $tag): bool => $tag > 0));
                 $this->db->transactionCommit();
             } catch (\Throwable $e) {
                 $this->db->transactionRollback();
@@ -385,6 +487,7 @@ final class Importer
 
         $known[$key] = true;
         ++$result['events_created'];
+        $result['event_tags_added'] += \count($eventTags);
     }
 
     /**

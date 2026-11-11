@@ -7,10 +7,10 @@ defined('_JEXEC') or die;
 use Joomla\Database\DatabaseInterface;
 
 /**
- * Writes everything DinkyCal holds (categories, venues, events - always complete) to one file:
+ * Writes everything DinkyCal holds (categories, venues, tags, events - always complete) to one file:
  * a plain JSON file, or a ZIP archive with the same "dinkycal.json" plus the images the events
  * use under "media/<original path>". Relations are expressed with the ids of the export itself
- * (an event's category_id/venue_id point at entries of the same file); the importer maps them.
+ * (an event's category_id/venue_id/tag_ids point at entries of the same file); the importer maps them.
  */
 final class Exporter
 {
@@ -85,7 +85,7 @@ final class Exporter
     /**
      * Writes the export to $targetPath.
      *
-     * @return array{categories: int, venues: int, events: int, images: int, missing: int, skipped: int}
+     * @return array{categories: int, venues: int, tags: int, events: int, images: int, missing: int, skipped: int}
      *
      * @throws \RuntimeException when the file cannot be written or the ZIP extension is missing
      */
@@ -127,6 +127,7 @@ final class Exporter
         return [
             'categories' => \count($data['categories']),
             'venues'     => \count($data['venues']),
+            'tags'       => \count($data['tags']),
             'events'     => \count($data['events']),
             'images'     => $inventory === null ? 0 : \count($inventory['files']),
             'missing'    => $inventory === null ? 0 : \count($inventory['missing']),
@@ -146,7 +147,10 @@ final class Exporter
             'exported_at'       => gmdate('Y-m-d\TH:i:s\Z'),
             'categories'        => $this->fetch('#__dinkycal_categories', ['id', 'title', 'alias', 'description', 'published', 'ordering', 'created', 'modified'], ['id', 'published', 'ordering']),
             'venues'            => $this->fetch('#__dinkycal_venues', ['id', 'title', 'alias', 'address', 'description', 'published', 'ordering', 'created', 'modified'], ['id', 'published', 'ordering']),
-            'events'            => $this->fetch(
+            // Every tag that is not in the trash, used or not - a backup or a move keeps the whole stock.
+            // The status of a tag does not travel (the format has none): imported tags are published.
+            'tags'              => $this->fetch('#__dinkycal_tags', ['id', 'title', 'alias', 'description'], ['id'], 'alias', 'published <> -2'),
+            'events'            => $this->withTagIds($this->fetch(
                 '#__dinkycal_events',
                 [
                     'id', 'title', 'alias', 'category_id', 'venue_id', 'date_from', 'date_to', 'time_from', 'time_to',
@@ -154,8 +158,39 @@ final class Exporter
                     'published', 'ordering', 'created', 'modified',
                 ],
                 ['id', 'category_id', 'venue_id', 'published', 'ordering']
-            ),
+            )),
         ];
+    }
+
+    /**
+     * Adds to every event the export ids of its tags ("tag_ids", empty for none).
+     *
+     * @param list<array<string, mixed>> $events
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function withTagIds(array $events): array
+    {
+        $this->db->setQuery(
+            $this->db->createQuery()
+                ->select([$this->db->quoteName('m.event_id'), $this->db->quoteName('m.tag_id')])
+                ->from($this->db->quoteName('#__dinkycal_event_tag_map', 'm'))
+                ->join('INNER', $this->db->quoteName('#__dinkycal_tags', 't'), $this->db->quoteName('t.id') . ' = ' . $this->db->quoteName('m.tag_id'))
+                ->where($this->db->quoteName('t.published') . ' <> -2')
+                ->order($this->db->quoteName('m.event_id') . ', ' . $this->db->quoteName('m.tag_id'))
+        );
+
+        $byEvent = [];
+
+        foreach ($this->db->loadAssocList() ?: [] as $row) {
+            $byEvent[(int) $row['event_id']][] = (int) $row['tag_id'];
+        }
+
+        foreach ($events as &$event) {
+            $event['tag_ids'] = $byEvent[(int) $event['id']] ?? [];
+        }
+
+        return $events;
     }
 
     /**
@@ -164,14 +199,19 @@ final class Exporter
      *
      * @return list<array<string, mixed>>
      */
-    private function fetch(string $table, array $columns, array $intColumns): array
+    private function fetch(string $table, array $columns, array $intColumns, string $orderBy = 'id', string $where = ''): array
     {
-        $this->db->setQuery(
-            $this->db->createQuery()
-                ->select(array_map([$this->db, 'quoteName'], $columns))
-                ->from($this->db->quoteName($table))
-                ->order($this->db->quoteName('id'))
-        );
+        $query = $this->db->createQuery()
+            ->select(array_map([$this->db, 'quoteName'], $columns))
+            ->from($this->db->quoteName($table))
+            ->order($this->db->quoteName($orderBy));
+
+        if ($where !== '') {
+            // $where is one of this class' own constants, never input.
+            $query->where($where);
+        }
+
+        $this->db->setQuery($query);
 
         $rows = [];
 

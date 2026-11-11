@@ -24,7 +24,8 @@ $result = $report['result'] ?? null;
             $this->escape($result['source']['component_version'] !== '' ? $result['source']['component_version'] : '?'),
             (int) $result['source']['events'],
             (int) $result['source']['categories'],
-            (int) $result['source']['venues']
+            (int) $result['source']['venues'],
+            (int) ($result['source']['tags'] ?? 0)
         ); ?>
         <?php echo Text::_($result['source']['has_images'] ? 'COM_DINKYCAL_TRANSFER_REPORT_WITH_IMAGES' : 'COM_DINKYCAL_TRANSFER_REPORT_WITHOUT_IMAGES'); ?>
     </p>
@@ -37,6 +38,9 @@ $result = $report['result'] ?? null;
         'COM_DINKYCAL_TRANSFER_REPORT_CATEGORIES_REUSED'  => $result['categories_reused'],
         'COM_DINKYCAL_TRANSFER_REPORT_VENUES_CREATED'     => $result['venues_created'],
         'COM_DINKYCAL_TRANSFER_REPORT_VENUES_REUSED'      => $result['venues_reused'],
+        'COM_DINKYCAL_TRANSFER_REPORT_TAGS_CREATED'       => $result['tags_created'] ?? 0,
+        'COM_DINKYCAL_TRANSFER_REPORT_TAGS_REUSED'        => $result['tags_reused'] ?? 0,
+        'COM_DINKYCAL_TRANSFER_REPORT_EVENT_TAGS_ADDED'   => $result['event_tags_added'] ?? 0,
         'COM_DINKYCAL_TRANSFER_REPORT_IMAGES_WRITTEN'     => $result['images_written'],
         'COM_DINKYCAL_TRANSFER_REPORT_IMAGES_IDENTICAL'   => $result['images_identical'],
         'COM_DINKYCAL_TRANSFER_REPORT_IMAGES_RENAMED'     => $result['images_renamed'],
