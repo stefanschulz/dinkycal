@@ -7,7 +7,7 @@
     <creationDate>2026-10</creationDate>
     <copyright>Copyright (C) 2026 The Loom / Stefan Schulz. All rights reserved.</copyright>
     <license>GNU General Public License version 3 or later; see LICENSE.txt</license>
-    <version>1.6.1</version>
+    <version>1.7.0</version>
     <description>COM_DINKYCAL_XML_DESCRIPTION</description>
     <icon>media/com_dinkycal/images/logo.svg</icon>
     <namespace path="src">Dinkycal\Component\Dinkycal</namespace>
@@ -34,6 +34,7 @@
             <menu link="option=com_dinkycal&amp;view=events" view="events">COM_DINKYCAL_MENU_EVENTS</menu>
             <menu link="option=com_dinkycal&amp;view=categories" view="categories">COM_DINKYCAL_MENU_CATEGORIES</menu>
             <menu link="option=com_dinkycal&amp;view=venues" view="venues">COM_DINKYCAL_MENU_VENUES</menu>
+            <menu link="option=com_dinkycal&amp;view=tags" view="tags">COM_DINKYCAL_MENU_TAGS</menu>
             <menu link="option=com_dinkycal&amp;view=transfer" view="transfer">COM_DINKYCAL_MENU_TRANSFER</menu>
         </submenu>
 

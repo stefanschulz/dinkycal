@@ -89,6 +89,12 @@ abstract class AbstractListView extends BaseHtmlView
     {
     }
 
+    /** Language key of the question asked before "Delete from trash" - a list may warn about more than the default. */
+    protected function getDeleteConfirmKey(): string
+    {
+        return 'JGLOBAL_CONFIRM_DELETE';
+    }
+
     /** Hook for buttons of their own in the toolbar, before "Options" - e.g. the venues' "Merge". */
     protected function addExtraToolbarButtons(Toolbar $toolbar, object $canDo): void
     {
@@ -133,7 +139,7 @@ abstract class AbstractListView extends BaseHtmlView
 
         if ((int) $this->state->get('filter.published') === -2 && $canDo->get('core.delete')) {
             $toolbar->delete($task . '.delete', 'JTOOLBAR_DELETE_FROM_TRASH')
-                ->message('JGLOBAL_CONFIRM_DELETE')
+                ->message($this->getDeleteConfirmKey())
                 ->listCheck(true);
         }
 

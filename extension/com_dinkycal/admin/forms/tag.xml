@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fieldset name="details">
+        <field
+            name="id"
+            type="number"
+            label="JGLOBAL_FIELD_ID_LABEL"
+            default="0"
+            readonly="true"
+            class="readonly"
+        />
+
+        <field
+            name="title"
+            type="text"
+            label="JGLOBAL_TITLE"
+            required="true"
+        />
+
+        <field
+            name="alias"
+            type="text"
+            label="JFIELD_ALIAS_LABEL"
+            description="COM_DINKYCAL_FIELD_TAG_ALIAS_DESC"
+            hint="JFIELD_ALIAS_PLACEHOLDER"
+        />
+
+        <field
+            name="description"
+            type="textarea"
+            label="JGLOBAL_DESCRIPTION"
+            description="COM_DINKYCAL_FIELD_TAG_DESCRIPTION_DESC"
+            rows="8"
+            cols="30"
+        />
+
+        <field
+            name="published"
+            type="list"
+            label="JSTATUS"
+            description="COM_DINKYCAL_FIELD_TAG_PUBLISHED_DESC"
+            class="form-select-color-state"
+            default="1"
+            validate="options"
+        >
+            <option value="1">JPUBLISHED</option>
+            <option value="0">JUNPUBLISHED</option>
+            <option value="-2">JTRASHED</option>
+        </field>
+    </fieldset>
+</form>
