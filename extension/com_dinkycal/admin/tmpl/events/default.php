@@ -92,6 +92,13 @@ $dateFormat = Text::_(ComponentHelper::getParams('com_dinkycal')->get('date_form
                                                 <span class="badge bg-warning text-dark"><?php echo $item->notice_text !== '' ? $this->escape($item->notice_text) : Text::_('COM_DINKYCAL_NOTICE_' . strtoupper($item->notice)); ?></span>
                                             <?php endif; ?>
                                         </div>
+                                        <?php if (!empty($item->tags)) : ?>
+                                            <div class="small">
+                                                <?php foreach ($item->tags as $tag) : ?>
+                                                    <span class="badge bg-secondary<?php echo (int) $tag->published === 1 ? '' : ' opacity-50'; ?>"><?php echo $this->escape($tag->title); ?></span>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </th>
                                     <td class="small d-none d-md-table-cell">
                                         <?php echo $item->category_title ? $this->escape($item->category_title) : Text::_('COM_DINKYCAL_FIELD_CATEGORY_NONE'); ?>

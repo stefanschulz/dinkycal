@@ -37,6 +37,25 @@ use Joomla\CMS\Language\Text;
         </div>
     </div>
     <div class="row mt-3">
+        <div class="form-group col-md-6">
+            <label for="batch-tags-add"><?php echo Text::_('COM_DINKYCAL_BATCH_TAGS_ADD_LABEL'); ?></label>
+            <select class="form-select" name="batch[tags_add][]" id="batch-tags-add" multiple size="5">
+                <?php foreach ($this->tags as $id => $title) : ?>
+                    <option value="<?php echo (int) $id; ?>"><?php echo $this->escape($title); ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="form-group col-md-6">
+            <label for="batch-tags-remove"><?php echo Text::_('COM_DINKYCAL_BATCH_TAGS_REMOVE_LABEL'); ?></label>
+            <select class="form-select" name="batch[tags_remove][]" id="batch-tags-remove" multiple size="5">
+                <?php foreach ($this->removableTags as $id => $title) : ?>
+                    <option value="<?php echo (int) $id; ?>"><?php echo $this->escape($title); ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="form-text"><?php echo Text::_('COM_DINKYCAL_BATCH_TAGS_HELP'); ?></div>
+    </div>
+    <div class="row mt-3">
         <div class="form-group col-md-12">
             <label for="batch-venue-search"><?php echo Text::_('COM_DINKYCAL_BATCH_VENUE_LABEL'); ?></label>
             <input type="search" class="form-control mb-1" id="batch-venue-search" autocomplete="off"

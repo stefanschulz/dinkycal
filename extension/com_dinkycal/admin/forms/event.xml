@@ -81,6 +81,14 @@
         </field>
 
         <field
+            name="tag_ids"
+            type="tags"
+            label="COM_DINKYCAL_FIELD_TAGS_LABEL"
+            description="COM_DINKYCAL_FIELD_TAGS_DESC"
+            multiple="true"
+        />
+
+        <field
             name="date_from"
             type="calendar"
             label="COM_DINKYCAL_FIELD_DATE_FROM_LABEL"

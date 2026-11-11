@@ -59,6 +59,21 @@
         </field>
 
         <field
+            name="tag"
+            type="sql"
+            label="COM_DINKYCAL_EVENTS_FILTER_TAG_LABEL"
+            sql_select="id AS value, title AS tag"
+            sql_from="#__dinkycal_tags"
+            sql_where="published &lt;&gt; -2"
+            sql_order="title ASC"
+            layout="joomla.form.field.list-fancy-select"
+            class="js-select-submit-on-change"
+        >
+            <option value="">COM_DINKYCAL_EVENTS_FILTER_TAG_ALL</option>
+            <option value="none">COM_DINKYCAL_EVENTS_FILTER_TAG_NONE</option>
+        </field>
+
+        <field
             name="datefrom"
             type="calendar"
             label="COM_DINKYCAL_EVENTS_FILTER_DATE_FROM_LABEL"

@@ -90,6 +90,7 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
             </div>
             <div class="col-lg-3">
                 <?php echo $this->form->renderField('category_id'); ?>
+                <?php echo $this->form->renderField('tag_ids'); ?>
                 <?php echo $this->form->renderField('published'); ?>
                 <?php echo $this->form->renderField('notice'); ?>
                 <?php echo $this->form->renderField('notice_text'); ?>

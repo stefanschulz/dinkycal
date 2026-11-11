@@ -4,6 +4,7 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Model;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\Helper\TagHelper;
 use Dinkycal\Component\Dinkycal\Administrator\Helper\TourHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Model\ListModel;
@@ -37,6 +38,7 @@ class EventsModel extends ListModel
                 'published', 'a.published',
                 'venue_id', 'a.venue_id',
                 'tour', 'a.tour',
+                'tag',
             ];
         }
 
@@ -89,6 +91,7 @@ class EventsModel extends ListModel
         $id .= ':' . $this->getState('filter.category_id');
         $id .= ':' . $this->getState('filter.venue_id');
         $id .= ':' . $this->getState('filter.tour');
+        $id .= ':' . $this->getState('filter.tag');
         $id .= ':' . $this->getState('filter.datefrom');
         $id .= ':' . $this->getState('filter.dateto');
 
@@ -135,6 +138,18 @@ class EventsModel extends ListModel
             $query->where($db->quoteName('a.tour') . ' <> ' . $db->quote(''));
         } elseif ($tour === 'none') {
             $query->where($db->quoteName('a.tour') . ' = ' . $db->quote(''));
+        }
+
+        // Tag: one tag, or "none" (an event without tags).
+        $tag = (string) $this->getState('filter.tag');
+        $map = $db->quoteName('#__dinkycal_event_tag_map', 'tm');
+
+        if ($tag === 'none') {
+            $query->where('NOT EXISTS (SELECT 1 FROM ' . $map . ' WHERE ' . $db->quoteName('tm.event_id') . ' = ' . $db->quoteName('a.id') . ')');
+        } elseif (ctype_digit($tag) && (int) $tag > 0) {
+            $tagId = (int) $tag;
+            $query->where('EXISTS (SELECT 1 FROM ' . $map . ' WHERE ' . $db->quoteName('tm.event_id') . ' = ' . $db->quoteName('a.id')
+                . ' AND ' . $db->quoteName('tm.tag_id') . ' = ' . $tagId . ')');
         }
 
         $categoryId = (string) $this->getState('filter.category_id');
@@ -227,6 +242,56 @@ class EventsModel extends ListModel
         }
 
         return $options;
+    }
+
+    /**
+     * The list's events, each with its tags (titles, alphabetically) in $item->tags.
+     *
+     * @return object[]
+     */
+    public function getItems()
+    {
+        $items = parent::getItems();
+
+        if (!$items) {
+            return $items;
+        }
+
+        $db  = $this->getDatabase();
+        $ids = array_map(static fn ($item) => (int) $item->id, $items);
+
+        $db->setQuery(
+            $db->createQuery()
+                ->select([$db->quoteName('m.event_id'), $db->quoteName('t.title'), $db->quoteName('t.published')])
+                ->from($db->quoteName('#__dinkycal_event_tag_map', 'm'))
+                ->join('INNER', $db->quoteName('#__dinkycal_tags', 't'), $db->quoteName('t.id') . ' = ' . $db->quoteName('m.tag_id'))
+                ->whereIn($db->quoteName('m.event_id'), $ids)
+                ->order($db->quoteName('t.title') . ' ASC')
+        );
+
+        $tags = [];
+
+        foreach ($db->loadObjectList() ?: [] as $row) {
+            $tags[(int) $row->event_id][] = $row;
+        }
+
+        foreach ($items as $item) {
+            $item->tags = $tags[(int) $item->id] ?? [];
+        }
+
+        return $items;
+    }
+
+    /** @return array<int, string> Published tags (title keyed by id), for the batch "add tags" list. */
+    public function getTagOptions(): array
+    {
+        return TagHelper::options($this->getDatabase());
+    }
+
+    /** @return array<int, string> Tags that can be taken off (title keyed by id), for the batch "remove tags" list. */
+    public function getRemovableTagOptions(): array
+    {
+        return TagHelper::optionsForRemoval($this->getDatabase());
     }
 
     /** @return array<string, string> Existing tours (key => label), for the batch "add to a tour" list. */

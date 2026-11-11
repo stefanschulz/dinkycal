@@ -4,6 +4,7 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Model;
 
 defined('_JEXEC') or die;
 
+use Dinkycal\Component\Dinkycal\Administrator\Helper\TagHelper;
 use Dinkycal\Component\Dinkycal\Administrator\Helper\TourHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -23,7 +24,36 @@ class EventModel extends AdminModel
         'category_id' => 'batchCategory',
         'tour'        => 'batchTour',
         'venue_id'    => 'batchVenue',
+        'tags_add'    => 'batchTagsAdd',
+        'tags_remove' => 'batchTagsRemove',
     ];
+
+    /** The tags of the event, for the form (a form-only field: there is no column of this name). */
+    public function getItem($pk = null)
+    {
+        $item = parent::getItem($pk);
+
+        if ($item) {
+            $item->tag_ids = (int) $item->id > 0 ? TagHelper::idsForEvent($this->getDatabase(), (int) $item->id) : [];
+        }
+
+        return $item;
+    }
+
+    /** Deleting events takes their tag assignments with them. */
+    public function delete(&$pks)
+    {
+        $deleted = parent::delete($pks);
+
+        $db = $this->getDatabase();
+        $db->setQuery(
+            'DELETE FROM ' . $db->quoteName('#__dinkycal_event_tag_map')
+            . ' WHERE ' . $db->quoteName('event_id') . ' NOT IN (SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName('#__dinkycal_events') . ')'
+        );
+        $db->execute();
+
+        return $deleted;
+    }
 
     public function save($data)
     {
@@ -43,13 +73,107 @@ class EventModel extends AdminModel
             $data['tour'] = $join;
         }
 
+        // The tags are a form-only field, written to the assignment table once the event has an id.
+        $tagValues = \array_key_exists('tag_ids', $data) ? (array) $data['tag_ids'] : null;
+
+        unset($data['tag_ids']);
+
         $saved = parent::save($data);
 
         if ($saved) {
             $this->dissolveSingleTours();
+
+            if ($tagValues !== null) {
+                $this->saveTags((int) $this->getState($this->getName() . '.id'), $tagValues);
+            }
         }
 
         return $saved;
+    }
+
+    /**
+     * @param array<int|string, mixed> $values tag ids, and titles marked with TagHelper::NEW_PREFIX for new tags
+     */
+    private function saveTags(int $eventId, array $values): void
+    {
+        if ($eventId <= 0) {
+            return;
+        }
+
+        $db     = $this->getDatabase();
+        $result = TagHelper::resolve(
+            $db,
+            $values,
+            Factory::getApplication()->getIdentity()->authorise('core.create', 'com_dinkycal'),
+            fn () => $this->getTable('Tag')
+        );
+
+        TagHelper::replaceForEvent($db, $eventId, $result['ids']);
+
+        if ($result['created'] > 0) {
+            Factory::getApplication()->enqueueMessage(Text::plural('COM_DINKYCAL_TAGS_CREATED_ON_SAVE', $result['created']), 'message');
+        }
+
+        if ($result['skipped'] > 0) {
+            Factory::getApplication()->enqueueMessage(Text::plural('COM_DINKYCAL_TAGS_SKIPPED_ON_SAVE', $result['skipped']), 'warning');
+        }
+    }
+
+    /**
+     * Batch: put these tags on the selected events (what they carry stays).
+     *
+     * @param int[] $value tag ids
+     */
+    protected function batchTagsAdd($value, $pks, $contexts): bool
+    {
+        return $this->changeTags('add', (array) $value, (array) $pks);
+    }
+
+    /**
+     * Batch: take these tags off the selected events.
+     *
+     * @param int[] $value tag ids
+     */
+    protected function batchTagsRemove($value, $pks, $contexts): bool
+    {
+        return $this->changeTags('remove', (array) $value, (array) $pks);
+    }
+
+    private function changeTags(string $mode, array $tagIds, array $pks): bool
+    {
+        if (!$this->user->authorise('core.edit', 'com_dinkycal')) {
+            // setError() is deprecated (removed in 7.0, without replacement) - see batchCategory().
+            $this->setError(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+
+            return false;
+        }
+
+        $db     = $this->getDatabase();
+        $tagIds = array_values(array_filter(array_map('intval', $tagIds)));
+        $pks    = array_values(array_filter(array_map('intval', $pks)));
+
+        if ($tagIds === [] || $pks === []) {
+            return true;
+        }
+
+        if ($mode === 'add') {
+            // Only tags that exist can be put on events.
+            $db->setQuery(
+                $db->createQuery()
+                    ->select($db->quoteName('id'))
+                    ->from($db->quoteName('#__dinkycal_tags'))
+                    ->whereIn($db->quoteName('id'), $tagIds)
+                    ->where($db->quoteName('published') . ' <> -2')
+            );
+
+            TagHelper::add($db, $pks, array_map('intval', $db->loadColumn() ?: []));
+        } else {
+            TagHelper::remove($db, $pks, $tagIds);
+        }
+
+        $this->cleanCache();
+
+        return true;
     }
 
     private function tourExists(string $tour): bool

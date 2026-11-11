@@ -18,6 +18,12 @@ class HtmlView extends AbstractListView
     /** @var array<int, string> Venues keyed by id, for the batch "set venue" list */
     public array $venues = [];
 
+    /** @var array<int, string> Published tags keyed by id, for the batch "add tags" list */
+    public array $tags = [];
+
+    /** @var array<int, string> Tags that can be taken off, keyed by id, for the batch "remove tags" list */
+    public array $removableTags = [];
+
     /** @var array<string, string> Existing tours (key => label), for the batch "add to a tour" list */
     public array $tours = [];
 
@@ -52,6 +58,8 @@ class HtmlView extends AbstractListView
         $this->categories = $model->getCategoryOptions();
         $this->venues     = $model->getVenueOptions();
         $this->tours      = $model->getTourOptions();
+        $this->tags          = $model->getTagOptions();
+        $this->removableTags = $model->getRemovableTagOptions();
 
         $this->getDocument()->getWebAssetManager()
             ->registerAndUseScript('com_dinkycal.admin-events', 'com_dinkycal/admin-events.js', [], ['defer' => true]);
