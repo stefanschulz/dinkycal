@@ -78,9 +78,9 @@ keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐**
 4. **Nur in J!:** iCagenda-Migration mit Weiterleitungen, Smart Search, ACL der Komponente, Menüpunkt-Typen für Listen nach Kategorie/Tag.
 5. **Ort löschen:** seit J! 1.7.1 wie in WP geschützt: Termine, die den gelöschten Ort benutzten, behalten Name und Adresse als Freitext
    (Meldung mit der Zahl der Termine, Rückfrage vorab). Das Zusammenführen von Orten war schon sicher (die Termine wandern zum bleibenden Ort).
-6. **Bildpfade aus WordPress** (`wp-content/uploads/…`): Vorschlag der WP-Seite, im ZIP `images/uploads/<Jahr>/<Monat>/<Datei>` zu schreiben
-   (siehe `export-format.md`, Abschnitt 8).
-7. **Optionale Herkunftskennung** `generator` (`dinkycal-joomla` / `dinkycal-wp`) im Kopf: additiv, hilfreich für Meldungen – noch nicht umgesetzt.
+6. **Bildpfade aus WordPress – entschieden:** WP schreibt `images/uploads/<Jahr>/<Monat>/<Datei>` (ZIP: `media/images/uploads/…`), J! nimmt das
+   unverändert an (mit einer WP-0.11.2-Datei geprüft, 2026-11-15).
+7. **Herkunftskennung `generator`:** WP schreibt sie (`dinkycal-wp`), J! liest und ignoriert sie; J! schreibt sie noch nicht (kleine additive Änderung, bei Bedarf).
 8. **Aliase/Slugs:** bei Touren tragen mehrere Termine denselben Alias; WP muss eindeutige Slugs erzeugen und den Alias nur als Vorschlag nehmen.
 9. **Beschreibungs-HTML:** J! filtert beim Import mit Joomlas Textfilter (Super User standardmäßig ungefiltert), WP mit `wp_kses_post` –
    gleiche Quelle ist nicht gleich gefiltertes Ergebnis.

@@ -1,6 +1,6 @@
 # DinkyCal – Austauschformat (`dinkycal-export`)
 
-Stand: 2026-11-11, Formatversion **1** (um den optionalen Abschnitt `tags` und je Termin `tag_ids` erweitert, siehe Abschnitt 3). Dieses Format wird von **DinkyCal J!** (Joomla) und **DinkyCal WP** (WordPress)
+Stand: 2026-11-15, Formatversion **1** (um den optionalen Abschnitt `tags` und je Termin `tag_ids` erweitert, siehe Abschnitt 3). Dieses Format wird von **DinkyCal J!** (Joomla) und **DinkyCal WP** (WordPress)
 gemeinsam genutzt: Was die eine Seite exportiert, kann die andere importieren. Dieses Dokument beschreibt den Vertrag;
 maßgeblich für die Joomla-Seite sind `admin/src/Transfer/Exporter.php`, `Importer.php`, `ArchiveReader.php` und `MediaPath.php`.
 
@@ -18,6 +18,7 @@ maßgeblich für die Joomla-Seite sind `admin/src/Transfer/Exporter.php`, `Impor
 {
   "format": "dinkycal-export",
   "format_version": 1,
+  "generator": "dinkycal-wp",
   "component_version": "1.5.2",
   "exported_at": "2026-10-13T08:37:49Z",
   "categories": [ … ],
@@ -33,6 +34,7 @@ maßgeblich für die Joomla-Seite sind `admin/src/Transfer/Exporter.php`, `Impor
 |---|---|---|
 | `format` | ja | Immer `"dinkycal-export"`. Alles andere wird abgelehnt. |
 | `format_version` | ja | Ganze Zahl ≥ 1. Ein Leser lehnt eine **höhere** Version als die ihm bekannte ab. |
+| `generator` | nein | Herkunft: `"dinkycal-wp"` oder `"dinkycal-joomla"`. Nur Information, Leser ignorieren es (J! schreibt es noch nicht). |
 | `component_version` | nein | Version des schreibenden Programms; nur Information. |
 | `exported_at` | nein | UTC, `YYYY-MM-DDTHH:MM:SSZ`. |
 | `categories`, `venues`, `events` | ja | Listen (dürfen leer sein). |
@@ -149,18 +151,27 @@ Jeder andere Wert wird beim Import zu `0`.
    Programm auf den portablen Pfad aus Abschnitt 5 abgebildet.
 5. Änderungen des Formats werden hier und in `CHANGELOG.md` festgehalten und mit der WP-Seite abgestimmt.
 
-## 8. Offene Punkte für die Zusammenarbeit mit DinkyCal WP
+## 8. Abstimmung mit DinkyCal WP
 
-Beim Schreiben dieses Dokuments aufgefallen, noch nicht entschieden (es ist nichts umgesetzt):
+Stand 2026-11-15: DinkyCal WP 0.11.2 hat die Vorschläge übernommen (siehe `P:\dev\dinkycal-wp\.doc\AUSTAUSCHFORMAT.md`). Mit einer WP-Datei im Stil
+von 0.11.2 (`generator`, `tags`/`tag_ids`, `ext`, ein Bild unter `images/uploads/…`, Tour-Schlüssel mit Groß-/Kleinbuchstaben, ein unbekannter
+Tag-Verweis) wurde der J!-Import 1.7.1 auf der Dev-Instanz geprüft: Analyse und Import laufen ohne Fehler durch, `generator` und `ext` werden
+ignoriert, Tags werden angelegt, der unbekannte Verweis wird gemeldet, der Tour-Schlüssel bleibt erhalten, das Bild kommt als
+`images/uploads/2026/10/…` zurück.
 
-- **Bildpfade aus WordPress.** WordPress legt Dateien unter `wp-content/uploads/…` ab, J! akzeptiert nur Pfade unter `images/`. Eine
-  WP-Ausgabe müsste ihre Bilder als `images/<…>` ins ZIP legen (der Pfad im Archiv ist frei wählbar), oder J! müsste weitere
-  Wurzeln (z. B. `uploads/`) annehmen und auf `images/` umlegen. Vorschlag: die WP-Seite schreibt `images/uploads/<Jahr>/<Monat>/<Datei>`.
-  Für den Gegenweg (J! → WP) ordnet WP `images/…` in seine Mediathek ein.
-- **Herkunftskennung.** Ein optionales Feld `generator` (`"dinkycal-joomla"` / `"dinkycal-wp"`) im Kopf würde bei Meldungen und
-  beim Einordnen von Eigenheiten helfen. Rein additiv (Regel 1), also ohne neue Formatversion machbar.
-- **`alias`** ist in WP der „Slug“ und dort pro Beitragstyp eindeutig; bei Touren tragen mehrere Termine denselben Alias. Die WP-Seite
-  muss beim Import eindeutige Slugs erzeugen und den Alias nur als Vorschlag nehmen.
+**Entschieden**
+
+- **Bildpfade aus WordPress:** WP schreibt Bilder als `images/uploads/<Pfad unterhalb von uploads>` (im ZIP unter `media/images/uploads/…`), J!
+  nimmt sie unverändert an. WP-Bilder liegen in Joomla damit getrennt von eigenen. Beim Import entfernt WP das Präfix `images/uploads/` wieder.
+- **Herkunftskennung `generator`:** optional im Kopf, `dinkycal-wp` bzw. `dinkycal-joomla`, rein informativ. WP schreibt es, J! liest es (ignoriert es).
+- **Tour-Schlüssel:** 1 bis 32 Buchstaben und Ziffern, Groß-/Kleinschreibung bleibt erhalten; beide Seiten erzeugen 16 Hexzeichen, nehmen aber jeden
+  gültigen Schlüssel an.
+
+**Offen (ohne Formatfolgen)**
+
+- J! schreibt `generator` noch nicht (kleine additive Änderung im Exporter, bei Bedarf).
+- **`alias`** ist in WP der „Slug“ und dort pro Beitragstyp eindeutig; bei Touren tragen mehrere Termine denselben Alias. Die WP-Seite erzeugt beim Import
+  eindeutige Slugs (`<slug>-<Datum>`) und nimmt den Alias nur als Vorschlag.
 - **Beschreibungs-HTML** wird in J! beim Import nach Joomlas Textfilter bereinigt; WP bereinigt nach seinen Regeln (`wp_kses_post`).
-- **Zeitangaben:** `time_from`/`time_to` und `date_*` sind Ortszeit ohne Zeitzone, `created`/`modified`/`exported_at` UTC. Das gilt auf
-  beiden Seiten.
+- **Club:** J! kennt kein Sonder-Tag „Club“; WP schreibt es als normales Tag (und im Kompatibilitätsmodus zusätzlich die Club-Kategorie).
+- **Zeitangaben:** `time_from`/`time_to` und `date_*` sind Ortszeit ohne Zeitzone, `created`/`modified`/`exported_at` UTC. Das gilt auf beiden Seiten.
