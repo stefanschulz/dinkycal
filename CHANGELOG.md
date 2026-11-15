@@ -3,6 +3,11 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.7.2 - 2026-11-15
+
+- The export header now carries the optional field `generator` (`"dinkycal-joomla"`), as DinkyCal WP writes `"dinkycal-wp"`: information about which program wrote the file.
+  Readers ignore it (still `format_version` 1), so every older importer keeps working.
+
 ## 1.7.1 - 2026-11-11
 
 - Deleting a **venue that events still use** no longer strips those events of their place: they keep the venue's name and address as their

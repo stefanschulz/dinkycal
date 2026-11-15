@@ -1,6 +1,6 @@
 # DinkyCal J! – Feature-Übersicht zum Abgleich mit DinkyCal WP
 
-Stand: 2026-11-11, **DinkyCal J! 1.7.1** (Joomla 6, PHP ≥ 8.3). Gegenüber steht **DinkyCal WP 0.11.0**, soweit es aus dessen
+Stand: 2026-11-11, **DinkyCal J! 1.7.2** (Joomla 6, PHP ≥ 8.3). Gegenüber steht **DinkyCal WP 0.11.0**, soweit es aus dessen
 Dokumentation (`P:\dev\dinkycal-wp\.doc\`: `PROJECT_STATUS.md`, `AUSTAUSCHFORMAT.md`, `USER_GUIDE.md`) hervorgeht; die WP-Spalte ist
 keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐** teilweise / anders. Verbindlich für den Datenaustausch ist
 [export-format.md](export-format.md) (Format `dinkycal-export`, `format_version` 1).
@@ -80,7 +80,7 @@ keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐**
    (Meldung mit der Zahl der Termine, Rückfrage vorab). Das Zusammenführen von Orten war schon sicher (die Termine wandern zum bleibenden Ort).
 6. **Bildpfade aus WordPress – entschieden:** WP schreibt `images/uploads/<Jahr>/<Monat>/<Datei>` (ZIP: `media/images/uploads/…`), J! nimmt das
    unverändert an (mit einer WP-0.11.2-Datei geprüft, 2026-11-15).
-7. **Herkunftskennung `generator`:** WP schreibt sie (`dinkycal-wp`), J! liest und ignoriert sie; J! schreibt sie noch nicht (kleine additive Änderung, bei Bedarf).
+7. **Herkunftskennung `generator`:** beide Seiten schreiben sie (`dinkycal-wp` bzw. `dinkycal-joomla`, J! ab 1.7.2), beide lesen und ignorieren sie.
 8. **Aliase/Slugs:** bei Touren tragen mehrere Termine denselben Alias; WP muss eindeutige Slugs erzeugen und den Alias nur als Vorschlag nehmen.
 9. **Beschreibungs-HTML:** J! filtert beim Import mit Joomlas Textfilter (Super User standardmäßig ungefiltert), WP mit `wp_kses_post` –
    gleiche Quelle ist nicht gleich gefiltertes Ergebnis.

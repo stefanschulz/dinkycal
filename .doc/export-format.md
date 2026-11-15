@@ -18,7 +18,7 @@ maßgeblich für die Joomla-Seite sind `admin/src/Transfer/Exporter.php`, `Impor
 {
   "format": "dinkycal-export",
   "format_version": 1,
-  "generator": "dinkycal-wp",
+  "generator": "dinkycal-joomla",
   "component_version": "1.5.2",
   "exported_at": "2026-10-13T08:37:49Z",
   "categories": [ … ],
@@ -34,7 +34,7 @@ maßgeblich für die Joomla-Seite sind `admin/src/Transfer/Exporter.php`, `Impor
 |---|---|---|
 | `format` | ja | Immer `"dinkycal-export"`. Alles andere wird abgelehnt. |
 | `format_version` | ja | Ganze Zahl ≥ 1. Ein Leser lehnt eine **höhere** Version als die ihm bekannte ab. |
-| `generator` | nein | Herkunft: `"dinkycal-wp"` oder `"dinkycal-joomla"`. Nur Information, Leser ignorieren es (J! schreibt es noch nicht). |
+| `generator` | nein | Herkunft: `"dinkycal-wp"` oder `"dinkycal-joomla"`. Nur Information, Leser ignorieren es. J! schreibt es ab 1.7.2. |
 | `component_version` | nein | Version des schreibenden Programms; nur Information. |
 | `exported_at` | nein | UTC, `YYYY-MM-DDTHH:MM:SSZ`. |
 | `categories`, `venues`, `events` | ja | Listen (dürfen leer sein). |
@@ -163,13 +163,12 @@ ignoriert, Tags werden angelegt, der unbekannte Verweis wird gemeldet, der Tour-
 
 - **Bildpfade aus WordPress:** WP schreibt Bilder als `images/uploads/<Pfad unterhalb von uploads>` (im ZIP unter `media/images/uploads/…`), J!
   nimmt sie unverändert an. WP-Bilder liegen in Joomla damit getrennt von eigenen. Beim Import entfernt WP das Präfix `images/uploads/` wieder.
-- **Herkunftskennung `generator`:** optional im Kopf, `dinkycal-wp` bzw. `dinkycal-joomla`, rein informativ. WP schreibt es, J! liest es (ignoriert es).
+- **Herkunftskennung `generator`:** optional im Kopf, `dinkycal-wp` bzw. `dinkycal-joomla`, rein informativ. WP schreibt es, J! schreibt es ab 1.7.2 und ignoriert es beim Lesen.
 - **Tour-Schlüssel:** 1 bis 32 Buchstaben und Ziffern, Groß-/Kleinschreibung bleibt erhalten; beide Seiten erzeugen 16 Hexzeichen, nehmen aber jeden
   gültigen Schlüssel an.
 
 **Offen (ohne Formatfolgen)**
 
-- J! schreibt `generator` noch nicht (kleine additive Änderung im Exporter, bei Bedarf).
 - **`alias`** ist in WP der „Slug“ und dort pro Beitragstyp eindeutig; bei Touren tragen mehrere Termine denselben Alias. Die WP-Seite erzeugt beim Import
   eindeutige Slugs (`<slug>-<Datum>`) und nimmt den Alias nur als Vorschlag.
 - **Beschreibungs-HTML** wird in J! beim Import nach Joomlas Textfilter bereinigt; WP bereinigt nach seinen Regeln (`wp_kses_post`).

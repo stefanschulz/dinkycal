@@ -18,6 +18,9 @@ final class Exporter
 
     public const FORMAT_VERSION = 1;
 
+    /** Who wrote the file (optional "generator" of the header, information only - readers ignore it). */
+    public const GENERATOR = 'dinkycal-joomla';
+
     public const JSON_NAME = 'dinkycal.json';
 
     public const MEDIA_FOLDER = 'media/';
@@ -143,6 +146,7 @@ final class Exporter
         return [
             'format'            => self::FORMAT,
             'format_version'    => self::FORMAT_VERSION,
+            'generator'         => self::GENERATOR,
             'component_version' => $this->componentVersion,
             'exported_at'       => gmdate('Y-m-d\TH:i:s\Z'),
             'categories'        => $this->fetch('#__dinkycal_categories', ['id', 'title', 'alias', 'description', 'published', 'ordering', 'created', 'modified'], ['id', 'published', 'ordering']),
