@@ -91,6 +91,7 @@ jobs:
         with:
           name: pkg_dinkycal
           path: .releases/
+          include-hidden-files: true
           retention-days: 14
 
   integration:
