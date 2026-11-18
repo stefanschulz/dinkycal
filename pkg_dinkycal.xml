@@ -2,7 +2,7 @@
 <extension type="package" method="upgrade">
     <name>DinkyCal J!</name>
     <packagename>dinkycal</packagename>
-    <version>1.7.2</version>
+    <version>1.7.3</version>
     <author>The Loom / Stefan Schulz</author>
     <authorEmail>schulz@the-loom.de</authorEmail>
     <authorUrl>https://www.the-loom.de</authorUrl>

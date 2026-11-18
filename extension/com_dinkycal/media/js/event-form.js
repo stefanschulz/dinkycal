@@ -207,6 +207,14 @@
             syncCategoryRequirement();
 
             form.addEventListener('submit', function (event) {
+                // Closing the form without saving must never run a check of the data: Joomla.submitform()
+                // fires this event for every toolbar task, "cancel" included.
+                const task = form.querySelector('input[name="task"]');
+
+                if (task && /\.cancel$/.test(task.value)) {
+                    return;
+                }
+
                 categoryValidationAttempted = true;
 
                 if (!validateCategory()) {

@@ -3,6 +3,11 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.7.3 - 2026-11-18
+
+- Fixed: closing a **new** event form without saving ("Close") ran the category check and answered with a required-field error, because the check
+  of 1.5.5 also ran for the Close task. Closing never checks the data now; saving still does.
+
 ## 1.7.2 - 2026-11-15
 
 - The export header now carries the optional field `generator` (`"dinkycal-joomla"`), as DinkyCal WP writes `"dinkycal-wp"`: information about which program wrote the file.
