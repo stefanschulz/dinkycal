@@ -117,7 +117,7 @@ jobs:
       - name: Install Joomla, install the package, run the integration tests
         env:
           JOOMLA_TAG: ${{ matrix.joomla }}
-        run: tests/Integration/run.sh
+        run: bash tests/Integration/run.sh
 
       - name: Logs of the Joomla container (when something failed)
         if: failure()
