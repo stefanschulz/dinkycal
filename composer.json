@@ -16,7 +16,8 @@
         "psr-4": {
             "Dinkycal\\Component\\Dinkycal\\Administrator\\": "extension/com_dinkycal/admin/src/",
             "Dinkycal\\Component\\Dinkycal\\Site\\": "extension/com_dinkycal/site/src/",
-            "Dinkycal\\Tests\\": "tests/Unit/"
+            "Dinkycal\\Tests\\": "tests/Unit/",
+            "Dinkycal\\Tests\\Integration\\": "tests/Integration/"
         },
         "classmap": [
             "tests/Stubs/"
@@ -26,6 +27,7 @@
         "sort-packages": true
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit --testsuite Unit",
+        "test:integration": "bash tests/Integration/run.sh"
     }
 }

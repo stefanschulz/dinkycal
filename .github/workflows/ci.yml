@@ -92,3 +92,33 @@ jobs:
           name: pkg_dinkycal
           path: .releases/
           retention-days: 14
+
+  integration:
+    name: Integration (Joomla ${{ matrix.joomla }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        joomla: ['6.1-php8.4-apache']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, zip, json, dom, xml, simplexml, curl
+          coverage: none
+          tools: composer:v2
+
+      - name: Install the test tools
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Install Joomla, install the package, run the integration tests
+        env:
+          JOOMLA_TAG: ${{ matrix.joomla }}
+        run: tests/Integration/run.sh
+
+      - name: Logs of the Joomla container (when something failed)
+        if: failure()
+        run: docker compose -f tests/Integration/docker-compose.yml logs --tail 200 joomla

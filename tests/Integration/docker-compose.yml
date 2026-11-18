@@ -1,0 +1,36 @@
+name: dinkycal-it
+
+# Throw-away Joomla for the integration tests (tests/Integration/run.sh): the official image installs itself on the first
+# start from the JOOMLA_* variables, MariaDB holds the data. Nothing here is shared with the dev instance in ../../.docker.
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: joomla
+      MARIADB_USER: joomla
+      MARIADB_PASSWORD: joomla
+      MARIADB_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  joomla:
+    image: joomla:${JOOMLA_TAG:-6.1-php8.4-apache}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      JOOMLA_DB_HOST: db
+      JOOMLA_DB_USER: joomla
+      JOOMLA_DB_PASSWORD: joomla
+      JOOMLA_DB_NAME: joomla
+      JOOMLA_SITE_NAME: "DinkyCal Integration"
+      JOOMLA_ADMIN_USER: "Test Admin"
+      JOOMLA_ADMIN_USERNAME: admin
+      JOOMLA_ADMIN_PASSWORD: admin12345678
+      JOOMLA_ADMIN_EMAIL: test@dinkycal.localhost
+    ports:
+      - "${DINKYCAL_IT_PORT:-18080}:80"

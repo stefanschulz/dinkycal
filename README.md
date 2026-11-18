@@ -29,7 +29,8 @@ into one Joomla package and writes the update feed. `.releases/` is not versione
 composer install
 composer test           # phpunit, tests/Unit
 php build/check.php     # versions, XML, language files, schema scripts
+composer test:integration   # needs Docker: a throw-away Joomla + MariaDB, installs the package, runs tests/Integration
 ```
 
 The unit tests cover what needs nothing else from Joomla (path rules, parsing, escaping, keys); `tests/Stubs` holds the few Joomla names the tested classes mention.
-Everything that needs the database, the forms or the router is checked against a real Joomla instance. The GitHub CI runs the checks and the tests on PHP 8.3 and 8.4.
+The integration tests drive the real backend forms and the frontend over HTTP against a Joomla in Docker (tags, copies, batch, filters, venue deleting and merging, export and import, every page without PHP errors). The GitHub CI runs the checks and unit tests on PHP 8.3 and 8.4 and the integration tests on Joomla 6.1.
