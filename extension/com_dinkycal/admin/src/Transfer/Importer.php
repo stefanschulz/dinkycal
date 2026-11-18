@@ -454,7 +454,7 @@ final class Importer
             'notice'      => $notice,
             'notice_text' => $notice === '' ? '' : mb_substr(trim(strip_tags((string) ($row['notice_text'] ?? ''))), 0, 100),
             // A tour is only a shared key: keep it when it looks like one, so tours survive the move.
-            'tour'        => preg_match('/^[A-Za-z0-9]{1,32}$/', (string) ($row['tour'] ?? '')) ? (string) $row['tour'] : '',
+            'tour'        => preg_match('/^[A-Za-z0-9]{1,32}$/D', (string) ($row['tour'] ?? '')) ? (string) $row['tour'] : '',
             'published'   => $this->state($row['published'] ?? 0),
             'ordering'    => (int) ($row['ordering'] ?? 0),
         ];

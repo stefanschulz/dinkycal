@@ -30,6 +30,14 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: mbstring, zip, json, dom, xml, simplexml
           coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ matrix.php }}-
 
       - name: Syntax check of every PHP file
         run: |
@@ -41,6 +49,15 @@ jobs:
 
       - name: Repository checks (versions, XML, language files, schema scripts)
         run: php build/check.php
+
+      - name: Validate composer.json
+        run: composer validate --strict --no-check-publish
+
+      - name: Install the test tools
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Unit tests (phpunit)
+        run: composer test
 
       - name: Set up Node
         uses: actions/setup-node@v4

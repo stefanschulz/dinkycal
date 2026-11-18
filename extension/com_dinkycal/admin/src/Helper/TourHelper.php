@@ -17,7 +17,7 @@ use Joomla\Database\DatabaseInterface;
 final class TourHelper
 {
     /** A tour key as made by EventModel::newTourKey(). */
-    public const KEY_PATTERN = '/^[0-9a-f]{16}$/';
+    public const KEY_PATTERN = '/^[0-9a-f]{16}$/D';
 
     /**
      * @return array<string, string> tour key => "Title - 12 dates, 07.10.2026 - 18.11.2026"

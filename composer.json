@@ -1,0 +1,31 @@
+{
+    "name": "theloom/dinkycal-j",
+    "description": "Development tooling for DinkyCal J!, the Joomla calendar component. The extension itself has no runtime Composer dependencies.",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Stefan Schulz",
+            "email": "schulz@the-loom.de",
+            "homepage": "https://www.the-loom.de"
+        }
+    ],
+    "require-dev": {
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Dinkycal\\Component\\Dinkycal\\Administrator\\": "extension/com_dinkycal/admin/src/",
+            "Dinkycal\\Component\\Dinkycal\\Site\\": "extension/com_dinkycal/site/src/",
+            "Dinkycal\\Tests\\": "tests/Unit/"
+        },
+        "classmap": [
+            "tests/Stubs/"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

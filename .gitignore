@@ -711,3 +711,6 @@
 /.idea/
 
 .claude/handoff/
+
+/vendor/
+/.phpunit.cache/

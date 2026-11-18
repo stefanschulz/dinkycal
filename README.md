@@ -23,3 +23,13 @@ into one Joomla package and writes the update feed. `.releases/` is not versione
    `https://www.the-loom.de/extensions/dinkycal/`. `update.xml` always describes the newest release only; older zips stay on the server.
 4. Commit and tag: `git tag -a v<version> -m "DinkyCal <version>"`.
 
+## Tests
+
+```
+composer install
+composer test           # phpunit, tests/Unit
+php build/check.php     # versions, XML, language files, schema scripts
+```
+
+The unit tests cover what needs nothing else from Joomla (path rules, parsing, escaping, keys); `tests/Stubs` holds the few Joomla names the tested classes mention.
+Everything that needs the database, the forms or the router is checked against a real Joomla instance. The GitHub CI runs the checks and the tests on PHP 8.3 and 8.4.

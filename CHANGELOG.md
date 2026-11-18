@@ -3,6 +3,11 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## Unreleased
+
+- Unit tests (phpunit, run by the CI) for the image path rules, venue name matching, notice badges, the transfer folder, the iCalendar writer
+  and the checks of the import. They found one flaw: a tour key followed by a line break passed the key patterns; fixed.
+
 ## 1.7.4 - 2026-11-18
 
 - No change to the extension. New: continuous integration on GitHub (syntax checks of all PHP and JavaScript files, `build/check.php` for the versions, XML,
