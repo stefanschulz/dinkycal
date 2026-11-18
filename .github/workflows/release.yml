@@ -1,0 +1,113 @@
+name: Release
+
+# A tag `v<version>` releases that version: the checks run once more, the package is built and attached to a
+# GitHub release with its hashes and update.xml. Copying the package and update.xml to the update server
+# (https://www.the-loom.de/extensions/dinkycal/) stays a manual step.
+#
+#   (set <version> in the five manifests and add "## <version> - YYYY-MM-DD" to CHANGELOG.md)
+#   git commit -am "Release DinkyCal <version>"
+#   git tag v<version>
+#   git push origin main v<version>
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Checks (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The tag names the version of the manifests
+        run: |
+          version="$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' pkg_dinkycal.xml | head -1)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but pkg_dinkycal.xml says $version"
+            exit 1
+          fi
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, zip, json, dom, xml, simplexml
+          coverage: none
+
+      - name: Syntax check of every PHP file
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            php -l "$file" > /dev/null || { echo "::error file=$file::PHP syntax error"; status=1; }
+          done < <(find extension build -name '*.php' -print0)
+          exit $status
+
+      - name: Repository checks (versions, XML, language files, schema scripts)
+        run: php build/check.php
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Syntax check of every JavaScript file
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            node --check "$file" || { echo "::error file=$file::JavaScript syntax error"; status=1; }
+          done < <(find extension -name '*.js' -print0)
+          exit $status
+
+  release:
+    name: Build and publish
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, zip, json, dom, xml, simplexml
+          coverage: none
+
+      - name: Release notes from the CHANGELOG
+        run: |
+          version="$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' pkg_dinkycal.xml | head -1)"
+          awk -v heading="## $version - " 'index($0, heading) == 1 { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::CHANGELOG.md has no section '## $version - YYYY-MM-DD'"
+            exit 1
+          fi
+
+      - name: Build the package
+        run: php build/release.php
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' pkg_dinkycal.xml | head -1)"
+          package=".releases/pkg_dinkycal-$version.zip"
+          test -f "$package"
+
+          gh release create "$GITHUB_REF_NAME" \
+            "$package" "$package.sha256" "$package.sha384" "$package.sha512" .releases/update.xml \
+            --title "DinkyCal J! $version" \
+            --notes-file release-notes.md \
+            --verify-tag
