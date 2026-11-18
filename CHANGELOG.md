@@ -3,6 +3,12 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.7.4 - 2026-11-18
+
+- No change to the extension. New: continuous integration on GitHub (syntax checks of all PHP and JavaScript files, `build/check.php` for the versions, XML,
+  language files and schema scripts, a test build of the package) and a release workflow that builds the package, its hashes and `update.xml` for every tag `v*`
+  and attaches them to a GitHub release.
+
 ## 1.7.3 - 2026-11-18
 
 - Fixed: closing a **new** event form without saving ("Close") ran the category check and answered with a required-field error, because the check
