@@ -1,6 +1,6 @@
 # DinkyCal J! – Feature-Übersicht zum Abgleich mit DinkyCal WP
 
-Stand: 2026-11-11, **DinkyCal J! 1.7.2** (Joomla 6, PHP ≥ 8.3). Gegenüber steht **DinkyCal WP 0.11.0**, soweit es aus dessen
+Stand: 2026-12-26 (J!-Seite; WP nicht neu geprüft), **DinkyCal J! 1.8.3** (Joomla 6, PHP ≥ 8.3). Gegenüber steht **DinkyCal WP 0.11.0**, soweit es aus dessen
 Dokumentation (`P:\dev\dinkycal-wp\.doc\`: `PROJECT_STATUS.md`, `AUSTAUSCHFORMAT.md`, `USER_GUIDE.md`) hervorgeht; die WP-Spalte ist
 keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐** teilweise / anders. Verbindlich für den Datenaustausch ist
 [export-format.md](export-format.md) (Format `dinkycal-export`, `format_version` 1).
@@ -25,6 +25,8 @@ keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐**
 | Stapelaktionen: Kategorie, Ort setzen/entfernen, Tour bilden/aufnehmen/lösen, **Tags hinzufügen/entfernen** | ✔ | ✔ (Club-Tag statt freier Tags) |
 | „Als Kopie speichern“ (Kopie **unveröffentlicht**), „Als Tour-Kopie“ | ✔ | ✔ (Duplizieren als Entwurf) |
 | Orte: durchsuchbare Auswahl, „Als Ort übernehmen“ (gleicher Name + Adresse wird wiederverwendet), Dubletten-Warnung, Zähler, Filter „Ohne Termine“/„Dubletten“, **Zusammenführen** (löscht die übrigen endgültig) | ✔ (Löschen eines benutzten Ortes ebenso, ab 1.7.1) | ✔ (Löschen eines benutzten Ortes mit Rückfrage und Freitext-Übernahme) |
+| Kategorie am Termin ist Pflicht; beim Löschen einer Kategorie bleiben ihre Termine ohne Kategorie (Filter dafür) | ✔ | nicht geprüft |
+| Orteliste filtern: Kartenbild (mit/ohne), Termine (kommend/nur vergangene/ohne), Markierung bei vorhandenem Bild | ✔ (ab 1.8.1) | nicht geprüft |
 | Tags anlegen beim Eintippen im Termin (mit Recht „Anlegen“), Tag-Verwaltung mit Terminzahl | ✔ | ✔ |
 | Position am Ort (Suche per Knopf, Marker per Klick) und gespeichertes Kartenbild (OpenStreetMap) | ✔ | ◐ (OSM-Link) |
 | Rechte | Joomla-ACL der Komponente | WordPress-Rollen |
@@ -53,6 +55,7 @@ keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐**
 | Kalenderdatei (.ics) aus dem Backend (kommend/alle, nach Kategorie), nicht importierbar | ✔ | ✔ (als Feed) |
 | Migration aus iCagenda inkl. 301-Weiterleitungen alter Adressen | ✔ | ◐ (Konverter Alt-Termine; Weiterleitungen als Option) |
 | Tags im Format (`tags[]`, `events[].tag_ids`) | ✔ ab 1.7.0 | ✔ ab 0.11.0 |
+| Position und Kartenbild eines Ortes im Format | **–** (bleiben beim Export zurück) | nicht geprüft |
 
 ## 3. Verhalten, das für das Format zählt
 
