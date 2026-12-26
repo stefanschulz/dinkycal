@@ -3,6 +3,18 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.8.1 - 2026-12-26
+
+The venue list can now be filtered by map picture and by upcoming or past events, and shows which venues already have a picture.
+
+### Added
+
+- Venue list filters "Map picture" and "Events", and a label at venues with a map picture.
+
+### Changed
+
+- "Without events" moved from the filter "Check" to the filter "Events".
+
 ## 1.8.0 - 2026-12-26
 
 Event pages show a map picture from your own site, linked to OpenStreetMap; visitors no longer contact map services. Take the picture once at each venue; until then there is only the link.

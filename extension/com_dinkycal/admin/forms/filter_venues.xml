@@ -26,8 +26,32 @@
             validate="options"
         >
             <option value="">COM_DINKYCAL_VENUES_FILTER_CHECK_ALL</option>
-            <option value="unused">COM_DINKYCAL_VENUES_FILTER_CHECK_UNUSED</option>
             <option value="duplicates">COM_DINKYCAL_VENUES_FILTER_CHECK_DUPLICATES</option>
+        </field>
+
+        <field
+            name="events"
+            type="list"
+            label="COM_DINKYCAL_VENUES_FILTER_EVENTS_LABEL"
+            class="js-select-submit-on-change"
+            validate="options"
+        >
+            <option value="">COM_DINKYCAL_VENUES_FILTER_EVENTS_ALL</option>
+            <option value="upcoming">COM_DINKYCAL_VENUES_FILTER_EVENTS_UPCOMING</option>
+            <option value="past">COM_DINKYCAL_VENUES_FILTER_EVENTS_PAST</option>
+            <option value="none">COM_DINKYCAL_VENUES_FILTER_EVENTS_NONE</option>
+        </field>
+
+        <field
+            name="picture"
+            type="list"
+            label="COM_DINKYCAL_VENUES_FILTER_PICTURE_LABEL"
+            class="js-select-submit-on-change"
+            validate="options"
+        >
+            <option value="">COM_DINKYCAL_VENUES_FILTER_PICTURE_ALL</option>
+            <option value="without">COM_DINKYCAL_VENUES_FILTER_PICTURE_WITHOUT</option>
+            <option value="with">COM_DINKYCAL_VENUES_FILTER_PICTURE_WITH</option>
         </field>
     </fields>
 

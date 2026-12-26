@@ -96,6 +96,9 @@ if ($saveOrder && !empty($this->items)) {
                                             <?php if ($canEdit) : ?>
                                                 <a href="<?php echo Route::_('index.php?option=com_dinkycal&task=venue.edit&id=' . (int) $item->id); ?>" title="<?php echo Text::_('JACTION_EDIT'); ?> <?php echo $this->escape($item->title); ?>">
                                                     <?php echo $this->escape($item->title); ?></a>
+                                <?php if ((string) $item->map_image !== '') : ?>
+                                    <span class="badge bg-info dinkycal-has-picture ms-1"><?php echo Text::_('COM_DINKYCAL_VENUE_MAP_PICTURE'); ?></span>
+                                <?php endif; ?>
                                             <?php else : ?>
                                                 <?php echo $this->escape($item->title); ?>
                                             <?php endif; ?>

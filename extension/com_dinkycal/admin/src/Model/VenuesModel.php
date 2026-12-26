@@ -36,6 +36,8 @@ class VenuesModel extends ListModel
         $id .= ':' . $this->getState('filter.search');
         $id .= ':' . $this->getState('filter.published');
         $id .= ':' . $this->getState('filter.check');
+        $id .= ':' . $this->getState('filter.events');
+        $id .= ':' . $this->getState('filter.picture');
 
         return parent::getStoreId($id);
     }
@@ -55,13 +57,29 @@ class VenuesModel extends ListModel
         $this->applySearchFilter($query, $db, (string) $this->getState('filter.search'));
         $this->applyPublishedFilter($query, $db, (string) $this->getState('filter.published'));
 
-        // Check: venues without events, or venues that may be doubles (same name, or the same address).
+        // "Upcoming" as on the website: a published event that is not over yet.
+        $of       = static fn (string $where): string => '(SELECT 1 FROM ' . $db->quoteName('#__dinkycal_events', 'e')
+            . ' WHERE ' . $db->quoteName('e.venue_id') . ' = ' . $db->quoteName('a.id') . $where . ')';
+        $published = ' AND ' . $db->quoteName('e.published') . ' = 1';
+        $upcoming  = $published . ' AND ' . $db->quoteName('e.date_to') . ' >= CURRENT_DATE()';
+
+        match ((string) $this->getState('filter.events')) {
+            'upcoming' => $query->where('EXISTS ' . $of($upcoming)),
+            'past'     => $query->where('EXISTS ' . $of($published))->where('NOT EXISTS ' . $of($upcoming)),
+            'none'     => $query->where('NOT EXISTS ' . $of('')),
+            default    => null,
+        };
+
+        match ((string) $this->getState('filter.picture')) {
+            'with'    => $query->where($db->quoteName('a.map_image') . " <> ''"),
+            'without' => $query->where($db->quoteName('a.map_image') . " = ''"),
+            default   => null,
+        };
+
+        // Check: venues that may be doubles (same name, or the same address).
         $check = (string) $this->getState('filter.check');
 
-        if ($check === 'unused') {
-            $query->where('NOT EXISTS (SELECT 1 FROM ' . $db->quoteName('#__dinkycal_events', 'ue') . ' WHERE '
-                . $db->quoteName('ue.venue_id') . ' = ' . $db->quoteName('a.id') . ')');
-        } elseif ($check === 'duplicates') {
+        if ($check === 'duplicates') {
             $normA = $this->normalizedTitleSql($db, 'a.title');
             $normB = $this->normalizedTitleSql($db, 'b.title');
 

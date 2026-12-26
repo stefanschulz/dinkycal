@@ -215,7 +215,9 @@ Der Import legt nur dann einen gemeinsamen Ort an, wenn Name **und** Adresse gle
 mehrfach vorkommen (andere Schreibweise, andere geokodierte Adresse). Die Orte-Liste hilft beim Aufräumen:
 
 - Die Spalte **Termine** zeigt, wie viele Termine einen Ort verwenden (die Zahl führt zu diesen Terminen).
-- **Filter → Prüfen → „Ohne Termine“** zeigt Orte, die kein Termin mehr braucht (zum Löschen); **„Mögliche Dubletten“** zeigt Orte
+- **Filter → Termine** („Mit kommenden“, „Nur mit vergangenen“) und **Filter → Kartenbild** lassen sich kombinieren; „Ohne Kartenbild“
+  mit „Mit kommenden Terminen“ zeigt, wo noch ein Bild fehlt. Gezählt werden veröffentlichte Termine.
+- **Filter → Termine → „Ohne Termine“** zeigt Orte, die kein Termin mehr braucht (zum Löschen); **Filter → Prüfen → „Mögliche Dubletten“** zeigt Orte
   mit gleichem Namen (Groß-/Kleinschreibung und ein angehängtes Länderkürzel wie „(NL)“ zählen nicht) oder gleicher Adresse, nach
   Namen sortiert, sodass die Paare nebeneinander stehen.
 - **Zusammenführen:** zwei oder mehr Orte markieren und „Zusammenführen“ wählen. Auf der Bestätigungsseite wählen Sie den Ort, der
