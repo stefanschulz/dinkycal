@@ -17,6 +17,7 @@ Venues keep the position of their marker: find an address with a button, or clic
 ### Changed
 
 - Opening a form no longer looks up any address.
+- The event page shows the venue's map picture with a link to OpenStreetMap instead of an embedded map; visitors no longer contact any third party unless they follow the link.
 
 ## 1.7.5 - 2026-12-26
 

@@ -39,6 +39,7 @@ class EventModel extends BaseDatabaseModel
             ->select($db->quoteName('c.title', 'category_title'))
             ->select($db->quoteName('v.title', 'venue_title'))
             ->select($db->quoteName('v.address', 'venue_address'))
+            ->select($db->quoteName(['v.lat', 'v.lon', 'v.map_zoom', 'v.map_image']))
             ->from($db->quoteName('#__dinkycal_events', 'a'))
             ->join('LEFT', $db->quoteName('#__dinkycal_categories', 'c'), $db->quoteName('c.id') . ' = ' . $db->quoteName('a.category_id'))
             ->join('LEFT', $db->quoteName('#__dinkycal_venues', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('a.venue_id'))

@@ -103,7 +103,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
         </section>
     <?php endif; ?>
 
-    <?php if ($item->address) : ?>
+    <?php if ($item->address || $item->lat !== null || $item->map_image) : ?>
         <?php echo $this->loadTemplate('map'); ?>
     <?php endif; ?>
 </div>

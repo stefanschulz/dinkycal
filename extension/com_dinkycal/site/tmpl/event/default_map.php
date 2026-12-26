@@ -4,29 +4,35 @@ defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\View\Event\HtmlView;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 
 /** @var HtmlView $this */
 
-$mapId = 'dinkycal-map-' . (int) $this->item->id;
+// Nothing is loaded from third parties: the picture is a file of this site (taken in the venue form), and
+// OpenStreetMap is only asked once the visitor follows the link.
+$item = $this->item;
 
-$wa = $this->getDocument()->getWebAssetManager();
-$wa->registerAndUseStyle('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css');
-$wa->registerAndUseScript('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', [], ['defer' => true]);
-$wa->registerAndUseScript(
-    'com_dinkycal.event-map',
-    'com_dinkycal/event-map.js',
-    [],
-    ['defer' => true],
-    ['leaflet']
-);
+if ($item->lat !== null && $item->lon !== null) {
+    $zoom = (int) ($item->map_zoom ?: 16);
+    $url  = 'https://www.openstreetmap.org/?mlat=' . $item->lat . '&mlon=' . $item->lon . '#map=' . $zoom . '/' . $item->lat . '/' . $item->lon;
+} else {
+    $url = 'https://www.openstreetmap.org/search?query=' . rawurlencode((string) $item->address);
+}
+
+$picture = (string) ($item->map_image ?? '');
+$picture = $picture !== '' && is_file(JPATH_ROOT . '/' . $picture) ? Uri::root(true) . '/' . $picture : '';
 ?>
-<div
-    id="<?php echo $this->escape($mapId); ?>"
-    class="dinkycal-event-map"
-    data-address="<?php echo $this->escape($this->item->address); ?>"
-    data-not-found-message="<?php echo $this->escape(Text::_('COM_DINKYCAL_MAP_ADDRESS_NOT_FOUND')); ?>"
-    data-load-error-message="<?php echo $this->escape(Text::_('COM_DINKYCAL_MAP_LOAD_ERROR')); ?>"
-></div>
-<p class="dinkycal-map-privacy-notice small">
-    <?php echo Text::_('COM_DINKYCAL_MAP_PRIVACY_NOTICE'); ?>
-</p>
+<div class="dinkycal-event-map">
+    <?php if ($picture !== '') : ?>
+        <a href="<?php echo $this->escape($url); ?>" target="_blank" rel="noopener noreferrer">
+            <img src="<?php echo $this->escape($picture); ?>" alt="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_MAP_PICTURE_ALT', $item->location ?: $item->address)); ?>" loading="lazy">
+        </a>
+        <p class="dinkycal-map-credit small">
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap</a>
+        </p>
+    <?php endif; ?>
+    <p class="dinkycal-map-link">
+        <a href="<?php echo $this->escape($url); ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('COM_DINKYCAL_MAP_OPEN'); ?></a>
+    </p>
+    <p class="dinkycal-map-privacy-notice small"><?php echo Text::_('COM_DINKYCAL_MAP_PRIVACY_NOTICE'); ?></p>
+</div>

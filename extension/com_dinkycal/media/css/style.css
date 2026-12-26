@@ -243,12 +243,14 @@ a.dinkycal-tag:focus {
     margin-block-start: var(--dinkycal-gap);
 }
 
-.dinkycal-event-map {
-    box-sizing: border-box;
+.dinkycal-event-map img {
+    display: block;
     max-width: 100%;
-    height: 300px;
-    margin-block-start: var(--dinkycal-gap);
-    border-radius: var(--dinkycal-radius);
+    height: auto;
+}
+
+.dinkycal-map-credit {
+    margin-bottom: .25rem;
 }
 
 .dinkycal-map-privacy-notice {
