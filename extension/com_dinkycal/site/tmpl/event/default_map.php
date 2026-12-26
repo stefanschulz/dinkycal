@@ -22,7 +22,7 @@ if ($item->lat !== null && $item->lon !== null) {
 $picture = (string) ($item->map_image ?? '');
 $picture = $picture !== '' && is_file(JPATH_ROOT . '/' . $picture) ? Uri::root(true) . '/' . $picture : '';
 ?>
-<div class="dinkycal-event-map">
+<div class="dinkycal-location-map">
     <?php if ($picture !== '') : ?>
         <a href="<?php echo $this->escape($url); ?>" target="_blank" rel="noopener noreferrer">
             <img src="<?php echo $this->escape($picture); ?>" alt="<?php echo $this->escape(Text::sprintf('COM_DINKYCAL_MAP_PICTURE_ALT', $item->location ?: $item->address)); ?>" loading="lazy">

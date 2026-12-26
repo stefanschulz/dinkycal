@@ -3,6 +3,19 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.8.2 - 2026-12-26
+
+Fixes the text and link below the map picture being cut off in some templates. New map pictures are larger and show more of the surroundings; take a picture again to get the new size.
+
+### Changed
+
+- Map pictures are up to 800 x 450 (before: 600 x 300).
+- A chosen address opens one zoom level further out.
+
+### Fixed
+
+- The map block on the event page has a new CSS class, `dinkycal-location-map`; styles for the former embedded map no longer apply to it.
+
 ## 1.8.1 - 2026-12-26
 
 The venue list can now be filtered by map picture and by upcoming or past events, and shows which venues already have a picture.

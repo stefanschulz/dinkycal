@@ -20,6 +20,9 @@ final class EventMapTest extends DinkycalTestCase
             $this->assertStringNotContainsString($thirdParty, $page->body);
         }
 
+        // Templates style this class for the former embedded map (fixed height), which would cut off the block.
+        $this->assertStringNotContainsString('dinkycal-event-map', $page->body);
+
         return html_entity_decode($page->body);
     }
 

@@ -12,7 +12,7 @@
 
     const MIN_QUERY_LENGTH = 3;
     const WIDE_VIEW = {lat: 51, lon: 10, zoom: 5};
-    const CLOSE_ZOOM = 16;
+    const CLOSE_ZOOM = 15;
 
     function init(address, mapEl, options) {
         options = options || {};

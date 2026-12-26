@@ -25,9 +25,10 @@
         const mapEl = document.createElement('div');
         mapEl.id = 'dinkycal-admin-venue-form-map';
         mapEl.className = 'dinkycal-event-map mt-2';
-        mapEl.style.height = '300px';
+        // Height follows the width, so the picture keeps its shape in a narrow window.
+        mapEl.style.aspectRatio = '16 / 9';
         // The size of the picture taken from it.
-        mapEl.style.maxWidth = '600px';
+        mapEl.style.maxWidth = '800px';
         controls.appendChild(mapEl);
 
         const fields = {
