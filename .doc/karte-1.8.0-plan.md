@@ -16,6 +16,14 @@ Behebt Fund 6 und 7 aus `pruefbericht-1.7.4.md`. Stand: entschieden, noch nichts
 3. Knopf „Als Kartenbild übernehmen“: Der Browser setzt das Bild aus den gerade angezeigten Kacheln zusammen (mit Marker und
    „© OpenStreetMap“). Bild, Position und Zoomstufe werden am Ort gespeichert; beim erneuten Öffnen wird nicht wieder gesucht.
 
+## Ablage der Bilder
+
+- `images/dinkycal/maps/venue-<ID>-<kurzer Prüfwert>.jpg`; in der Datenbank steht nur der Pfad. Unter `images/` bleiben die Bilder bei
+  Updates erhalten und sind im Medien-Manager sichtbar.
+- Ein neues Bild bekommt einen neuen Namen, das alte wird gelöscht. Wird der Ort gelöscht, verschwindet auch sein Bild; beim
+  Zusammenführen bleibt das Bild des behaltenen Ortes. Beim Deinstallieren bleiben die Bilder liegen.
+- Fehlt die Datei (etwa im Medien-Manager gelöscht oder umbenannt), zeigt die Website nur den Link.
+
 ## Website
 
 - Kartenbild mit „© OpenStreetMap“, verlinkt auf <https://www.openstreetmap.org/copyright>.
