@@ -272,20 +272,15 @@
                     return;
                 }
 
-                const form = document.getElementById('event-form');
-                // Joomla's admin forms carry their CSRF token as a hidden input NAMED with the
-                // token value itself (see renderControlFields()/HTMLHelper::_('form.token')) -
-                // find it by elimination rather than assuming a specific name.
-                const tokenInput = [...form.querySelectorAll('input[type="hidden"]')].find(function (input) {
-                    return input.name !== 'task';
-                });
-
                 const body = new URLSearchParams();
                 body.set('title', title);
                 body.set('address', address ? address.value.trim() : '');
 
-                if (tokenInput) {
-                    body.set(tokenInput.name, tokenInput.value);
+                // The form holds other hidden fields too, so the token is taken from the script options, not from the form.
+                const token = Joomla.getOptions('csrf.token');
+
+                if (token) {
+                    body.set(token, '1');
                 }
 
                 button.disabled = true;

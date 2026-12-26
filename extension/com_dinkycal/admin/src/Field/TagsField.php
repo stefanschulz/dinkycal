@@ -52,6 +52,8 @@ class TagsField extends ListField
             ->useScript('webcomponent.field-fancy-select');
 
         return '<joomla-field-fancy-select placeholder="' . htmlspecialchars($hint, ENT_COMPAT, 'UTF-8') . '"' . $custom . '>'
+            // An empty multiple select is not sent at all; this empty value says "no tags" when the last one is removed.
+            . '<input type="hidden" name="' . $this->name . '" value="">'
             . '<select id="' . $this->id . '" name="' . $this->name . '" multiple>' . implode('', $html) . '</select>'
             . '</joomla-field-fancy-select>';
     }

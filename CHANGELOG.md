@@ -8,6 +8,7 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 - Unit tests (phpunit, run by the CI) for the image path rules, venue name matching, notice badges, the transfer folder, the iCalendar writer
   and the checks of the import. They found one flaw: a tour key followed by a line break passed the key patterns; fixed.
 - Fixed: saving an event no longer drops its venue or category when that entry has been unpublished (or trashed) in the meantime.
+- Fixed: removing the only tag of an event now takes effect on save.
 
 ## 1.7.4 - 2026-11-18
 
