@@ -6,6 +6,14 @@ with OpenStreetMap map, event list with search and month grouping, notice badges
 plugin, Smart Search plugin, JSON/ZIP and iCalendar export, import and an iCagenda migration.
 See [.doc/installation.md](.doc/installation.md) and [CHANGELOG.md](CHANGELOG.md).
 
+## Versions and map services
+
+Only the latest release is maintained; please update rather than use an older one.
+
+The maps use the public OpenStreetMap servers. Looking up an address there on every view of an event page does not fully meet the
+[Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/). This is planned to change in 1.8.0
+(see `.doc/karte-1.8.0-plan.md`). Whoever runs a site is responsible for its use of these services.
+
 ## Build and release
 
 ```

@@ -3,8 +3,14 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
-## Unreleased
+## 1.7.5 - 2026-12-26
 
+Closes security holes in the backend, so please update. Fixes problems with events, categories, tags, lists and the iCagenda migration. The address field no longer suggests places as you type; the map follows when you leave it.
+
+### Changed and fixed
+
+- Security: see the permission "Edit State" and the place name in the map popup below.
+- Changed: no address suggestions while typing; the map preview in the backend follows when the field is left.
 - Unit tests (phpunit, run by the CI) for the image path rules, venue name matching, notice badges, the transfer folder, the iCalendar writer
   and the checks of the import. They found one flaw: a tour key followed by a line break passed the key patterns; fixed.
 - Fixed: saving an event no longer drops its venue or category when that entry has been unpublished (or trashed) in the meantime.

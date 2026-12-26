@@ -1,5 +1,5 @@
 /**
- * Wires the shared address-map.js live map/suggestions module (see that file) up to the event
+ * Wires the shared address-map.js map preview module (see that file) up to the event
  * edit form's "Venue" tab, adding the one thing generic to that module: switching what the map
  * shows based on the venue dropdown. It always reflects whatever currently determines the
  * event's location - the selected venue's own address (looked up from

@@ -7,7 +7,7 @@
     <creationDate>2026-10</creationDate>
     <copyright>Copyright (C) 2026 The Loom / Stefan Schulz. All rights reserved.</copyright>
     <license>GNU General Public License version 3 or later; see LICENSE.txt</license>
-    <version>1.7.4</version>
+    <version>1.7.5</version>
     <description>COM_DINKYCAL_XML_DESCRIPTION</description>
     <icon>media/com_dinkycal/images/logo.svg</icon>
     <namespace path="src">Dinkycal\Component\Dinkycal</namespace>
