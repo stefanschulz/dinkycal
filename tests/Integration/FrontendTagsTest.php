@@ -7,24 +7,6 @@ final class FrontendTagsTest extends DinkycalTestCase
 {
     private const LIST = 'index.php?option=com_dinkycal&view=events';
 
-    /** @return list<string> the titles of the events in the main list of a page (not of a module on it) */
-    private function titles(Response $page): array
-    {
-        $document = new \DOMDocument();
-
-        libxml_use_internal_errors(true);
-        $document->loadHTML('<?xml encoding="UTF-8">' . $page->body);
-        libxml_clear_errors();
-
-        $titles = [];
-
-        foreach ((new \DOMXPath($document))->query('//div[contains(concat(" ", normalize-space(@class), " "), " dinkycal-events ")]//div[contains(@class, "dinkycal-event-title")]/a') as $link) {
-            $titles[] = trim(preg_replace('/\s+/', ' ', $link->textContent));
-        }
-
-        return $titles;
-    }
-
     public function testTheTagFilterShowsOnlyTheEventsWithTheTag(): void
     {
         $category = $this->createCategory(self::unique('Kat Front'));

@@ -230,4 +230,22 @@ abstract class DinkycalTestCase extends TestCase
 
         return $aliases;
     }
+
+    /** @return list<string> the titles of the events in the main list of a page (not of a module on it) */
+    protected function titles(Response $page): array
+    {
+        $document = new \DOMDocument();
+
+        libxml_use_internal_errors(true);
+        $document->loadHTML('<?xml encoding="UTF-8">' . $page->body);
+        libxml_clear_errors();
+
+        $titles = [];
+
+        foreach ((new \DOMXPath($document))->query('//div[contains(concat(" ", normalize-space(@class), " "), " dinkycal-events ")]//div[contains(@class, "dinkycal-event-title")]/a') as $link) {
+            $titles[] = trim(preg_replace('/\s+/', ' ', $link->textContent));
+        }
+
+        return $titles;
+    }
 }

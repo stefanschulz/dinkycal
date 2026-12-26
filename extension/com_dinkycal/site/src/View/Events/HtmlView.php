@@ -131,7 +131,8 @@ class HtmlView extends BaseHtmlView
 
             // The model rounded the requested offset down to a multiple of the limit it knew then.
             $app = Factory::getApplication();
-            $start = $app->getInput()->getUint('limitstart', 0);
+            $start = $app->getInput()->get('limitstart', 0, 'raw');
+            $start = is_scalar($start) ? max(0, (int) $start) : 0;
 
             $model->setState('list.start', (int) (floor($start / $perPage) * $perPage));
         }
@@ -196,6 +197,19 @@ class HtmlView extends BaseHtmlView
             }
         }
 
+        // Page length and time scope given in the address, unless the menu item says the same anyway.
+        $limit = (int) $this->state->get('url.limit');
+
+        if ($limit > 0 && (int) ($menu?->getParams()->get('list_limit', 0) ?? 0) === 0) {
+            $this->pagination?->setAdditionalUrlParam('limit', (string) $limit);
+        }
+
+        $scope = (string) $this->state->get('url.time_scope');
+
+        if ($scope !== '' && $scope !== ($menu?->query['time_scope'] ?? '')) {
+            $this->pagination?->setAdditionalUrlParam('time_scope', $scope);
+        }
+
         if (!$this->showFilter) {
             return;
         }
@@ -238,7 +252,7 @@ class HtmlView extends BaseHtmlView
                 $this->filterHidden['Itemid'] = (string) $menu->id;
             }
 
-            $scope = Factory::getApplication()->getInput()->getCmd('time_scope', '');
+            $scope = (string) $this->state->get('url.time_scope');
 
             if ($scope !== '') {
                 $this->filterHidden['time_scope'] = $scope;

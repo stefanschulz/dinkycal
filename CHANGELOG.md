@@ -9,6 +9,7 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
   and the checks of the import. They found one flaw: a tour key followed by a line break passed the key patterns; fixed.
 - Fixed: saving an event no longer drops its venue or category when that entry has been unpublished (or trashed) in the meantime.
 - Fixed: removing the only tag of an event now takes effect on save.
+- Fixed: the event list on the website no longer remembers page, search or time range between visits of one visitor; an address shows what it says, at most 100 events per page.
 
 ## 1.7.4 - 2026-11-18
 

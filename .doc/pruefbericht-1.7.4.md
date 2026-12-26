@@ -24,7 +24,7 @@ Pfade: `ADMIN` = `extension/com_dinkycal/admin`, `SITE` = `extension/com_dinkyca
 |---|---|---|---|---|
 | [x] | 1 | hoch | Termin verliert unveröffentlichten Ort beim Speichern | nachgestellt (Browser) |
 | [x] | 2 | hoch | Letzter Tag lässt sich nicht entfernen | nachgestellt (Browser) |
-| [ ] | 3 | hoch | Frontend-Liste merkt sich Seite und Filter | nachgestellt |
+| [x] | 3 | hoch | Frontend-Liste merkt sich Seite und Filter | nachgestellt |
 | [ ] | 4 | hoch | Recht „Status bearbeiten“ über das Formular umgehbar | nachgestellt |
 | [ ] | 5 | hoch | Tag-Links führen in die falsche Liste | nachgestellt |
 | [ ] | 6 | mittel | Adresssuche verstößt gegen Nominatim-Regeln (**Entscheidung nötig**) | gelesen |

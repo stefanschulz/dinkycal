@@ -54,6 +54,10 @@ class EventsModel extends ListModel
         return $value;
     }
 
+    /**
+     * The state comes from this request alone. ListModel::populateState() is deliberately not called: it remembers
+     * page, limit and filter[..]/list[..] values in the visitor's session, so a plain address showed an earlier choice.
+     */
     protected function populateState($ordering = 'a.date_from', $direction = 'asc'): void
     {
         try {
@@ -62,20 +66,29 @@ class EventsModel extends ListModel
             $app = null;
         }
 
-        $categoryId = $app?->getInput()->getInt('category_id', 0) ?? 0;
-        $timeScope  = self::resolveTimeScope((string) ($app?->getInput()->getCmd('time_scope', '') ?? ''));
-        $limit      = $app?->getInput()->getInt('limit', $app->get('list_limit', 20)) ?? 20;
-        $limitstart = $app?->getInput()->getInt('limitstart', 0) ?? 0;
+        // Only plain values: "?q[]=x" counts as not given.
+        $param = static function (string $name) use ($app): string {
+            $value = $app?->getInput()->get($name, '', 'raw');
+
+            return \is_scalar($value) ? trim((string) $value) : '';
+        };
+
+        $categoryId  = (int) $param('category_id');
+        $timeScope   = self::resolveTimeScope($param('time_scope'));
+        $perPage     = (int) $param('limit');
+        $defaultSize = (int) ($app?->get('list_limit', 20) ?? 20);
+        $limit       = max(1, min(100, $perPage > 0 ? $perPage : ($defaultSize > 0 ? $defaultSize : 20)));
+        $limitstart  = intdiv(max(0, (int) $param('limitstart')), $limit) * $limit;
 
         // The visitor's own filter (the search form of the event list), all optional GET parameters.
-        $search = $app === null ? '' : mb_substr(trim((string) preg_replace('/\s+/u', ' ', $app->getInput()->getString('q', ''))), 0, 100);
-        $from   = $app === null ? '' : self::validDate($app->getInput()->getString('from', ''));
-        $to     = $app === null ? '' : self::validDate($app->getInput()->getString('to', ''));
+        $search = mb_substr(trim((string) preg_replace('/\s+/u', ' ', strip_tags($param('q')))), 0, 100);
+        $from   = self::validDate($param('from'));
+        $to     = self::validDate($param('to'));
 
         // A tag: the menu item of a tag list names it by id (request field), a visitor's link by alias (?tag=jazz).
         // An alias that names no published tag yields no events - it must not show the whole list.
-        $tagId    = $app?->getInput()->getInt('tag_id', 0) ?? 0;
-        $tagAlias = $app === null ? '' : mb_substr(trim($app->getInput()->getString('tag', '')), 0, 191);
+        $tagId    = (int) $param('tag_id');
+        $tagAlias = mb_substr($param('tag'), 0, 191);
 
         if ($tagId <= 0 && $tagAlias !== '') {
             $tagId = TagHelper::idByAlias($this->getDatabase(), $tagAlias) ?: -1;
@@ -90,8 +103,12 @@ class EventsModel extends ListModel
         $this->setState('filter.time_scope', $timeScope);
         $this->setState('list.limit', $limit);
         $this->setState('list.start', $limitstart);
+        $this->setState('list.ordering', $ordering);
+        $this->setState('list.direction', $direction);
 
-        parent::populateState($ordering, $direction);
+        // What the address itself asked for: the page links have to carry it, nothing else remembers it.
+        $this->setState('url.limit', $perPage > 0 ? $limit : 0);
+        $this->setState('url.time_scope', \in_array($param('time_scope'), ['upcoming', 'past'], true) ? $param('time_scope') : '');
     }
 
     protected function getStoreId($id = ''): string
