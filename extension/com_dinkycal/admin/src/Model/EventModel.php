@@ -378,7 +378,8 @@ class EventModel extends AdminModel
         }
 
         // An existing tour picked from the list: the selected events become further dates of it.
-        if (preg_match(TourHelper::KEY_PATTERN, (string) $value) === 1) {
+        // "group" looks like a key too, so it is told apart first.
+        if ($value !== 'group' && preg_match(TourHelper::KEY_PATTERN, (string) $value) === 1) {
             if (!$this->tourExists((string) $value)) {
                 $this->setError(Text::_('COM_DINKYCAL_BATCH_TOUR_INVALID'));
 

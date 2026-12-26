@@ -174,9 +174,12 @@ final class ImporterValidationTest extends TestCase
 
     public function testTourKeysAreTheOnesTheEditorMakesAndTheFormatAllows(): void
     {
-        $this->assertSame(1, preg_match(TourHelper::KEY_PATTERN, bin2hex(random_bytes(8))));
-        $this->assertSame(0, preg_match(TourHelper::KEY_PATTERN, 'ABCDEF0123456789'), 'the editor only makes lower case hex keys');
-        $this->assertSame(0, preg_match(TourHelper::KEY_PATTERN, '0123456789abcde'));
-        $this->assertSame(0, preg_match(TourHelper::KEY_PATTERN, "0123456789abcdef\n"));
+        foreach ([bin2hex(random_bytes(8)), 'AbC123', 'x', str_repeat('a', 32)] as $key) {
+            $this->assertSame(1, preg_match(TourHelper::KEY_PATTERN, $key), $key);
+        }
+
+        foreach (['', str_repeat('a', 33), 'ab-c', 'a b', "abc\n"] as $key) {
+            $this->assertSame(0, preg_match(TourHelper::KEY_PATTERN, $key), var_export($key, true));
+        }
     }
 }

@@ -31,7 +31,7 @@ Pfade: `ADMIN` = `extension/com_dinkycal/admin`, `SITE` = `extension/com_dinkyca
 | [ ] | 7 | mittel | Karte lädt ohne Einwilligung (**Entscheidung nötig**) | gelesen |
 | [x] | 8 | mittel | OSM-Ortsname wird im Backend als HTML ausgegeben | Leaflet-Verhalten nachgestellt |
 | [x] | 9 | mittel | iCagenda-Migration scheitert nach dem Löschen | nachgestellt |
-| [ ] | 10 | mittel | Importierte Touren sind nicht erweiterbar | nachgestellt |
+| [x] | 10 | mittel | Importierte Touren sind nicht erweiterbar | nachgestellt |
 | [ ] | 11 | mittel | Gelöschte Kategorie hinterlässt tote Verweise | nachgestellt |
 | [ ] | 12 | niedrig | Kategorie-Pflicht lückenhaft, Fehlerseite 500 | nachgestellt |
 | [ ] | 13 | niedrig | Zählung „shadowed“ immer 0 | gelesen |
