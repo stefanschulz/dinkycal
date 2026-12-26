@@ -156,6 +156,7 @@ final class IcagendaRedirects
         };
 
         $mapped  = $this->mappedEvents();
+        $aliases = $this->eventAliases();
         $planner  = new IcagendaPlanner($this->db);
         $urls     = [];
         $segments = static fn (int $id, string $alias): string => $id . ($alias !== '' ? '-' . $alias : '');
@@ -335,13 +336,14 @@ final class IcagendaRedirects
         return $mapped;
     }
 
-    /** @return array<int, string> alias of every DinkyCal event by id */
+    /** @return array<int, string> alias of every published DinkyCal event by id: only those answer a URL */
     private function eventAliases(): array
     {
         $this->db->setQuery(
             $this->db->createQuery()
                 ->select($this->db->quoteName(['id', 'alias']))
                 ->from($this->db->quoteName('#__dinkycal_events'))
+                ->where($this->db->quoteName('published') . ' = 1')
         );
 
         $aliases = [];

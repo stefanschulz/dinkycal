@@ -18,6 +18,7 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 - Fixed: events of a deleted category are now left without a category instead of pointing to one that no longer exists; the confirmation says so, and that menu items, modules and shortcodes set to it will show no events; the message names the number.
 - Fixed: publishing from the list leaves out events without a category and says so; saving a published event without one shows a message instead of an error page.
 - Added: the event list in the backend can be filtered for events without a category.
+- Fixed: the redirect report of the iCagenda migration counts the old events whose address already shows another event, instead of always reporting 0.
 
 ## 1.7.4 - 2026-11-18
 
