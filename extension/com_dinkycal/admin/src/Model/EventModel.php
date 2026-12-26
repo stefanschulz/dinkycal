@@ -95,6 +95,8 @@ class EventModel extends AdminModel
                     ->from($db->quoteName('#__dinkycal_events'))
                     ->whereIn($db->quoteName('id'), $pks)
                     ->where($db->quoteName('category_id') . ' IS NULL')
+                    // The ones already published stay as they are: nothing to report for them.
+                    ->where($db->quoteName('published') . ' <> 1')
             );
             $without = array_map('intval', $db->loadColumn() ?: []);
 

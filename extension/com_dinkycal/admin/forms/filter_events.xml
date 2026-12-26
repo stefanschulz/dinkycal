@@ -28,6 +28,7 @@
             class="js-select-submit-on-change"
         >
             <option value="">COM_DINKYCAL_FIELD_CATEGORY_ALL</option>
+            <option value="0">COM_DINKYCAL_FILTER_CATEGORY_WITHOUT</option>
         </field>
 
         <field

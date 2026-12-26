@@ -159,6 +159,12 @@ abstract class DinkycalTestCase extends TestCase
         return $id;
     }
 
+    /** For what a test deletes itself: cleanup stops at a record that is already gone. */
+    protected function forget(string $entity, int $id): void
+    {
+        self::$created[$entity] = array_values(array_diff(self::$created[$entity] ?? [], [$id]));
+    }
+
     // --- reading ---------------------------------------------------------------------------------
 
     /**

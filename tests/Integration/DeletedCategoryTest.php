@@ -25,6 +25,7 @@ final class DeletedCategoryTest extends DinkycalTestCase
         $this->categoryAction('trash', $gone);
         $trash = self::admin()->get(self::ADMIN . '&view=categories&filter[published]=-2');
         $this->assertStringContainsString('without a category', $trash->body, 'the question before deleting says what happens');
+        $this->assertStringContainsString('show no events', $trash->body, 'also for menu items, modules and shortcodes');
 
         $deleted = $this->categoryAction('delete', $gone);
         $this->assertSame([], $deleted->phpErrors());

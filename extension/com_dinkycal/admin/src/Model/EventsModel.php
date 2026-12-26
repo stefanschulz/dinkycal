@@ -154,7 +154,10 @@ class EventsModel extends ListModel
 
         $categoryId = (string) $this->getState('filter.category_id');
 
-        if ($categoryId !== '') {
+        if ($categoryId === '0') {
+            // "Without category"
+            $query->where($db->quoteName('a.category_id') . ' IS NULL');
+        } elseif ($categoryId !== '') {
             $categoryIdInt = (int) $categoryId;
             $query->where($db->quoteName('a.category_id') . ' = :categoryId')
                 ->bind(':categoryId', $categoryIdInt, ParameterType::INTEGER);
