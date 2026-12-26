@@ -1,6 +1,6 @@
 # Plan 1.8.0: Kartenbild statt eingebetteter Karte
 
-Behebt Fund 6 und 7 aus `pruefbericht-1.7.4.md`. Stand: entschieden, noch nichts umgesetzt.
+Behebt Fund 6 und 7 aus `pruefbericht-1.7.4.md`. Stand: umgesetzt für 1.8.0. Das Austauschformat bleibt darin unverändert.
 
 ## Ziel
 

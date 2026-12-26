@@ -27,8 +27,8 @@ Pfade: `ADMIN` = `extension/com_dinkycal/admin`, `SITE` = `extension/com_dinkyca
 | [x] | 3 | hoch | Frontend-Liste merkt sich Seite und Filter | nachgestellt |
 | [x] | 4 | hoch | Recht „Status bearbeiten“ über das Formular umgehbar | nachgestellt |
 | [x] | 5 | hoch | Tag-Links führen in die falsche Liste | nachgestellt |
-| [ ] | 6 | mittel | Adresssuche verstößt gegen Nominatim-Regeln (**Entscheidung nötig**) | gelesen |
-| [ ] | 7 | mittel | Karte lädt ohne Einwilligung (**Entscheidung nötig**) | gelesen |
+| [x] | 6 | mittel | Adresssuche verstößt gegen Nominatim-Regeln (**Entscheidung nötig**) | gelesen |
+| [x] | 7 | mittel | Karte lädt ohne Einwilligung (**Entscheidung nötig**) | gelesen |
 | [x] | 8 | mittel | OSM-Ortsname wird im Backend als HTML ausgegeben | Leaflet-Verhalten nachgestellt |
 | [x] | 9 | mittel | iCagenda-Migration scheitert nach dem Löschen | nachgestellt |
 | [x] | 10 | mittel | Importierte Touren sind nicht erweiterbar | nachgestellt |
@@ -108,6 +108,8 @@ Pfade: `ADMIN` = `extension/com_dinkycal/admin`, `SITE` = `extension/com_dinkyca
 
 ### 6. Adresssuche verstößt gegen Nominatim-Regeln – Entscheidung nötig
 
+**Entschieden und umgesetzt (1.8.0):** Suche nur per Knopf im Backend, Position und Bild am Ort, die Website fragt nicht mehr an (`karte-1.8.0-plan.md`). Die Grenze „eine Anfrage pro Sekunde über alle Nutzer“ wird nur je Browser eingehalten.
+
 - **Dateien:** `JS/address-map.js` (Suche beim Tippen, 500 ms Verzögerung), `JS/event-map.js` (Abfrage bei jedem Seitenaufruf)
 - **Regeln:** <https://operations.osmfoundation.org/policies/nominatim/> – clientseitige Autovervollständigung ist verboten, höchstens eine
   Anfrage pro Sekunde über alle Nutzer der Website, Ergebnisse zwischenspeichern. Vor der Umsetzung den aktuellen Wortlaut lesen.
@@ -115,6 +117,8 @@ Pfade: `ADMIN` = `extension/com_dinkycal/admin`, `SITE` = `extension/com_dinkyca
 - **Zu entscheiden:** Neue Spalten samt Update-Skript? Sollen Koordinaten ins Austauschformat (dann mit DinkyCal WP abstimmen)? Oder ein anderer Dienst?
 
 ### 7. Karte lädt ohne Einwilligung – Entscheidung nötig
+
+**Entschieden und umgesetzt (1.8.0):** Statt der eingebetteten Karte ein gespeichertes Bild mit Link; keine Einwilligung nötig, weil beim Seitenaufruf nichts von Dritten geladen wird.
 
 - **Dateien:** `SITE/tmpl/event/default_map.php`, `JS/event-map.js`, Sprachschlüssel `COM_DINKYCAL_MAP_PRIVACY_NOTICE`,
   `.doc/installation.md` („Datenschutz (Karte)“)

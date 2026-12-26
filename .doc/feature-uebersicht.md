@@ -26,7 +26,7 @@ keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐**
 | „Als Kopie speichern“ (Kopie **unveröffentlicht**), „Als Tour-Kopie“ | ✔ | ✔ (Duplizieren als Entwurf) |
 | Orte: durchsuchbare Auswahl, „Als Ort übernehmen“ (gleicher Name + Adresse wird wiederverwendet), Dubletten-Warnung, Zähler, Filter „Ohne Termine“/„Dubletten“, **Zusammenführen** (löscht die übrigen endgültig) | ✔ (Löschen eines benutzten Ortes ebenso, ab 1.7.1) | ✔ (Löschen eines benutzten Ortes mit Rückfrage und Freitext-Übernahme) |
 | Tags anlegen beim Eintippen im Termin (mit Recht „Anlegen“), Tag-Verwaltung mit Terminzahl | ✔ | ✔ |
-| Kartenvorschau der Adresse (OpenStreetMap/Leaflet, Geokodierung über Nominatim im Browser) | ✔ | ◐ (OSM-Link) |
+| Position am Ort (Suche per Knopf, Marker per Klick) und gespeichertes Kartenbild (OpenStreetMap) | ✔ | ◐ (OSM-Link) |
 | Rechte | Joomla-ACL der Komponente | WordPress-Rollen |
 
 ### Frontend
@@ -36,7 +36,7 @@ keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐**
 | Suchformular: Text, Kategorie, **Tag**, Von/Bis; Filter verlinkbar und beim Blättern erhalten | ✔ | ✔ |
 | Listen nach Kategorie / nach Tag (Menüpunkt-Typ, `?tag=<alias>`) | ✔ | ✔ (Block/Shortcode-Option) |
 | Datumsbox, Vorschaubild, „Details“-Button, Hinweis-Badge, Tag-Marken (alle Tags je Termin) | ✔ | ✔ (Tags in Listen höchstens drei) |
-| Detailseite: Bild, Datum/Zeit, Kategorie, Tags, Ort, Beschreibung, Link, **weitere Termine der Tour**, Karte | ✔ | ✔ |
+| Detailseite: Bild, Datum/Zeit, Kategorie, Tags, Ort, Beschreibung, Link, **weitere Termine der Tour**, Kartenbild mit Link (keine Anfrage an Dritte) | ✔ | ✔ |
 | Modul / Blöcke („Nächster Termin“, „Einzelner Termin“, Liste) | ✔ Modul `mod_dinkycal` (Anzahl, Kategorie, Tag, Zeitraum) | ✔ Blöcke + Shortcodes |
 | Shortcode im Text | ✔ `{dinkycal id=…}`, `{dinkycal category=… tag=… limit=… scope=…}` | ✔ `[dinkycal_events …]` |
 | Volltextsuche der Website | ✔ Smart Search (Facetten Typ, Kategorie, Tag) | ◐ WP-Suche (nicht geprüft) |

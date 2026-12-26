@@ -5,20 +5,20 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 
 ## 1.8.0 - 2026-12-26
 
-Venues keep the position of their marker: find an address with a button, or click into the map. Opening a form no longer looks up addresses.
+Event pages show a map picture from your own site, linked to OpenStreetMap; visitors no longer contact map services. Take the picture once at each venue; until then there is only the link.
 
 ### Added
 
-- Database fields at the venue for a map picture, position and zoom level.
-- Button "Find address" in the backend and a marker set by clicking into the map; the venue keeps the position.
-- Options to switch the address search off or point it to another service.
+- Button "Find address" at the venue and a marker set by clicking into the map; the venue keeps the position.
 - Button "Use as map picture": the venue keeps a picture of the map under `images/dinkycal/maps`; it is removed with the venue.
+- Options to switch the address search off or point it to another service.
+- Database fields at the venue for the map picture, position and zoom level (not part of export and import).
 
 ### Changed
 
+- The event page shows the venue's map picture with a link to OpenStreetMap, or only a link, instead of an embedded map.
 - Opening a form no longer looks up any address.
 - The backend loads Leaflet 1.9.4 from the component (BSD licence included) instead of cdnjs.
-- The event page shows the venue's map picture with a link to OpenStreetMap instead of an embedded map; visitors no longer contact any third party unless they follow the link.
 
 ## 1.7.5 - 2026-12-26
 

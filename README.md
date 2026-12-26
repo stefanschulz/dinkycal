@@ -10,9 +10,11 @@ See [.doc/installation.md](.doc/installation.md) and [CHANGELOG.md](CHANGELOG.md
 
 Only the latest release is maintained; please update rather than use an older one.
 
-The maps use the public OpenStreetMap servers. Looking up an address there on every view of an event page does not fully meet the
-[Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/). This is planned to change in 1.8.0
-(see `.doc/karte-1.8.0-plan.md`). Whoever runs a site is responsible for its use of these services.
+Visitors contact no map service: an event page shows a picture of the map from your own site and a link to openstreetmap.org.
+In the backend, the editor's browser loads map tiles from the public OpenStreetMap servers and, on the button "Find address", asks
+[Nominatim](https://operations.osmfoundation.org/policies/nominatim/). The search can be switched off or pointed to another
+service in the component options. Versions before 1.8.0 looked addresses up on every view of an event page. Whoever runs a site is
+responsible for its use of these services.
 
 ## Build and release
 

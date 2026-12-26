@@ -418,14 +418,31 @@ Programmheft ändert sich nicht, wenn ein Website-Besucher aus einer anderen
 Zeitzone zugreift. Es gibt daher bewusst keine Zeitzonen-Einstellung; jede
 Umrechnung würde die angezeigte Uhrzeit verfälschen.
 
+## Karte: Position und Kartenbild am Veranstaltungsort
+
+Am Ort (Komponenten → DinkyCal → Veranstaltungsorte):
+
+1. Adresse eingeben und **Adresse suchen** klicken. Ungefähre Angaben genügen; bei mehreren Treffern wählen Sie einen aus.
+2. Mit einem Klick in die Karte den Marker setzen oder ihn verschieben. Das geht auch ohne Suche.
+3. Den Ausschnitt zurechtschieben und **Als Kartenbild übernehmen** klicken, dann speichern.
+
+Das Bild liegt unter `images/dinkycal/maps/`. Ein neues ersetzt das alte, mit dem Ort wird es gelöscht. Beim Zusammenführen
+behält der bleibende Ort sein Bild. Eine Deinstallation lässt die Bilder liegen. Es ist so groß wie die Karte im Formular
+(höchstens 600 × 300). Positionen und Bilder sind nicht Teil von Export und Import.
+
+**Auf der Website** zeigt die Terminseite das Bild mit „© OpenStreetMap“; Bild und Link führen zur Stelle des Markers auf
+openstreetmap.org. Ohne Bild oder bei freier Adresse erscheint nur der Link. Nach dem Update von einer Version vor 1.8.0 gibt es
+deshalb zunächst überall nur den Link, bis am jeweiligen Ort ein Bild übernommen ist.
+
+**Optionen** (Komponenten-Optionen): Die Adresssuche lässt sich abschalten oder auf einen anderen Dienst umstellen, der die
+Schnittstelle von Nominatim spricht (nur `https://`).
+
 ## Datenschutz (Karte)
 
-Die Detailansicht bindet bei gepflegter Adresse eine Leaflet/OpenStreetMap-
-Karte ein und fragt die Adresse beim Nominatim-Geokodierungsdienst ab –
-beide sind externe Drittanbieter-Requests, die die IP-Adresse des Besuchers
-erhalten. Ein entsprechender Hinweistext wird automatisch unter der Karte
-angezeigt; je nach Region kann eine Erwähnung in der Datenschutzerklärung
-der Website erforderlich sein.
+Beim Aufruf einer Terminseite gehen keine Anfragen an Dritte; erst wer dem Link folgt, überträgt Daten an openstreetmap.org. Ein
+Hinweistext steht unter dem Link. Im Backend lädt der Browser der Redaktion Kartenkacheln von OpenStreetMap und fragt bei
+**Adresse suchen** den Suchdienst. Leaflet liefert DinkyCal selbst aus. Die Nutzungsregeln der Dienste einzuhalten, liegt beim
+Betreiber der Website; Nominatim erlaubt höchstens eine Anfrage pro Sekunde über alle Nutzer.
 
 ## Updates
 
