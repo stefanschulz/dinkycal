@@ -213,7 +213,7 @@ final class Dinkycal extends CMSPlugin implements SubscriberInterface
 
             foreach ($item->tags as $tag) {
                 // Route::_() already returns HTML-escaped output, see the title link above.
-                $html .= '<li><a class="dinkycal-tag" href="' . Route::_(RouteHelper::tag($tag->alias)) . '">'
+                $html .= '<li><a class="dinkycal-tag" href="' . Route::_(RouteHelper::tag($tag->alias, (string) $item->date_to)) . '">'
                     . htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8') . '</a></li>';
             }
 

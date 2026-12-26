@@ -83,7 +83,7 @@ if ($app instanceof CMSWebApplicationInterface) {
             <?php if ($showTags && !empty($item->tags)) : ?>
                 <ul class="dinkycal-event-tags">
                     <?php foreach ($item->tags as $tag) : ?>
-                        <li><a class="dinkycal-tag" href="<?php echo Route::_(RouteHelper::tag($tag->alias)); ?>"><?php echo htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8'); ?></a></li>
+                        <li><a class="dinkycal-tag" href="<?php echo Route::_(RouteHelper::tag($tag->alias, (string) $item->date_to)); ?>"><?php echo htmlspecialchars($tag->title, ENT_QUOTES, 'UTF-8'); ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>

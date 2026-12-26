@@ -93,7 +93,7 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
                             <?php if ($this->showTags && !empty($item->tags)) : ?>
                                 <ul class="dinkycal-event-tags">
                                     <?php foreach ($item->tags as $tag) : ?>
-                                        <li><a class="dinkycal-tag" href="<?php echo Route::_(RouteHelper::tag($tag->alias)); ?>"><?php echo $this->escape($tag->title); ?></a></li>
+                                        <li><a class="dinkycal-tag" href="<?php echo Route::_(RouteHelper::tag($tag->alias, (string) $item->date_to)); ?>"><?php echo $this->escape($tag->title); ?></a></li>
                                     <?php endforeach; ?>
                                 </ul>
                             <?php endif; ?>

@@ -26,7 +26,7 @@ Pfade: `ADMIN` = `extension/com_dinkycal/admin`, `SITE` = `extension/com_dinkyca
 | [x] | 2 | hoch | Letzter Tag lässt sich nicht entfernen | nachgestellt (Browser) |
 | [x] | 3 | hoch | Frontend-Liste merkt sich Seite und Filter | nachgestellt |
 | [x] | 4 | hoch | Recht „Status bearbeiten“ über das Formular umgehbar | nachgestellt |
-| [ ] | 5 | hoch | Tag-Links führen in die falsche Liste | nachgestellt |
+| [x] | 5 | hoch | Tag-Links führen in die falsche Liste | nachgestellt |
 | [ ] | 6 | mittel | Adresssuche verstößt gegen Nominatim-Regeln (**Entscheidung nötig**) | gelesen |
 | [ ] | 7 | mittel | Karte lädt ohne Einwilligung (**Entscheidung nötig**) | gelesen |
 | [ ] | 8 | mittel | OSM-Ortsname wird im Backend als HTML ausgegeben | Leaflet-Verhalten nachgestellt |
