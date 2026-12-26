@@ -29,6 +29,28 @@
 
     <fieldset name="backend" label="COM_DINKYCAL_CONFIG_BACKEND_LABEL">
         <field
+            name="address_search"
+            type="radio"
+            layout="joomla.form.field.radio.switcher"
+            label="COM_DINKYCAL_CONFIG_ADDRESS_SEARCH_LABEL"
+            description="COM_DINKYCAL_CONFIG_ADDRESS_SEARCH_DESC"
+            default="1"
+            validate="options"
+        >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field
+            name="geocoder_url"
+            type="text"
+            label="COM_DINKYCAL_CONFIG_GEOCODER_URL_LABEL"
+            description="COM_DINKYCAL_CONFIG_GEOCODER_URL_DESC"
+            default="https://nominatim.openstreetmap.org/search"
+            showon="address_search:1"
+        />
+
+        <field
             name="default_ordering"
             type="list"
             label="COM_DINKYCAL_CONFIG_DEFAULT_ORDERING_LABEL"

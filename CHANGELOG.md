@@ -5,11 +5,17 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 
 ## 1.8.0 - 2026-12-26
 
-Prepares venues for a stored map picture. Nothing changes in use yet.
+Venues keep the position of their marker: find an address with a button, or click into the map. Opening a form no longer looks up addresses.
 
 ### Added
 
 - Database fields at the venue for a map picture, position and zoom level.
+- Button "Find address" in the backend and a marker set by clicking into the map; the venue keeps the position.
+- Options to switch the address search off or point it to another service.
+
+### Changed
+
+- Opening a form no longer looks up any address.
 
 ## 1.7.5 - 2026-12-26
 

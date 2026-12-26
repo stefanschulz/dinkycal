@@ -5,7 +5,7 @@
  *
  * The map is created here (rather than as static markup like the event form's) and appended
  * into the address field's own .controls, the same element address-map.js already appends its
- * suggestions flyout into - unlike the event form's Venue tab, there is no showon toggle here
+ * search button into - unlike the event form's Venue tab, there is no showon toggle here
  * that could ever hide it, so nothing forces it to live outside that element. Appending it there
  * keeps it aligned under the input rather than spanning the full row including the label column
  * (.control-group lays .control-label/.controls out as side-by-side columns), and gives it the
@@ -28,6 +28,17 @@
         mapEl.style.height = '300px';
         controls.appendChild(mapEl);
 
-        window.DinkycalAddressMap.init(address, mapEl);
+        const fields = {
+            lat: document.getElementById('jform_lat'),
+            lon: document.getElementById('jform_lon'),
+            zoom: document.getElementById('jform_map_zoom')
+        };
+        const map = window.DinkycalAddressMap.init(address, mapEl, {fields: fields});
+
+        if (fields.lat.value !== '' && fields.lon.value !== '') {
+            map.show({lat: fields.lat.value, lon: fields.lon.value, map_zoom: fields.zoom.value});
+        } else {
+            map.clear();
+        }
     });
 })();

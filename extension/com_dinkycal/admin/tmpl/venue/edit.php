@@ -3,6 +3,7 @@
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\View\Venue\HtmlView;
+use Dinkycal\Component\Dinkycal\Administrator\Helper\GeocoderHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -26,6 +27,11 @@ $wa->registerAndUseScript(
 Text::script('COM_DINKYCAL_MAP_NO_ADDRESS');
 Text::script('COM_DINKYCAL_MAP_ADDRESS_NOT_FOUND');
 Text::script('COM_DINKYCAL_MAP_LOAD_ERROR');
+Text::script('COM_DINKYCAL_MAP_SEARCH');
+Text::script('COM_DINKYCAL_MAP_CLICK_HINT');
+Text::script('COM_DINKYCAL_MAP_ADDRESS_CHANGED');
+Text::script('COM_DINKYCAL_MAP_VENUE_WITHOUT_POSITION');
+$this->getDocument()->addScriptOptions('com_dinkycal.geocoder', ['url' => GeocoderHelper::url()]);
 ?>
 
 <form
@@ -44,6 +50,9 @@ Text::script('COM_DINKYCAL_MAP_LOAD_ERROR');
         <div class="row">
             <div class="col-lg-9">
                 <?php echo $this->form->renderField('address'); ?>
+                <?php echo $this->form->renderField('lat'); ?>
+                <?php echo $this->form->renderField('lon'); ?>
+                <?php echo $this->form->renderField('map_zoom'); ?>
                 <?php echo $this->form->renderField('description'); ?>
             </div>
             <div class="col-lg-3">

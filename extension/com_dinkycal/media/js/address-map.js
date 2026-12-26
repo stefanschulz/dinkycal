@@ -1,157 +1,215 @@
 /**
- * Reusable map preview (located through Nominatim) for a single address text input -
- * shared between the event edit form's Venue tab (see event-venue-map.js, which also switches
- * this between a selected venue's own address and its free-text field) and the venue edit
- * form's own address field (see venue-form.js). Uses the exact same public, key-free Nominatim
- * geocoding endpoint as the frontend detail view (site/tmpl/event/default_map.php, media/js/
- * event-map.js); a geocoding failure degrades to "no preview" rather than blocking the admin
- * from typing or saving - same reasoning as the frontend script.
+ * Map for a single address text input, shared by the event form (event-venue-map.js) and the venue form
+ * (venue-form.js). The address is only looked up when the button (or Enter) asks for it: no search while typing
+ * and none when a form is opened (Nominatim's usage policy). With position fields (the venue form) a click into
+ * the map sets the marker, which can also be dragged, and the fields follow.
  *
- * Exposes window.DinkycalAddressMap.init(addressInput, mapEl, options), returning a controller
- * whose previewAddress(text) lets a caller drive the same map from a source other than the
- * input itself.
+ * window.DinkycalAddressMap.init(addressInput, mapEl, options) returns {show(position), clear(message)}.
+ * Options: fields ({lat, lon, zoom} inputs). The search service comes from the script options; '' = no button.
  */
 (function () {
     'use strict';
 
     const MIN_QUERY_LENGTH = 3;
+    const WIDE_VIEW = {lat: 51, lon: 10, zoom: 5};
+    const CLOSE_ZOOM = 16;
 
     function init(address, mapEl, options) {
         options = options || {};
 
-        const noAddressText = options.noAddressText
-            || Joomla.Text._('COM_DINKYCAL_MAP_NO_ADDRESS', 'Enter an address to see a map preview.');
-        const notFoundText = options.notFoundText
-            || Joomla.Text._('COM_DINKYCAL_MAP_ADDRESS_NOT_FOUND', 'The address could not be located on the map.');
-        const loadErrorText = options.loadErrorText
-            || Joomla.Text._('COM_DINKYCAL_MAP_LOAD_ERROR', 'The map could not be loaded.');
+        const fields = options.fields || null;
+        const url = (Joomla.getOptions('com_dinkycal.geocoder') || {}).url || '';
+        const text = function (key, fallback) {
+            return Joomla.Text._('COM_DINKYCAL_MAP_' + key, fallback);
+        };
+
+        const bar = document.createElement('div');
+        bar.className = 'dinkycal-address-search mt-2';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-secondary btn-sm';
+        button.textContent = text('SEARCH', 'Find address');
+        const status = document.createElement('div');
+        status.className = 'form-text';
+        status.setAttribute('role', 'status');
+        const results = document.createElement('div');
+        results.className = 'list-group mt-1';
+        bar.append(button, status, results);
+        address.insertAdjacentElement('afterend', bar);
+        button.hidden = url === '';
 
         let map = null;
         let marker = null;
 
-        function destroyMap() {
+        function say(message) {
+            status.textContent = message || '';
+        }
+
+        function store(latLng) {
+            if (!fields) {
+                return;
+            }
+
+            fields.lat.value = latLng.lat.toFixed(6);
+            fields.lon.value = latLng.lng.toFixed(6);
+            fields.zoom.value = map.getZoom();
+        }
+
+        function createMap(view) {
+            if (map) {
+                map.setView([view.lat, view.lon], view.zoom);
+                return;
+            }
+
+            mapEl.textContent = '';
+            map = L.map(mapEl).setView([view.lat, view.lon], view.zoom);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            if (fields) {
+                map.on('click', function (event) {
+                    // A marker set from the wide view would be too coarse to be shown: zoom in on it.
+                    if (map.getZoom() < 10) {
+                        map.setView(event.latlng, map.getZoom() + 4);
+                        return;
+                    }
+
+                    place(event.latlng);
+                    store(event.latlng);
+                    say('');
+                });
+                map.on('zoomend', function () {
+                    if (marker) {
+                        fields.zoom.value = map.getZoom();
+                    }
+                });
+            }
+
+            // The map may sit in a tab that is not shown yet; joomla.tab.shown below measures it again.
+            window.requestAnimationFrame(function () {
+                if (map) {
+                    map.invalidateSize();
+                }
+            });
+        }
+
+        function place(latLng) {
+            if (marker) {
+                marker.setLatLng(latLng);
+                return;
+            }
+
+            marker = L.marker(latLng, {draggable: Boolean(fields)}).addTo(map);
+            marker.on('dragend', function () {
+                store(marker.getLatLng());
+                say('');
+            });
+        }
+
+        function show(position) {
+            const lat = parseFloat(position.lat);
+            const lon = parseFloat(position.lon);
+            createMap({lat: lat, lon: lon, zoom: parseInt(position.map_zoom, 10) || CLOSE_ZOOM});
+            place(L.latLng(lat, lon));
+        }
+
+        // Without a position: the wide view to click into (venue form), or just the message.
+        function clear(message) {
             if (map) {
                 map.remove();
                 map = null;
                 marker = null;
             }
-        }
 
-        function showOnMap(lat, lon, label) {
-            if (!map) {
-                mapEl.textContent = '';
-                map = L.map(mapEl).setView([lat, lon], 15);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-                    maxZoom: 19
-                }).addTo(map);
-                marker = L.marker([lat, lon]).addTo(map);
-                // The map's tab (if any - a plain form has none) may not be the active one yet
-                // when this runs, e.g. an existing record's saved address is previewed
-                // immediately on page load before the admin has clicked into that tab at all. A
-                // map created inside a display:none container computes the wrong internal size
-                // and never recovers on its own. The joomla.tab.shown listener below re-measures
-                // it once the tab (and so the container) actually becomes visible; this also
-                // covers the case where it already was visible right now.
-                window.requestAnimationFrame(function () {
-                    map.invalidateSize();
-                });
+            results.textContent = '';
+
+            if (fields) {
+                createMap(WIDE_VIEW);
+                say(message || text('CLICK_HINT', 'Click into the map to set the marker, or drag it.'));
             } else {
-                map.setView([lat, lon], 15);
-                marker.setLatLng([lat, lon]);
-            }
-
-            if (label) {
-                // The label is OpenStreetMap data anyone can edit, and Leaflet inserts a string as HTML:
-                // hand it an element with the text instead.
-                const popup = document.createElement('div');
-                popup.textContent = label;
-                marker.bindPopup(popup);
+                mapEl.textContent = message || '';
+                say('');
             }
         }
 
-        // Used when there is definitively no address to show (field cleared, or - for the event
-        // form's venue-aware caller - a venue without an address) - replaces whatever the map
-        // was showing, since leaving a previous position on screen would misrepresent the
-        // current one.
-        function showPlaceholder(message) {
-            destroyMap();
-            mapEl.textContent = message;
+        function choose(result) {
+            results.textContent = '';
+            show({lat: result.lat, lon: result.lon});
+            store(marker.getLatLng());
+            say(fields ? text('CLICK_HINT', 'Click into the map to set the marker, or drag it.') : '');
         }
 
-        // Used for a failed lookup - keeps the last successfully shown
-        // position in place rather than replacing a working map with a text message, since the
-        // next attempt may well resolve to the same place the admin is already looking at.
-        function showTransientMessage(message) {
-            if (!map) {
-                mapEl.textContent = message;
-            }
-        }
-
-        function search(query) {
-            // Fire-and-forget by design (see module docblock): no try/catch beyond the
-            // .catch() below, both the success and failure paths already degrade gracefully.
-            return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(query))
-                .then(function (response) {
-                    return response.json();
-                });
-        }
-
-        function previewAddress(query) {
-            search(query)
-                .then(function (results) {
-                    if (results.length) {
-                        showOnMap(parseFloat(results[0].lat), parseFloat(results[0].lon), results[0].display_name);
-                    } else {
-                        showTransientMessage(notFoundText);
-                    }
-                })
-                .catch(function () {
-                    showTransientMessage(loadErrorText);
-                });
-        }
-
-        // Only once the field is left (or Enter pressed), never while typing: Nominatim's usage policy
-        // forbids search-as-you-type.
-        address.addEventListener('change', function () {
+        function search() {
             const query = address.value.trim();
 
-            if (query.length >= MIN_QUERY_LENGTH) {
-                previewAddress(query);
+            if (url === '' || button.disabled || query.length < MIN_QUERY_LENGTH) {
+                return;
+            }
+
+            // One request per second at most.
+            button.disabled = true;
+            window.setTimeout(function () {
+                button.disabled = false;
+            }, 1000);
+            results.textContent = '';
+
+            const separator = url.indexOf('?') === -1 ? '?' : '&';
+
+            fetch(url + separator + 'format=json&limit=5&q=' + encodeURIComponent(query))
+                .then(function (response) {
+                    return response.json();
+                })
+                .then(function (found) {
+                    if (!found.length) {
+                        say(text('ADDRESS_NOT_FOUND', 'The address could not be located on the map.'));
+                        return;
+                    }
+
+                    if (found.length === 1) {
+                        choose(found[0]);
+                        return;
+                    }
+
+                    say('');
+                    found.forEach(function (result) {
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'list-group-item list-group-item-action';
+                        // OpenStreetMap data anyone can edit: as text, never as HTML.
+                        item.textContent = result.display_name;
+                        item.addEventListener('click', function () {
+                            choose(result);
+                        });
+                        results.appendChild(item);
+                    });
+                })
+                .catch(function () {
+                    say(text('LOAD_ERROR', 'The map could not be loaded.'));
+                });
+        }
+
+        button.addEventListener('click', search);
+        address.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                search();
             }
         });
-
-        // Re-measure the map whenever any tab on the page becomes active - see the comment in
-        // showOnMap(). Harmless to listen unconditionally: a form with no tabs at all just never
-        // fires this.
+        address.addEventListener('change', function () {
+            if (fields && fields.lat.value !== '') {
+                say(text('ADDRESS_CHANGED', 'The address has changed: please check the marker.'));
+            }
+        });
         document.addEventListener('joomla.tab.shown', function () {
             if (map) {
                 map.invalidateSize();
             }
         });
 
-        if (options.autoPreviewInitial !== false) {
-            const initialQuery = address.value.trim();
-
-            if (initialQuery.length >= MIN_QUERY_LENGTH) {
-                previewAddress(initialQuery);
-            } else {
-                showPlaceholder(noAddressText);
-            }
-        }
-
-        return {
-            previewAddress: function (text) {
-                text = (text || '').trim();
-
-                if (text.length >= MIN_QUERY_LENGTH) {
-                    previewAddress(text);
-                } else {
-                    showPlaceholder(noAddressText);
-                }
-            }
-        };
+        return {show: show, clear: clear};
     }
 
-    window.DinkycalAddressMap = { init: init };
+    window.DinkycalAddressMap = {init: init};
 })();

@@ -1,19 +1,8 @@
 /**
- * Wires the shared address-map.js map preview module (see that file) up to the event
- * edit form's "Venue" tab, adding the one thing generic to that module: switching what the map
- * shows based on the venue dropdown. It always reflects whatever currently determines the
- * event's location - the selected venue's own address (looked up from
- * window.dinkycalVenueAddresses, embedded by event/edit.php, since the venue dropdown's own
- * <option>s carry no address data - see event.xml's sql_select) when one is picked, or the
- * free-text address field while it isn't - same precedence EventModel::getItem() already
- * applies for display.
- *
- * The map (#dinkycal-admin-venue-map) is static markup of its own rather than living inside the
- * address field's .controls, which showon="venue_id:" (event.xml) hides once a venue is
- * selected - the map must not hide along with it. address-map.js's suggestions flyout does live
- * inside that .controls (appended there since it anchors on the address input itself), which is
- * correct: it is only ever relevant to the free-text field, so hiding it along with that field
- * is the wanted behaviour.
+ * The map of the event form's "Venue" tab (see address-map.js). A selected venue shows its stored position
+ * (window.dinkycalVenuePositions, embedded by event/edit.php); the free-text address is only looked up with the
+ * button, which sits in the address field's .controls and so disappears with it once a venue is selected. The
+ * map is markup of its own so that it does not disappear too.
  */
 (function () {
     'use strict';
@@ -27,11 +16,17 @@
             return;
         }
 
-        const venueAddresses = window.dinkycalVenueAddresses || {};
-        const map = window.DinkycalAddressMap.init(address, mapEl, {autoPreviewInitial: false});
+        const positions = window.dinkycalVenuePositions || {};
+        const map = window.DinkycalAddressMap.init(address, mapEl);
 
         function updateForCurrentSelection() {
-            map.previewAddress(venueId.value ? venueAddresses[venueId.value] : address.value);
+            if (venueId.value && positions[venueId.value]) {
+                map.show(positions[venueId.value]);
+            } else if (venueId.value) {
+                map.clear(Joomla.Text._('COM_DINKYCAL_MAP_VENUE_WITHOUT_POSITION', 'No position is stored for this venue yet.'));
+            } else {
+                map.clear('');
+            }
         }
 
         venueId.addEventListener('change', updateForCurrentSelection);

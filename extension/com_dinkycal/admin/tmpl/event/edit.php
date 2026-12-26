@@ -3,6 +3,7 @@
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\View\Event\HtmlView;
+use Dinkycal\Component\Dinkycal\Administrator\Helper\GeocoderHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -37,6 +38,11 @@ Text::script('COM_DINKYCAL_EVENT_SAVE_AS_VENUE_SIMILAR');
 Text::script('COM_DINKYCAL_MAP_NO_ADDRESS');
 Text::script('COM_DINKYCAL_MAP_ADDRESS_NOT_FOUND');
 Text::script('COM_DINKYCAL_MAP_LOAD_ERROR');
+Text::script('COM_DINKYCAL_MAP_SEARCH');
+Text::script('COM_DINKYCAL_MAP_CLICK_HINT');
+Text::script('COM_DINKYCAL_MAP_ADDRESS_CHANGED');
+Text::script('COM_DINKYCAL_MAP_VENUE_WITHOUT_POSITION');
+$this->getDocument()->addScriptOptions('com_dinkycal.geocoder', ['url' => GeocoderHelper::url()]);
 Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
 ?>
 
@@ -115,6 +121,10 @@ Text::script('JERROR_AN_ERROR_HAS_OCCURRED');
         <script>
             window.dinkycalVenueAddresses = <?php echo json_encode(
                 $this->getVenueAddresses(),
+                \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT
+            ); ?>;
+            window.dinkycalVenuePositions = <?php echo json_encode(
+                (object) $this->getVenuePositions(),
                 \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT
             ); ?>;
         </script>

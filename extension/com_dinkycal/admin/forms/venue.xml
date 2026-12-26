@@ -31,6 +31,11 @@
             description="COM_DINKYCAL_FIELD_ADDRESS_DESC"
         />
 
+        <!-- The marker on the map (address-map.js); checked by VenueTable::check(). -->
+        <field name="lat" type="hidden" />
+        <field name="lon" type="hidden" />
+        <field name="map_zoom" type="hidden" />
+
         <field
             name="description"
             type="editor"

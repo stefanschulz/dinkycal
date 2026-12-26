@@ -44,6 +44,19 @@ class HtmlView extends AbstractItemFormView
         return $db->loadAssocList('id', 'address');
     }
 
+    /** @return array<int, object> id => lat, lon, map_zoom of the venues that have a stored position */
+    public function getVenuePositions(): array
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'lat', 'lon', 'map_zoom']))
+            ->from($db->quoteName('#__dinkycal_venues'))
+            ->where($db->quoteName('lat') . ' IS NOT NULL');
+        $db->setQuery($query);
+
+        return $db->loadObjectList('id');
+    }
+
     /**
      * The other dates of the event's tour (any status - an unpublished date is still part of it).
      *
