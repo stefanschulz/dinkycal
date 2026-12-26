@@ -35,6 +35,21 @@ final class VenuePositionTest extends DinkycalTestCase
         return $values;
     }
 
+    public function testLeafletComesFromThisSite(): void
+    {
+        foreach (['venue', 'event'] as $view) {
+            $body = self::admin()->get(self::ADMIN . '&task=' . $view . '.add')->body;
+            $this->assertStringNotContainsString('cdnjs.', $body);
+
+            foreach (['js', 'css'] as $type) {
+                $this->assertMatchesRegularExpression('#media/com_dinkycal/vendor/leaflet/leaflet\.min\.' . $type . '#', $body);
+                $this->assertSame(200, self::visitor()->get('media/com_dinkycal/vendor/leaflet/leaflet.min.' . $type)->status);
+            }
+        }
+
+        $this->assertSame(200, self::visitor()->get('media/com_dinkycal/vendor/leaflet/images/marker-icon.png')->status);
+    }
+
     public function testThePositionIsStoredRefusedWhenImpossibleAndCanBeCleared(): void
     {
         $id = $this->createVenue(self::unique('Positionsort'));

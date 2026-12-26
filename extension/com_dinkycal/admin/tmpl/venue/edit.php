@@ -15,8 +15,9 @@ use Joomla\CMS\Uri\Uri;
 $wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('keepalive')
     ->useScript('form.validate');
-$wa->registerAndUseStyle('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css');
-$wa->registerAndUseScript('leaflet', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', [], ['defer' => true]);
+// Leaflet ships with the component (media/vendor/leaflet, with its licence), so only the tiles come from outside.
+$wa->registerAndUseStyle('leaflet', 'media/com_dinkycal/vendor/leaflet/leaflet.min.css', ['version' => '1.9.4']);
+$wa->registerAndUseScript('leaflet', 'media/com_dinkycal/vendor/leaflet/leaflet.min.js', ['version' => '1.9.4'], ['defer' => true]);
 $wa->registerAndUseScript('com_dinkycal.address-map', 'com_dinkycal/address-map.js', [], ['defer' => true], ['leaflet']);
 $wa->registerAndUseScript(
     'com_dinkycal.venue-form',
