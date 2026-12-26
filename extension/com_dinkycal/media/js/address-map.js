@@ -53,6 +53,10 @@
             fields.lat.value = latLng.lat.toFixed(6);
             fields.lon.value = latLng.lng.toFixed(6);
             fields.zoom.value = map.getZoom();
+
+            if (options.onMove) {
+                options.onMove();
+            }
         }
 
         function createMap(view) {
@@ -63,7 +67,9 @@
 
             mapEl.textContent = '';
             map = L.map(mapEl).setView([view.lat, view.lon], view.zoom);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                // Needed from the start: tiles loaded without it cannot be turned into a picture.
+                crossOrigin: 'anonymous',
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
                 maxZoom: 19
             }).addTo(map);
@@ -208,7 +214,53 @@
             }
         });
 
-        return {show: show, clear: clear};
+        // The view as it is on screen, with the marker and the credit, as a JPEG data URL - built from the tiles the
+        // browser is showing, nothing is fetched for it. Null without a visible marker or while tiles are loading.
+        function picture() {
+            if (!map || !marker || !map.getBounds().contains(marker.getLatLng())
+                || mapEl.querySelector('img.leaflet-tile:not(.leaflet-tile-loaded)')) {
+                return null;
+            }
+
+            const box = mapEl.getBoundingClientRect();
+            const canvas = document.createElement('canvas');
+            canvas.width = mapEl.clientWidth;
+            canvas.height = mapEl.clientHeight;
+            const context = canvas.getContext('2d');
+
+            mapEl.querySelectorAll('img.leaflet-tile').forEach(function (tile) {
+                const rect = tile.getBoundingClientRect();
+                context.drawImage(tile, rect.left - box.left - mapEl.clientLeft, rect.top - box.top - mapEl.clientTop, rect.width, rect.height);
+            });
+
+            const point = map.latLngToContainerPoint(marker.getLatLng());
+            context.fillStyle = '#c0261f';
+            context.strokeStyle = '#ffffff';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.moveTo(point.x, point.y);
+            context.bezierCurveTo(point.x - 4, point.y - 12, point.x - 12, point.y - 18, point.x - 12, point.y - 26);
+            context.arc(point.x, point.y - 26, 12, Math.PI, 0);
+            context.bezierCurveTo(point.x + 12, point.y - 18, point.x + 4, point.y - 12, point.x, point.y);
+            context.fill();
+            context.stroke();
+            context.fillStyle = '#ffffff';
+            context.beginPath();
+            context.arc(point.x, point.y - 26, 4, 0, 2 * Math.PI);
+            context.fill();
+
+            const credit = '\u00a9 OpenStreetMap';
+            context.font = '12px sans-serif';
+            const width = context.measureText(credit).width + 10;
+            context.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            context.fillRect(canvas.width - width, canvas.height - 18, width, 18);
+            context.fillStyle = '#222222';
+            context.fillText(credit, canvas.width - width + 5, canvas.height - 5);
+
+            return canvas.toDataURL('image/jpeg', 0.85);
+        }
+
+        return {show: show, clear: clear, picture: picture};
     }
 
     window.DinkycalAddressMap = {init: init};

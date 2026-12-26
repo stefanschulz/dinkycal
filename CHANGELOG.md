@@ -12,6 +12,7 @@ Venues keep the position of their marker: find an address with a button, or clic
 - Database fields at the venue for a map picture, position and zoom level.
 - Button "Find address" in the backend and a marker set by clicking into the map; the venue keeps the position.
 - Options to switch the address search off or point it to another service.
+- Button "Use as map picture": the venue keeps a picture of the map under `images/dinkycal/maps`; it is removed with the venue.
 
 ### Changed
 

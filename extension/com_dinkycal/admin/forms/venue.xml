@@ -35,6 +35,8 @@
         <field name="lat" type="hidden" />
         <field name="lon" type="hidden" />
         <field name="map_zoom" type="hidden" />
+        <!-- A new picture of the map as a data URL (venue-form.js); VenueModel stores it as a file. -->
+        <field name="map_picture" type="hidden" filter="raw" />
 
         <field
             name="description"

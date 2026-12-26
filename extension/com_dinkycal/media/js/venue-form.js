@@ -26,6 +26,8 @@
         mapEl.id = 'dinkycal-admin-venue-form-map';
         mapEl.className = 'dinkycal-event-map mt-2';
         mapEl.style.height = '300px';
+        // The size of the picture taken from it.
+        mapEl.style.maxWidth = '600px';
         controls.appendChild(mapEl);
 
         const fields = {
@@ -33,7 +35,36 @@
             lon: document.getElementById('jform_lon'),
             zoom: document.getElementById('jform_map_zoom')
         };
-        const map = window.DinkycalAddressMap.init(address, mapEl, {fields: fields});
+        const hidden = document.getElementById('jform_map_picture');
+        const text = function (key, fallback) {
+            return Joomla.Text._('COM_DINKYCAL_MAP_' + key, fallback);
+        };
+        const take = document.createElement('button');
+        take.type = 'button';
+        take.className = 'btn btn-secondary btn-sm mt-2';
+        take.textContent = text('TAKE_PICTURE', 'Use as map picture');
+        const note = document.createElement('div');
+        note.className = 'form-text';
+        note.setAttribute('role', 'status');
+        controls.append(take, note);
+
+        const map = window.DinkycalAddressMap.init(address, mapEl, {
+            fields: fields,
+            onMove: function () {
+                if (hidden.value !== '') {
+                    hidden.value = '';
+                    note.textContent = text('PICTURE_OUTDATED', 'The marker has moved: take the picture again.');
+                }
+            }
+        });
+
+        take.addEventListener('click', function () {
+            const picture = map.picture();
+            hidden.value = picture || '';
+            note.textContent = picture
+                ? text('PICTURE_TAKEN', 'Picture taken. It is stored when you save.')
+                : text('PICTURE_NEEDS_MARKER', 'Set the marker inside the visible map and wait until the map has loaded.');
+        });
 
         if (fields.lat.value !== '' && fields.lon.value !== '') {
             map.show({lat: fields.lat.value, lon: fields.lon.value, map_zoom: fields.zoom.value});

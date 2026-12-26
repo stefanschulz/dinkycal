@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 
 /** @var HtmlView $this */
 
@@ -27,6 +28,10 @@ $wa->registerAndUseScript(
 Text::script('COM_DINKYCAL_MAP_NO_ADDRESS');
 Text::script('COM_DINKYCAL_MAP_ADDRESS_NOT_FOUND');
 Text::script('COM_DINKYCAL_MAP_LOAD_ERROR');
+Text::script('COM_DINKYCAL_MAP_TAKE_PICTURE');
+Text::script('COM_DINKYCAL_MAP_PICTURE_TAKEN');
+Text::script('COM_DINKYCAL_MAP_PICTURE_NEEDS_MARKER');
+Text::script('COM_DINKYCAL_MAP_PICTURE_OUTDATED');
 Text::script('COM_DINKYCAL_MAP_SEARCH');
 Text::script('COM_DINKYCAL_MAP_CLICK_HINT');
 Text::script('COM_DINKYCAL_MAP_ADDRESS_CHANGED');
@@ -53,6 +58,16 @@ $this->getDocument()->addScriptOptions('com_dinkycal.geocoder', ['url' => Geocod
                 <?php echo $this->form->renderField('lat'); ?>
                 <?php echo $this->form->renderField('lon'); ?>
                 <?php echo $this->form->renderField('map_zoom'); ?>
+                <?php echo $this->form->renderField('map_picture'); ?>
+                <?php $picture = (string) ($this->item->map_image ?? ''); ?>
+                <?php if ($picture !== '' && is_file(JPATH_ROOT . '/' . $picture)) : ?>
+                    <div class="control-group">
+                        <div class="control-label"><?php echo Text::_('COM_DINKYCAL_VENUE_MAP_PICTURE'); ?></div>
+                        <div class="controls">
+                            <img id="dinkycal-map-picture" src="<?php echo $this->escape(Uri::root(true) . '/' . $picture); ?>" alt="" class="img-fluid border">
+                        </div>
+                    </div>
+                <?php endif; ?>
                 <?php echo $this->form->renderField('description'); ?>
             </div>
             <div class="col-lg-3">
