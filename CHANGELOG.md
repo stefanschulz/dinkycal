@@ -15,6 +15,7 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 - Fixed: the place name from OpenStreetMap shown in the map popup of the backend is displayed as text, never as HTML.
 - Fixed: running the iCagenda migration again after deleting something it had created brings it back instead of failing with "Duplicate entry".
 - Fixed: events can be added to a tour that came from an import file.
+- Fixed: events of a deleted category are now left without a category instead of pointing to one that no longer exists; the confirmation says so and the message names the number.
 
 ## 1.7.4 - 2026-11-18
 

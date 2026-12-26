@@ -19,6 +19,11 @@ class HtmlView extends AbstractListView
         return $model;
     }
 
+    protected function getDeleteConfirmKey(): string
+    {
+        return 'COM_DINKYCAL_CATEGORIES_CONFIRM_DELETE';
+    }
+
     protected function getManagerTitleKey(): string
     {
         return 'COM_DINKYCAL_MANAGER_CATEGORIES';
