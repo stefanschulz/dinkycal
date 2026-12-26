@@ -84,7 +84,15 @@ class EventModel extends AdminModel
 
     public function save($data)
     {
-        if ((int) ($data['published'] ?? 0) === 1 && empty($data['category_id'])) {
+        // Without "Edit State" the status is not part of the request: the stored one counts.
+        $published = $data['published'] ?? null;
+
+        if ($published === null) {
+            $stored    = (int) ($data['id'] ?? 0) > 0 ? $this->getItem((int) $data['id']) : null;
+            $published = $stored->published ?? 0;
+        }
+
+        if ((int) $published === 1 && empty($data['category_id'])) {
             throw new \UnexpectedValueException(Text::_('COM_DINKYCAL_WARNING_CATEGORY_REQUIRED'));
         }
 
@@ -132,6 +140,7 @@ class EventModel extends AdminModel
             $db,
             $values,
             Factory::getApplication()->getIdentity()->authorise('core.create', 'com_dinkycal'),
+            Factory::getApplication()->getIdentity()->authorise('core.edit.state', 'com_dinkycal'),
             fn () => $this->getTable('Tag')
         );
 

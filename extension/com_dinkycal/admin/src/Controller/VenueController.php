@@ -60,7 +60,7 @@ class VenueController extends FormController
         $table = $this->getModel('Venue', '', [])->getTable();
 
         if (
-            !$table->bind(['title' => $title, 'address' => $address, 'description' => '', 'published' => 1])
+            !$table->bind(['title' => $title, 'address' => $address, 'description' => '', 'published' => $this->app->getIdentity()->authorise('core.edit.state', 'com_dinkycal') ? 1 : 0])
             || !$table->check()
             || !$table->store()
         ) {

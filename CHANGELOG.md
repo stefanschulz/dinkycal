@@ -10,6 +10,7 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 - Fixed: saving an event no longer drops its venue or category when that entry has been unpublished (or trashed) in the meantime.
 - Fixed: removing the only tag of an event now takes effect on save.
 - Fixed: the event list on the website no longer remembers page, search or time range between visits of one visitor; an address shows what it says, at most 100 events per page.
+- Fixed: without the permission "Edit State", the status can no longer be changed through the edit forms; new events, categories, venues and tags then start unpublished.
 
 ## 1.7.4 - 2026-11-18
 

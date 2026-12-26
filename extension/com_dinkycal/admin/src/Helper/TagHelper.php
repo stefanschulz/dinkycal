@@ -198,7 +198,7 @@ final class TagHelper
      *
      * @return array{ids: int[], created: int, skipped: int}
      */
-    public static function resolve(DatabaseInterface $db, array $values, bool $mayCreate, callable $newTable): array
+    public static function resolve(DatabaseInterface $db, array $values, bool $mayCreate, bool $mayPublish, callable $newTable): array
     {
         $ids     = [];
         $created = 0;
@@ -226,7 +226,7 @@ final class TagHelper
                 if ($id === 0 && $mayCreate) {
                     $table = $newTable();
 
-                    $table->bind(['title' => $title, 'alias' => $alias, 'description' => '', 'published' => 1]);
+                    $table->bind(['title' => $title, 'alias' => $alias, 'description' => '', 'published' => $mayPublish ? 1 : 0]);
 
                     try {
                         if ($table->check() && $table->store()) {

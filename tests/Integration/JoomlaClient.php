@@ -65,6 +65,12 @@ final class JoomlaClient
         }
     }
 
+    /** Posts a JSON body, as Joomla's own scripts do for some endpoints. */
+    public function postJson(string $path, array $data): Response
+    {
+        return $this->request($this->url($path), (string) json_encode($data), ['Content-Type: application/json']);
+    }
+
     /** Logs in to the administrator; returns the response of the login. */
     public function loginAsAdmin(string $username, string $password): Response
     {
@@ -148,7 +154,7 @@ final class JoomlaClient
         return implode('&', array_map(static fn (array $p): string => rawurlencode($p[0]) . '=' . rawurlencode($p[1]), $pairs));
     }
 
-    private function request(string $url, string|array|null $body): Response
+    private function request(string $url, string|array|null $body, array $headers = []): Response
     {
         $curl = curl_init($url);
 
@@ -160,6 +166,7 @@ final class JoomlaClient
             CURLOPT_COOKIEJAR      => $this->cookieFile,
             CURLOPT_TIMEOUT        => 120,
             CURLOPT_USERAGENT      => 'DinkyCal-IntegrationTest',
+            CURLOPT_HTTPHEADER     => $headers,
         ]);
 
         if ($body !== null) {

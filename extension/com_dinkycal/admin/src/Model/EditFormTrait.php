@@ -29,7 +29,31 @@ trait EditFormTrait
             return false;
         }
 
+        // Without "Edit State" the status cannot be chosen: the field is locked and whatever a request sends for it
+        // is dropped (as core does for articles). A new item starts unpublished.
+        if (!$this->mayEditState()) {
+            $form->setFieldAttribute('published', 'disabled', 'true');
+            $form->setFieldAttribute('published', 'filter', 'unset');
+
+            if (!((int) ($data['id'] ?? 0) ?: (int) $this->getState($name . '.id'))) {
+                $form->setValue('published', null, 0);
+            }
+        }
+
         return $form;
+    }
+
+    protected function prepareTable($table)
+    {
+        // The tables' own default would publish some new items (tags).
+        if (empty($table->id) && !$this->mayEditState()) {
+            $table->published = 0;
+        }
+    }
+
+    private function mayEditState(): bool
+    {
+        return $this->getCurrentUser()->authorise('core.edit.state', 'com_dinkycal');
     }
 
     protected function loadFormData()
