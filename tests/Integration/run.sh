@@ -55,6 +55,10 @@ docker exec "$container" sh -c "printf 'display_errors=1\nerror_reporting=E_ALL\
 docker exec "$container" sed -i "s/public \$error_reporting = '[a-z]*';/public \$error_reporting = 'maximum';/" /var/www/html/configuration.php
 docker exec "$container" chown -R www-data:www-data /var/www/html
 
+# iCagenda's tables, as far as the migration reads them.
+prefix="$(docker exec "$container" php -r 'require "/var/www/html/configuration.php"; echo (new JConfig)->dbprefix;')"
+sed "s/#__/${prefix}/g" tests/Integration/fixtures/icagenda.sql | "${COMPOSE[@]}" exec -T db mariadb -uroot -proot joomla
+
 since="$(date -u +%Y-%m-%dT%H:%M:%S)"
 vendor/bin/phpunit --testsuite Integration
 

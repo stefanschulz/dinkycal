@@ -124,6 +124,19 @@ final class IcagendaImporter
     {
         $source = IcagendaPlanner::SOURCE;
 
+        // What was imported before may have been deleted since: the old entry gives way to the new record.
+        $this->db->setQuery(
+            $this->db->createQuery()
+                ->delete($this->db->quoteName('#__dinkycal_migration_map'))
+                ->where($this->db->quoteName('source') . ' = :source')
+                ->where($this->db->quoteName('source_type') . ' = :type')
+                ->where($this->db->quoteName('source_key') . ' = :key')
+                ->bind(':source', $source)
+                ->bind(':type', $type)
+                ->bind(':key', $key)
+        );
+        $this->db->execute();
+
         $this->db->setQuery(
             $this->db->createQuery()
                 ->insert($this->db->quoteName('#__dinkycal_migration_map'))
