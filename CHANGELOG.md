@@ -3,6 +3,14 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.8.3 - 2026-12-26
+
+Removes a stray blank before the comma between date and time.
+
+### Fixed
+
+- Event page, event list and module write date and time without template whitespace in between.
+
 ## 1.8.2 - 2026-12-26
 
 Fixes the text and link below the map picture being cut off in some templates. New map pictures are larger and show more of the surroundings; take a picture again to get the new size.

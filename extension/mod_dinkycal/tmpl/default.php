@@ -61,14 +61,19 @@ if ($app instanceof CMSWebApplicationInterface) {
             <?php endif; ?>
             <?php if ($showDate) : ?>
                 <div class="dinkycal-event-date">
-                    <?php // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants. ?>
-                    <?php echo HTMLHelper::_('date', $item->date_from, $dateFormat, false); ?>
-                    <?php if ($item->date_to && $item->date_to !== $item->date_from) : ?>
-                        &ndash; <?php echo HTMLHelper::_('date', $item->date_to, $dateFormat, false); ?>
-                    <?php endif; ?>
-                    <?php if ($item->time_from) : ?>
-                        , <?php echo substr($item->time_from, 0, 5); ?><?php echo $item->time_to ? '-' . substr($item->time_to, 0, 5) : ''; ?>
-                    <?php endif; ?>
+                    <?php
+                    // $tz=false: date_from/date_to are calendar dates without a time component, not UTC instants.
+                    // Written in one piece: template whitespace would end up as a blank before the comma.
+                    echo HTMLHelper::_('date', $item->date_from, $dateFormat, false);
+
+                    if ($item->date_to && $item->date_to !== $item->date_from) {
+                        echo ' &ndash; ' . HTMLHelper::_('date', $item->date_to, $dateFormat, false);
+                    }
+
+                    if ($item->time_from) {
+                        echo ', ' . substr($item->time_from, 0, 5) . ($item->time_to ? '-' . substr($item->time_to, 0, 5) : '');
+                    }
+                    ?>
                 </div>
             <?php endif; ?>
             <div class="dinkycal-event-title">
