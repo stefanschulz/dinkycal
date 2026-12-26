@@ -187,6 +187,11 @@ class EventsModel extends ListModel
             if ($orderCol === 'a.tour') {
                 $query->order($db->quoteName('a.date_from') . ' ASC');
             }
+
+            // Ties (same status, title or date) need a fixed order too, or the pages repeat and lose events.
+            if ($orderCol !== 'a.id') {
+                $query->order($db->quoteName('a.id') . ' ' . $db->escape($orderDirn));
+            }
         }
 
         return $query;

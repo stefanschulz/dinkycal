@@ -213,8 +213,9 @@ class EventsModel extends ListModel
         }
 
         // The archive reads naturally most-recent-first; the upcoming list stays
-        // soonest-first.
-        $query->order($db->quoteName('a.date_from') . ($isPast ? ' DESC, ' : ' ASC, ') . $db->quoteName('a.time_from') . ($isPast ? ' DESC' : ' ASC'));
+        // soonest-first. The id decides ties, so that paging neither repeats nor loses an event.
+        $direction = $isPast ? ' DESC' : ' ASC';
+        $query->order($db->quoteName('a.date_from') . $direction . ', ' . $db->quoteName('a.time_from') . $direction . ', ' . $db->quoteName('a.id') . $direction);
 
         return $query;
     }
