@@ -29,7 +29,9 @@ Photon und eine Einstellung zum Laden der Karte werden nicht gebraucht.
 
 ## Schritte (je ein Commit, erst ein fehlschlagender Test; JavaScript im Browser prüfen)
 
-1. **Vorab-Test in der Dev-Instanz:** Darf der Browser die OSM-Kacheln in ein Bild übernehmen (CORS)? Wenn nicht, neu entscheiden.
+1. **Vorab-Test (erledigt, 2026-12-26):** Der Browser darf die OSM-Kacheln in ein Bild übernehmen. In der Dev-Instanz (eingebauter
+   Chromium) wurden 6 Kacheln mit `crossOrigin: 'anonymous'` geladen und als JPEG (600 × 300, rund 58 KB) exportiert. Die Kachelebene
+   braucht diese Option von Anfang an; aus ohne sie geladenen Kacheln lässt sich nichts exportieren.
 2. **Datenbank:** Kartenbild, `lat`, `lon`, Zoom an den Orten; `install.mysql.sql` und Update-Skript.
 3. **Backend:** `address-map.js` auf den Suchknopf und den Marker-Klick umbauen; Option für die Dienst-Adresse (leer = aus).
 4. **Bild übernehmen:** Upload mit Token, Rechten und Prüfung von Typ und Größe; altes Bild ersetzen.
