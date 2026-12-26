@@ -20,6 +20,7 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 - Added: the event list in the backend can be filtered for events without a category.
 - Fixed: the redirect report of the iCagenda migration counts the old events whose address already shows another event, instead of always reporting 0.
 - Fixed: events with the same date and time now have a fixed order, so paging through a list neither repeats nor skips one.
+- Removed: the permission "Edit Own", which never had any effect, is no longer offered.
 
 ## 1.7.4 - 2026-11-18
 

@@ -36,7 +36,7 @@ Pfade: `ADMIN` = `extension/com_dinkycal/admin`, `SITE` = `extension/com_dinkyca
 | [x] | 12 | niedrig | Kategorie-Pflicht lückenhaft, Fehlerseite 500 | nachgestellt |
 | [x] | 13 | niedrig | Zählung „shadowed“ immer 0 | gelesen |
 | [x] | 14 | niedrig | Sortierung ohne eindeutiges letztes Kriterium | gelesen |
-| [ ] | 15 | niedrig | `core.edit.own` ohne Wirkung | gelesen |
+| [x] | 15 | niedrig | `core.edit.own` ohne Wirkung | gelesen |
 
 ## Hoch
 
