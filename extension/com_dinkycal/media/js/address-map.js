@@ -93,7 +93,11 @@
             }
 
             if (label) {
-                marker.bindPopup(label);
+                // The label is OpenStreetMap data anyone can edit, and Leaflet inserts a string as HTML:
+                // hand it an element with the text instead.
+                const popup = document.createElement('div');
+                popup.textContent = label;
+                marker.bindPopup(popup);
             }
         }
 

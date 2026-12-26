@@ -12,6 +12,7 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 - Fixed: the event list on the website no longer remembers page, search or time range between visits of one visitor; an address shows what it says, at most 100 events per page.
 - Fixed: without the permission "Edit State", the status can no longer be changed through the edit forms; new events, categories, venues and tags then start unpublished.
 - Fixed: a tag link now leads to a list of the same time range as the event it belongs to (upcoming or archive), whatever the order of the menu items.
+- Fixed: the place name from OpenStreetMap shown in the map popup of the backend is displayed as text, never as HTML.
 
 ## 1.7.4 - 2026-11-18
 

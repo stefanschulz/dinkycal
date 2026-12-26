@@ -141,7 +141,7 @@ Im Review geprüft und **bewusst so gelassen** (nicht erneut als Mangel melden):
 der `ListModel`-Klassen, die durchgängige `bind`/`ParameterType`-Nutzung, die Basisklassen `AbstractSimpleTable`/
 `AbstractListView`/`AbstractItemFormView`/`ListFilterTrait` (nicht weiter eindampfen), die an zwei Stellen
 dokumentierte Venue-Fallback-Logik (das Finder-Plugin kann die Modelle nicht wiederverwenden), die
-`a.*`-Selects in den Modellen und das Frontend-JS (keine unsicheren DOM-Schreibzugriffe, CSRF bei AJAX,
+`a.*`-Selects in den Modellen und das Frontend-JS (keine unsicheren DOM-Schreibzugriffe – eine Ausnahme im Karten-Popup des Backends fand die Prüfung von 1.7.4, behoben –, CSRF bei AJAX,
 sinnvolle Trennung von `event-map.js`/`address-map.js`).
 
 ## Offene Punkte für spätere Entscheidung
