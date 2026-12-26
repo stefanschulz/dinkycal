@@ -33,7 +33,7 @@ Pfade: `ADMIN` = `extension/com_dinkycal/admin`, `SITE` = `extension/com_dinkyca
 | [x] | 9 | mittel | iCagenda-Migration scheitert nach dem Löschen | nachgestellt |
 | [x] | 10 | mittel | Importierte Touren sind nicht erweiterbar | nachgestellt |
 | [x] | 11 | mittel | Gelöschte Kategorie hinterlässt tote Verweise | nachgestellt |
-| [ ] | 12 | niedrig | Kategorie-Pflicht lückenhaft, Fehlerseite 500 | nachgestellt |
+| [x] | 12 | niedrig | Kategorie-Pflicht lückenhaft, Fehlerseite 500 | nachgestellt |
 | [ ] | 13 | niedrig | Zählung „shadowed“ immer 0 | gelesen |
 | [ ] | 14 | niedrig | Sortierung ohne eindeutiges letztes Kriterium | gelesen |
 | [ ] | 15 | niedrig | `core.edit.own` ohne Wirkung | gelesen |

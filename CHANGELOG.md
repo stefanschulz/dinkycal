@@ -16,6 +16,7 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 - Fixed: running the iCagenda migration again after deleting something it had created brings it back instead of failing with "Duplicate entry".
 - Fixed: events can be added to a tour that came from an import file.
 - Fixed: events of a deleted category are now left without a category instead of pointing to one that no longer exists; the confirmation says so and the message names the number.
+- Fixed: publishing from the list leaves out events without a category and says so; saving a published event without one shows a message instead of an error page.
 
 ## 1.7.4 - 2026-11-18
 

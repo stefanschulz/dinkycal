@@ -82,6 +82,36 @@ class EventModel extends AdminModel
         return $deleted;
     }
 
+    /** Publishing from the list leaves out the events that have no category, and says how many. */
+    public function publish(&$pks, $value = 1)
+    {
+        $pks = array_values(array_filter(array_map('intval', (array) $pks)));
+
+        if ((int) $value === 1 && $pks !== []) {
+            $db = $this->getDatabase();
+            $db->setQuery(
+                $db->createQuery()
+                    ->select($db->quoteName('id'))
+                    ->from($db->quoteName('#__dinkycal_events'))
+                    ->whereIn($db->quoteName('id'), $pks)
+                    ->where($db->quoteName('category_id') . ' IS NULL')
+            );
+            $without = array_map('intval', $db->loadColumn() ?: []);
+
+            if ($without !== []) {
+                // By reference: the controller's "n items published" counts what is left.
+                $pks = array_values(array_diff($pks, $without));
+                Factory::getApplication()->enqueueMessage(Text::plural('COM_DINKYCAL_EVENTS_NOT_PUBLISHED_WITHOUT_CATEGORY', \count($without)), 'warning');
+
+                if ($pks === []) {
+                    return true;
+                }
+            }
+        }
+
+        return parent::publish($pks, $value);
+    }
+
     public function save($data)
     {
         // Without "Edit State" the status is not part of the request: the stored one counts.
@@ -93,7 +123,11 @@ class EventModel extends AdminModel
         }
 
         if ((int) $published === 1 && empty($data['category_id'])) {
-            throw new \UnexpectedValueException(Text::_('COM_DINKYCAL_WARNING_CATEGORY_REQUIRED'));
+            // setError() is deprecated, but it is how FormController::save() learns why: it keeps the input
+            // and shows the form again, where an exception ends in an error page.
+            $this->setError(Text::_('COM_DINKYCAL_WARNING_CATEGORY_REQUIRED'));
+
+            return false;
         }
 
         // "Leave the tour" and "Add to a tour" are form-only fields (there are no columns of these names).
