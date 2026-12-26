@@ -137,6 +137,19 @@ final class ArchiveReader
         return hash_final($hash);
     }
 
+    /** The bytes of a venue's map picture in the archive, or null when there is none that may be read. */
+    public function mapPicture(string $entry): ?string
+    {
+        if ($this->zip === null || preg_match('#^' . Exporter::MAP_FOLDER . 'venue-\d+-[0-9a-f]{8}\.jpg$#D', $entry) !== 1) {
+            return null;
+        }
+
+        // One byte more than allowed, so that a larger file is refused by the check of the picture.
+        $bytes = $this->zip->getFromName($entry, 1048577);
+
+        return $bytes === false ? null : $bytes;
+    }
+
     private function readZip(): string
     {
         if (!class_exists(\ZipArchive::class)) {

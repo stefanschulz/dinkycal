@@ -430,7 +430,8 @@ Am Ort (Komponenten → DinkyCal → Veranstaltungsorte):
 
 Das Bild liegt unter `images/dinkycal/maps/`. Ein neues ersetzt das alte, mit dem Ort wird es gelöscht. Beim Zusammenführen
 behält der bleibende Ort sein Bild. Eine Deinstallation lässt die Bilder liegen. Es ist so groß wie die Karte im Formular
-(höchstens 800 × 450). Positionen und Bilder sind nicht Teil von Export und Import.
+(höchstens 800 × 450). Export und Import nehmen die Position mit, das Bild nur in einem ZIP mit Bildern. Übernommen wird beides
+für neu angelegte Orte; vorhandene ändert der Import nicht.
 
 **Auf der Website** zeigt die Terminseite das Bild mit „© OpenStreetMap“; Bild und Link führen zur Stelle des Markers auf
 openstreetmap.org. Ohne Bild oder bei freier Adresse erscheint nur der Link. Nach dem Update von einer Version vor 1.8.0 gibt es

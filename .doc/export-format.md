@@ -63,6 +63,10 @@ wo angegeben. Zeichenketten sind UTF-8.
 `id`, `title` (≤ 255, Pflicht), `alias`, `address` (≤ 255, Freitext, wie ihn eine Karte/Geokodierung versteht), `description` (HTML, nur intern),
 `published`, `ordering`, `created`, `modified` wie bei der Kategorie. Gleicher Name **und** gleiche Adresse = derselbe Ort (wird beim Import wiederverwendet).
 
+Optional (J! ab 1.8.3), `format_version` bleibt 1: `lat`, `lon` (Zahlen, Grad; beide oder keine, sonst `null`), `map_zoom` (0–19 oder
+`null`) und `map_image` (nur im ZIP: Eintrag `maps/venue-<ID>-<8 Hex>.jpg`, JPEG bis 1 MB und 1600 px Kantenlänge). J! übernimmt sie nur
+für neu angelegte Orte; die Kartenbilder stehen bewusst nicht in `media[]`. Ein Leser ohne diese Felder ignoriert sie.
+
 ### Tag (`tags[]`)
 
 | Feld | Typ | Hinweis |

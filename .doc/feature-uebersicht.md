@@ -55,7 +55,7 @@ keine Prüfung des WP-Codes. **✔** vorhanden, **–** nicht vorhanden, **◐**
 | Kalenderdatei (.ics) aus dem Backend (kommend/alle, nach Kategorie), nicht importierbar | ✔ | ✔ (als Feed) |
 | Migration aus iCagenda inkl. 301-Weiterleitungen alter Adressen | ✔ | ◐ (Konverter Alt-Termine; Weiterleitungen als Option) |
 | Tags im Format (`tags[]`, `events[].tag_ids`) | ✔ ab 1.7.0 | ✔ ab 0.11.0 |
-| Position und Kartenbild eines Ortes im Format | **–** (bleiben beim Export zurück) | nicht geprüft |
+| Position und Kartenbild eines Ortes im Format | ✔ (ab 1.8.3; Bild nur im ZIP mit Bildern) | **–** (ignoriert die Felder) |
 
 ## 3. Verhalten, das für das Format zählt
 

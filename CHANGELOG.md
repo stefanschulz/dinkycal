@@ -5,7 +5,11 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 
 ## 1.8.3 - 2026-12-26
 
-Removes a stray blank before the comma between date and time.
+Export and import now take the position and map picture of venues along. Also removes a stray blank before the comma between date and time.
+
+### Added
+
+- Venues in the export carry position, zoom level and, in a ZIP with images, the map picture; importing restores them for new venues.
 
 ### Fixed
 

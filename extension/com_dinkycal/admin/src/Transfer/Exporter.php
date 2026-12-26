@@ -24,6 +24,7 @@ final class Exporter
     public const JSON_NAME = 'dinkycal.json';
 
     public const MEDIA_FOLDER = 'media/';
+    public const MAP_FOLDER = 'maps/';
 
     public function __construct(
         private readonly DatabaseInterface $db,
@@ -100,6 +101,7 @@ final class Exporter
 
         $data      = $this->buildData();
         $inventory = $withImages ? $this->inventory() : null;
+        $maps      = $this->mapPictures($data['venues'], $withImages);
 
         if ($inventory !== null) {
             $data['media']         = [];
@@ -124,7 +126,7 @@ final class Exporter
                 throw new \RuntimeException('The file ' . $targetPath . ' could not be written.');
             }
         } else {
-            $this->writeZip($targetPath, $json, $inventory['files']);
+            $this->writeZip($targetPath, $json, $inventory['files'], $maps);
         }
 
         return [
@@ -150,7 +152,7 @@ final class Exporter
             'component_version' => $this->componentVersion,
             'exported_at'       => gmdate('Y-m-d\TH:i:s\Z'),
             'categories'        => $this->fetch('#__dinkycal_categories', ['id', 'title', 'alias', 'description', 'published', 'ordering', 'created', 'modified'], ['id', 'published', 'ordering']),
-            'venues'            => $this->fetch('#__dinkycal_venues', ['id', 'title', 'alias', 'address', 'description', 'published', 'ordering', 'created', 'modified'], ['id', 'published', 'ordering']),
+            'venues'            => $this->fetch('#__dinkycal_venues', ['id', 'title', 'alias', 'address', 'description', 'published', 'ordering', 'created', 'modified', 'lat', 'lon', 'map_zoom', 'map_image'], ['id', 'published', 'ordering', 'map_zoom']),
             // Every tag that is not in the trash, used or not - a backup or a move keeps the whole stock.
             // The status of a tag does not travel (the format has none): imported tags are published.
             'tags'              => $this->fetch('#__dinkycal_tags', ['id', 'title', 'alias', 'description'], ['id'], 'alias', 'published <> -2'),
@@ -164,6 +166,36 @@ final class Exporter
                 ['id', 'category_id', 'venue_id', 'published', 'ordering']
             )),
         ];
+    }
+
+    /**
+     * Position and map picture of the venues. The picture is named after its place in the archive ("maps/...", next to
+     * the event images, so that a reader without this field ignores it) and left out when no archive is written.
+     *
+     * @param list<array<string, mixed>> $venues changed in place
+     *
+     * @return array<string, string> entry in the archive => file
+     */
+    private function mapPictures(array &$venues, bool $withImages): array
+    {
+        $files = [];
+
+        foreach ($venues as &$venue) {
+            foreach (['lat', 'lon'] as $key) {
+                $venue[$key] = $venue[$key] === null ? null : (float) $venue[$key];
+            }
+
+            $path = (string) $venue['map_image'];
+            unset($venue['map_image']);
+
+            if ($withImages && preg_match('#^images/dinkycal/maps/(venue-\d+-[0-9a-f]{8}\.jpg)$#D', $path, $match) === 1
+                && is_file($this->rootPath . '/' . $path)) {
+                $venue['map_image']                              = self::MAP_FOLDER . $match[1];
+                $files[self::MAP_FOLDER . $match[1]] = $this->rootPath . '/' . $path;
+            }
+        }
+
+        return $files;
     }
 
     /**
@@ -241,8 +273,9 @@ final class Exporter
 
     /**
      * @param array<string, array{abs: string, size: int}> $files
+     * @param array<string, string>                       $maps  entry in the archive => file
      */
-    private function writeZip(string $targetPath, string $json, array $files): void
+    private function writeZip(string $targetPath, string $json, array $files, array $maps): void
     {
         $zip = new \ZipArchive();
 
@@ -257,6 +290,11 @@ final class Exporter
 
             $zip->addFile($file['abs'], $entry);
             // Photos are compressed already; deflating them again only burns CPU.
+            $zip->setCompressionName($entry, \ZipArchive::CM_STORE);
+        }
+
+        foreach ($maps as $entry => $file) {
+            $zip->addFile($file, $entry);
             $zip->setCompressionName($entry, \ZipArchive::CM_STORE);
         }
 

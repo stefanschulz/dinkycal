@@ -5,6 +5,7 @@ namespace Dinkycal\Component\Dinkycal\Administrator\Transfer;
 defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Administrator\Helper\TagHelper;
+use Dinkycal\Component\Dinkycal\Administrator\Helper\MapPictureHelper;
 use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
@@ -75,7 +76,7 @@ final class Importer
         $this->media = [];
 
         $categoryIds = $this->importCategories($data['categories'], $dryRun, $result);
-        $venueIds    = $this->importVenues($data['venues'], $dryRun, $result);
+        $venueIds    = $this->importVenues($data['venues'], $archive, $dryRun, $result);
         $tagIds      = $this->importTags(\is_array($data['tags'] ?? null) ? $data['tags'] : [], $dryRun, $result);
         $known       = $this->loadEventKeys();
 
@@ -176,7 +177,7 @@ final class Importer
      *
      * @return array<int, int> export id => local id (negative in a dry run for new records)
      */
-    private function importVenues(array $rows, bool $dryRun, array &$result): array
+    private function importVenues(array $rows, ArchiveReader $archive, bool $dryRun, array &$result): array
     {
         $this->db->setQuery(
             $this->db->createQuery()
@@ -233,9 +234,10 @@ final class Importer
                     'description' => ComponentHelper::filterText((string) ($row['description'] ?? '')),
                     'published'   => $this->state($row['published'] ?? 0),
                     'ordering'    => (int) ($row['ordering'] ?? 0),
-                ]);
+                ] + $this->position($row));
                 $this->store($table);
                 $ids[$exportId] = $byName[$key] = (int) $table->id;
+                $this->restoreMapPicture($archive, (string) ($row['map_image'] ?? ''), $table, $result);
             } catch (\Throwable $e) {
                 --$result['venues_created'];
                 $result['errors'][] = ['id' => $exportId, 'title' => $title, 'detail' => $e->getMessage()];
@@ -659,6 +661,48 @@ final class Importer
         $real = realpath(\dirname($path));
 
         return $real !== false && ($real === $directory || str_starts_with($real . DIRECTORY_SEPARATOR, $directory . DIRECTORY_SEPARATOR));
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     *
+     * @return array{lat?: float, lon?: float, map_zoom?: int|null} empty unless the row has a position that is one
+     */
+    private function position(array $row): array
+    {
+        $lat  = $row['lat'] ?? null;
+        $lon  = $row['lon'] ?? null;
+        $zoom = $row['map_zoom'] ?? null;
+
+        if (!is_numeric($lat) || !is_numeric($lon) || abs((float) $lat) > 90 || abs((float) $lon) > 180) {
+            return [];
+        }
+
+        return [
+            'lat'      => (float) $lat,
+            'lon'      => (float) $lon,
+            'map_zoom' => is_numeric($zoom) && $zoom >= 0 && $zoom <= 19 ? (int) $zoom : null,
+        ];
+    }
+
+    /** Only for a venue the import has just created: an existing one is never changed. */
+    private function restoreMapPicture(ArchiveReader $archive, string $entry, object $table, array &$result): void
+    {
+        if ($entry === '' || !$archive->hasImages()) {
+            return;
+        }
+
+        $bytes   = $archive->mapPicture($entry);
+        $picture = $bytes === null ? null : MapPictureHelper::decode('data:image/jpeg;base64,' . base64_encode($bytes));
+
+        if ($picture === null) {
+            $this->warn($result, 'map_picture', (int) $table->id, (string) $table->title, $entry);
+
+            return;
+        }
+
+        $table->map_image = MapPictureHelper::store((int) $table->id, $picture);
+        $this->store($table);
     }
 
     private function venueKey(string $title, string $address): string
