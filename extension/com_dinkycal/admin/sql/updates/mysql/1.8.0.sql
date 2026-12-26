@@ -1,0 +1,5 @@
+ALTER TABLE `#__dinkycal_venues`
+    ADD COLUMN `map_image` VARCHAR(255) NOT NULL DEFAULT '',
+    ADD COLUMN `lat` DECIMAL(9,6) NULL,
+    ADD COLUMN `lon` DECIMAL(9,6) NULL,
+    ADD COLUMN `map_zoom` TINYINT UNSIGNED NULL;

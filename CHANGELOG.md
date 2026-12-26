@@ -3,6 +3,14 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.8.0 - 2026-12-26
+
+Prepares venues for a stored map picture. Nothing changes in use yet.
+
+### Added
+
+- Database fields at the venue for a map picture, position and zoom level.
+
 ## 1.7.5 - 2026-12-26
 
 Closes security holes in the backend, so please update. Fixes problems with events, categories, tags, lists and the iCagenda migration. The address field no longer suggests places as you type; the map follows when you leave it.
