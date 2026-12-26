@@ -8,6 +8,7 @@ use Dinkycal\Component\Dinkycal\Administrator\Helper\TagHelper;
 use Dinkycal\Component\Dinkycal\Administrator\Helper\TourHelper;
 use Joomla\CMS\Event\Finder\AfterSaveEvent as FinderAfterSaveEvent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -15,7 +16,9 @@ use Joomla\Database\ParameterType;
 
 class EventModel extends AdminModel
 {
-    use EditFormTrait;
+    use EditFormTrait {
+        getForm as private loadEditForm;
+    }
 
     // AdminModel defaults $batch_copymove to 'category_id' too, for its own core-#__categories
     // copy/move mechanism (expects a "catid" column). Disabling it here is what lets the plain
@@ -29,6 +32,28 @@ class EventModel extends AdminModel
         'tags_add'    => 'batchTagsAdd',
         'tags_remove' => 'batchTagsRemove',
     ];
+
+    /**
+     * The venue and category lists offer published entries only - plus the ones the saved event already uses.
+     * Without them the field would fall back to "none" and the next save would drop the assignment.
+     */
+    public function getForm($data = [], $loadData = true): Form|bool
+    {
+        $form = $this->loadEditForm($data, $loadData);
+        $id   = (int) ($data['id'] ?? 0) ?: (int) $this->getState($this->getName() . '.id');
+
+        if ($form && $id > 0) {
+            foreach (['venue_id', 'category_id'] as $field) {
+                $form->setFieldAttribute(
+                    $field,
+                    'sql_where',
+                    'published = 1 OR id = (SELECT ' . $field . ' FROM #__dinkycal_events WHERE id = ' . $id . ')'
+                );
+            }
+        }
+
+        return $form;
+    }
 
     /** The tags of the event, for the form (a form-only field: there is no column of this name). */
     public function getItem($pk = null)

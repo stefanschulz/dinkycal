@@ -37,7 +37,8 @@ class HtmlView extends AbstractItemFormView
         $query = $db->createQuery()
             ->select([$db->quoteName('id'), $db->quoteName('address')])
             ->from($db->quoteName('#__dinkycal_venues'))
-            ->where($db->quoteName('published') . ' = 1');
+            // Plus the event's own venue, published or not: its map needs the address too.
+            ->where('(' . $db->quoteName('published') . ' = 1 OR ' . $db->quoteName('id') . ' = ' . (int) ($this->item->venue_id ?? 0) . ')');
         $db->setQuery($query);
 
         return $db->loadAssocList('id', 'address');
