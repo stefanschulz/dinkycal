@@ -1,6 +1,6 @@
 # Plan 1.8.0: Kartenbild statt eingebetteter Karte
 
-Behebt Fund 6 und 7 aus `pruefbericht-1.7.4.md`. Stand: umgesetzt für 1.8.0. Das Austauschformat bleibt darin unverändert.
+Behebt zwei Funde der Prüfung von 1.7.4: die Adresssuche gegen die Nominatim-Regeln und die Karte, die ohne Einwilligung lud. Stand: umgesetzt für 1.8.0. Das Austauschformat bleibt darin unverändert.
 
 ## Ziel
 
