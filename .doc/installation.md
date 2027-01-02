@@ -154,7 +154,8 @@ Terminen. Das Modul hat dafür sein Feld „Anzahl“.
 ## Vorschaubild und Datumsbox für Templates
 
 Der Menüpunkt der Terminliste (beide Typen) und das Modul haben die Option **Bild anzeigen** (standardmäßig aus): Sie
-zeigt das Bild jedes Termins als Vorschaubild (`.dinkycal-event-thumb`, mit Link zum Termin, lazy geladen).
+zeigt das Bild jedes Termins als Vorschaubild (`.dinkycal-event-thumb`, mit Link zum Termin, lazy geladen). Termine ohne Bild bekommen einen Platzhalter
+(zusätzliche Klasse `.dinkycal-event-thumb-placeholder`); in den Komponenten-Optionen lässt sich ein eigenes Bild wählen.
 Mit **Details-Link anzeigen** (ebenfalls Menüpunkt und Modul, standardmäßig aus) bekommt jeder Termin zusätzlich einen
 Link „Details“ zur Terminseite (`.dinkycal-event-more > a.dinkycal-event-details`) – etwa als Button, wie ihn iCagenda in
 der Liste zeigte. Außerdem steht in Liste und Modul der Tag des Beginns als eigene Elemente (`.dinkycal-event-datebox` mit

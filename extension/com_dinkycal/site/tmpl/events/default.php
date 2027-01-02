@@ -6,6 +6,7 @@ use Dinkycal\Component\Dinkycal\Site\Helper\NoticeHelper;
 use Dinkycal\Component\Dinkycal\Site\Helper\RouteHelper;
 use Dinkycal\Component\Dinkycal\Site\Model\EventsModel;
 use Dinkycal\Component\Dinkycal\Site\View\Events\HtmlView;
+use Dinkycal\Component\Dinkycal\Site\Helper\ThumbnailHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -63,10 +64,10 @@ $this->getDocument()->getWebAssetManager()->registerAndUseStyle('com_dinkycal.st
                                 <span class="dinkycal-event-month"><?php echo HTMLHelper::_('date', $item->date_from, 'M', false); ?></span>
                                 <span class="dinkycal-event-year"><?php echo HTMLHelper::_('date', $item->date_from, 'Y', false); ?></span>
                             </div>
-                            <?php if ($this->showImage && $item->image) : ?>
-                                <?php $image = HTMLHelper::cleanImageURL($item->image); ?>
-                                <a class="dinkycal-event-thumb" href="<?php echo Route::_(RouteHelper::event((int) $item->id, (string) $item->alias)); ?>" tabindex="-1" aria-hidden="true">
-                                    <img src="<?php echo $this->escape(Uri::root() . $image->url); ?>" alt="" loading="lazy">
+                            <?php if ($this->showImage) : ?>
+                                <?php $thumb = ThumbnailHelper::forImage((string) $item->image); ?>
+                                <a class="<?php echo $thumb['class']; ?>" href="<?php echo Route::_(RouteHelper::event((int) $item->id, (string) $item->alias)); ?>" tabindex="-1" aria-hidden="true">
+                                    <img src="<?php echo $this->escape($thumb['src']); ?>" alt="" loading="lazy">
                                 </a>
                             <?php endif; ?>
                             <div class="dinkycal-event-date">

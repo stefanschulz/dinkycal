@@ -5,7 +5,11 @@ Versions follow the `com_dinkycal` manifest and its schema update scripts
 
 ## 1.8.4 - 2027-01-02
 
-An address chosen with "Find address" is now written into the address field.
+An address chosen with "Find address" is now written into the address field. Lists with pictures show a placeholder for events without one; you can set your own in the options.
+
+### Added
+
+- Placeholder picture in event list and module; option for an own one.
 
 ### Changed
 

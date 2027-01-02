@@ -25,6 +25,12 @@
             <option value="upcoming">COM_DINKYCAL_FIELD_TIME_SCOPE_UPCOMING</option>
             <option value="past">COM_DINKYCAL_FIELD_TIME_SCOPE_PAST</option>
         </field>
+        <field
+            name="placeholder_image"
+            type="media"
+            label="COM_DINKYCAL_CONFIG_PLACEHOLDER_IMAGE_LABEL"
+            description="COM_DINKYCAL_CONFIG_PLACEHOLDER_IMAGE_DESC"
+        />
     </fieldset>
 
     <fieldset name="backend" label="COM_DINKYCAL_CONFIG_BACKEND_LABEL">

@@ -4,6 +4,7 @@ defined('_JEXEC') or die;
 
 use Dinkycal\Component\Dinkycal\Site\Helper\NoticeHelper;
 use Dinkycal\Component\Dinkycal\Site\Helper\RouteHelper;
+use Dinkycal\Component\Dinkycal\Site\Helper\ThumbnailHelper;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -53,10 +54,10 @@ if ($app instanceof CMSWebApplicationInterface) {
                     <span class="dinkycal-event-year"><?php echo HTMLHelper::_('date', $item->date_from, 'Y', false); ?></span>
                 </div>
             <?php endif; ?>
-            <?php if ($showImage && $item->image) : ?>
-                <?php $image = HTMLHelper::cleanImageURL($item->image); ?>
-                <a class="dinkycal-event-thumb" href="<?php echo $item->link; ?>" tabindex="-1" aria-hidden="true">
-                    <img src="<?php echo htmlspecialchars(Uri::root() . $image->url, ENT_QUOTES, 'UTF-8'); ?>" alt="" loading="lazy">
+            <?php if ($showImage) : ?>
+                <?php $thumb = ThumbnailHelper::forImage((string) $item->image); ?>
+                <a class="<?php echo $thumb['class']; ?>" href="<?php echo $item->link; ?>" tabindex="-1" aria-hidden="true">
+                    <img src="<?php echo htmlspecialchars($thumb['src'], ENT_QUOTES, 'UTF-8'); ?>" alt="" loading="lazy">
                 </a>
             <?php endif; ?>
             <?php if ($showDate) : ?>
