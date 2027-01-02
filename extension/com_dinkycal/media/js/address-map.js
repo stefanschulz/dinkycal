@@ -140,8 +140,30 @@
             }
         }
 
+        // "Street 1, 12345 Town, Country" from the parts of the result; its long name when it names no street.
+        function postal(result) {
+            const parts = result.address || {};
+            const town = parts.city || parts.town || parts.village || parts.municipality;
+
+            if (!parts.road || !town) {
+                return result.display_name || '';
+            }
+
+            return [
+                [parts.road, parts.house_number].filter(Boolean).join(' '),
+                [parts.postcode, town].filter(Boolean).join(' '),
+                parts.country
+            ].filter(Boolean).join(', ');
+        }
+
         function choose(result) {
             results.textContent = '';
+            const found = postal(result).slice(0, 255);
+
+            if (found !== '') {
+                address.value = found;
+            }
+
             show({lat: result.lat, lon: result.lon});
             store(marker.getLatLng());
             say(fields ? text('CLICK_HINT', 'Click into the map to set the marker, or drag it.') : '');
@@ -163,7 +185,7 @@
 
             const separator = url.indexOf('?') === -1 ? '?' : '&';
 
-            fetch(url + separator + 'format=json&limit=5&q=' + encodeURIComponent(query))
+            fetch(url + separator + 'format=json&addressdetails=1&limit=5&q=' + encodeURIComponent(query))
                 .then(function (response) {
                     return response.json();
                 })

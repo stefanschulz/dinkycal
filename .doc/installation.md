@@ -425,6 +425,7 @@ Umrechnung würde die angezeigte Uhrzeit verfälschen.
 Am Ort (Komponenten → DinkyCal → Veranstaltungsorte):
 
 1. Adresse eingeben und **Adresse suchen** klicken. Ungefähre Angaben genügen; bei mehreren Treffern wählen Sie einen aus.
+   Die gewählte Adresse ersetzt die Eingabe im Adressfeld.
 2. Mit einem Klick in die Karte den Marker setzen oder ihn verschieben. Das geht auch ohne Suche.
 3. Den Ausschnitt zurechtschieben und **Als Kartenbild übernehmen** klicken, dann speichern.
 

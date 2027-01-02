@@ -3,6 +3,14 @@
 Versions follow the `com_dinkycal` manifest and its schema update scripts
 (`extension/com_dinkycal/admin/sql/updates/mysql/`).
 
+## 1.8.4 - 2027-01-02
+
+An address chosen with "Find address" is now written into the address field.
+
+### Changed
+
+- The chosen search result replaces the address: street, postcode, town and country, or the result's full name without a street.
+
 ## 1.8.3 - 2026-12-26
 
 Export and import now take the position and map picture of venues along. Also removes a stray blank before the comma between date and time.
